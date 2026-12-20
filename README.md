@@ -11,11 +11,20 @@
   <strong>Local only</strong> · <strong>Parquet + DuckDB</strong> · <strong>No telemetry</strong>
 </p>
 
-curviz opens an AWS CUR 2.0 export (or a legacy CUR Parquet export) in a web page on your own
-computer. You get charts and tables by service, account, region, tag and resource, plus
-Savings Plan and reservation coverage, all read straight from the Parquet files with DuckDB.
-Your billing data never leaves the machine: there is no account, no cloud service and no
-telemetry.
+You've been handed a folder of AWS Cost and Usage Report (CUR) files and asked to check a
+number or pull something out of them. They're compressed Parquet files: Excel can't open them,
+and they're far too large for a spreadsheet anyway.
+
+Instead of cobbling together tools, point curviz at the folder:
+
+```bash
+uvx curviz ./cur-export
+```
+
+A familiar interface for exploring costs opens in your browser, with charts and tables by
+service, account, region, tag and resource, plus Savings Plan and reservation coverage.
+curviz is free, open source and completely local. It reads the files on your machine with
+DuckDB, and nothing is uploaded: no account, no cloud service, no telemetry.
 
 ## Try it
 
