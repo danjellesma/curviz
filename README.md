@@ -11,6 +11,13 @@
   <strong>Local only</strong> · <strong>Parquet + DuckDB</strong> · <strong>No telemetry</strong>
 </p>
 
+<p align="center">
+  <a href="https://pypi.org/project/curviz/"><img src="https://img.shields.io/pypi/v/curviz?label=pypi&color=e07c3e" alt="PyPI version"></a>
+  <a href="https://pypi.org/project/curviz/"><img src="https://img.shields.io/python/required-version-toml?tomlFilePath=https%3A%2F%2Fraw.githubusercontent.com%2Fdanjellesma%2Fcurviz%2Fmain%2Fpyproject.toml&label=python" alt="Python version"></a>
+  <a href="https://github.com/danjellesma/curviz/actions/workflows/ci.yml?query=branch%3Amain"><img src="https://img.shields.io/github/actions/workflow/status/danjellesma/curviz/ci.yml?branch=main&label=CI&logo=github" alt="CI status"></a>
+  <a href="https://github.com/danjellesma/curviz/blob/main/LICENSE"><img src="https://img.shields.io/github/license/danjellesma/curviz?label=license" alt="License: Apache-2.0"></a>
+</p>
+
 You've been handed a folder of AWS Cost and Usage Report (CUR) files and asked to check a
 number or pull something out of them. They're compressed Parquet files: Excel can't open them,
 and they're far too large for a spreadsheet anyway.
