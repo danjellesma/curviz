@@ -24,6 +24,12 @@ uvx curviz ./cur-export
 A familiar interface for exploring costs opens in your browser. curviz is free, open source and
 completely local: nothing is uploaded.
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/danjellesma/curviz/main/assets/screenshots/overview-dark.png">
+  <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/danjellesma/curviz/main/assets/screenshots/overview-light.png">
+  <img src="https://raw.githubusercontent.com/danjellesma/curviz/main/assets/screenshots/overview-light.png" alt="The curviz Overview tab: headline totals and a 12-month stacked bar chart of cost by service, from the generated demo data">
+</picture>
+
 ## Try it
 
 You need Python 3.12 or newer. With [uv](https://docs.astral.sh/uv/), run it on generated
@@ -79,6 +85,8 @@ Marketplace spend are included. The tabs are:
 - **Tags**: tag coverage, cost by tag value, and untagged spend by service.
 - **Resources**: the most expensive resources, with search, change against earlier months and a
   monthly sparkline.
+- **Compute**: EC2 instance spend by instance type or purchase option (On-Demand, Reserved,
+  Savings Plan, Spot).
 - **Discounts**: a waterfall from public on-demand cost to net amortized cost.
 - **Commitments**: Savings Plan and reservation utilization, coverage and savings.
 - **Reports**: saved combinations of charts and tables, printable, and shareable as JSON. A
@@ -86,6 +94,40 @@ Marketplace spend are included. The tabs are:
 - **Data**: the files read, the date span, warnings, and which dimensions the export has.
 
 A tab that needs columns your export lacks is hidden, and the Data tab says what is missing.
+
+The screenshots below use the generated demo data from `curviz --demo`.
+
+**Explorer**: weekly cost by service as stacked bars.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/danjellesma/curviz/main/assets/screenshots/explorer-dark.png">
+  <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/danjellesma/curviz/main/assets/screenshots/explorer-light.png">
+  <img src="https://raw.githubusercontent.com/danjellesma/curviz/main/assets/screenshots/explorer-light.png" alt="Explorer tab: a year of weekly net amortized cost by service as stacked bars">
+</picture>
+
+**Breakdown**: a treemap of service by usage type. Click a tile to drill in.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/danjellesma/curviz/main/assets/screenshots/breakdown-dark.png">
+  <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/danjellesma/curviz/main/assets/screenshots/breakdown-light.png">
+  <img src="https://raw.githubusercontent.com/danjellesma/curviz/main/assets/screenshots/breakdown-light.png" alt="Breakdown tab: a treemap of cost by service and usage type">
+</picture>
+
+**Trends**: a calendar heatmap of daily cost.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/danjellesma/curviz/main/assets/screenshots/calendar-dark.png">
+  <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/danjellesma/curviz/main/assets/screenshots/calendar-light.png">
+  <img src="https://raw.githubusercontent.com/danjellesma/curviz/main/assets/screenshots/calendar-light.png" alt="Trends tab: a calendar heatmap of daily cost over twelve months">
+</picture>
+
+**Discounts**: a waterfall from public on-demand cost to net amortized cost.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/danjellesma/curviz/main/assets/screenshots/waterfall-dark.png">
+  <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/danjellesma/curviz/main/assets/screenshots/waterfall-light.png">
+  <img src="https://raw.githubusercontent.com/danjellesma/curviz/main/assets/screenshots/waterfall-light.png" alt="Discounts tab: a waterfall from public on-demand cost to net amortized cost">
+</picture>
 
 Every table can be downloaded as CSV or copied into a spreadsheet, every chart can be saved as
 PNG, and any tab can be printed or saved as PDF. The view is kept in the URL, so a bookmark or
