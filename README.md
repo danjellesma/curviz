@@ -21,10 +21,8 @@ Instead of cobbling together tools, point curviz at the folder:
 uvx curviz ./cur-export
 ```
 
-A familiar interface for exploring costs opens in your browser, with charts and tables by
-service, account, region, tag and resource, plus Savings Plan and reservation coverage.
-curviz is free, open source and completely local. It reads the files on your machine with
-DuckDB, and nothing is uploaded: no account, no cloud service, no telemetry.
+A familiar interface for exploring costs opens in your browser. curviz is free, open source and
+completely local: nothing is uploaded.
 
 ## Try it
 
