@@ -25,9 +25,9 @@ A familiar interface for exploring costs opens in your browser. curviz is free, 
 completely local: nothing is uploaded.
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/danjellesma/curviz/claude/project-thread-wjilt5/assets/screenshots/overview-dark.png">
-  <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/danjellesma/curviz/claude/project-thread-wjilt5/assets/screenshots/overview-light.png">
-  <img src="https://raw.githubusercontent.com/danjellesma/curviz/claude/project-thread-wjilt5/assets/screenshots/overview-light.png" alt="The curviz Overview tab: headline totals and a 12-month stacked bar chart of cost by service, from the generated demo data">
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/danjellesma/curviz/main/assets/screenshots/overview-dark.png">
+  <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/danjellesma/curviz/main/assets/screenshots/overview-light.png">
+  <img src="https://raw.githubusercontent.com/danjellesma/curviz/main/assets/screenshots/overview-light.png" alt="The curviz Overview tab: headline totals and a 12-month stacked bar chart of cost by service, from the generated demo data">
 </picture>
 
 ## Try it
@@ -100,33 +100,33 @@ The screenshots below use the generated demo data from `curviz --demo`.
 **Explorer**: weekly cost by service as stacked bars.
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/danjellesma/curviz/claude/project-thread-wjilt5/assets/screenshots/explorer-dark.png">
-  <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/danjellesma/curviz/claude/project-thread-wjilt5/assets/screenshots/explorer-light.png">
-  <img src="https://raw.githubusercontent.com/danjellesma/curviz/claude/project-thread-wjilt5/assets/screenshots/explorer-light.png" alt="Explorer tab: a year of weekly net amortized cost by service as stacked bars">
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/danjellesma/curviz/main/assets/screenshots/explorer-dark.png">
+  <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/danjellesma/curviz/main/assets/screenshots/explorer-light.png">
+  <img src="https://raw.githubusercontent.com/danjellesma/curviz/main/assets/screenshots/explorer-light.png" alt="Explorer tab: a year of weekly net amortized cost by service as stacked bars">
 </picture>
 
 **Breakdown**: a treemap of service by usage type. Click a tile to drill in.
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/danjellesma/curviz/claude/project-thread-wjilt5/assets/screenshots/breakdown-dark.png">
-  <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/danjellesma/curviz/claude/project-thread-wjilt5/assets/screenshots/breakdown-light.png">
-  <img src="https://raw.githubusercontent.com/danjellesma/curviz/claude/project-thread-wjilt5/assets/screenshots/breakdown-light.png" alt="Breakdown tab: a treemap of cost by service and usage type">
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/danjellesma/curviz/main/assets/screenshots/breakdown-dark.png">
+  <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/danjellesma/curviz/main/assets/screenshots/breakdown-light.png">
+  <img src="https://raw.githubusercontent.com/danjellesma/curviz/main/assets/screenshots/breakdown-light.png" alt="Breakdown tab: a treemap of cost by service and usage type">
 </picture>
 
 **Trends**: a calendar heatmap of daily cost.
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/danjellesma/curviz/claude/project-thread-wjilt5/assets/screenshots/calendar-dark.png">
-  <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/danjellesma/curviz/claude/project-thread-wjilt5/assets/screenshots/calendar-light.png">
-  <img src="https://raw.githubusercontent.com/danjellesma/curviz/claude/project-thread-wjilt5/assets/screenshots/calendar-light.png" alt="Trends tab: a calendar heatmap of daily cost over twelve months">
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/danjellesma/curviz/main/assets/screenshots/calendar-dark.png">
+  <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/danjellesma/curviz/main/assets/screenshots/calendar-light.png">
+  <img src="https://raw.githubusercontent.com/danjellesma/curviz/main/assets/screenshots/calendar-light.png" alt="Trends tab: a calendar heatmap of daily cost over twelve months">
 </picture>
 
 **Discounts**: a waterfall from public on-demand cost to net amortized cost.
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/danjellesma/curviz/claude/project-thread-wjilt5/assets/screenshots/waterfall-dark.png">
-  <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/danjellesma/curviz/claude/project-thread-wjilt5/assets/screenshots/waterfall-light.png">
-  <img src="https://raw.githubusercontent.com/danjellesma/curviz/claude/project-thread-wjilt5/assets/screenshots/waterfall-light.png" alt="Discounts tab: a waterfall from public on-demand cost to net amortized cost">
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/danjellesma/curviz/main/assets/screenshots/waterfall-dark.png">
+  <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/danjellesma/curviz/main/assets/screenshots/waterfall-light.png">
+  <img src="https://raw.githubusercontent.com/danjellesma/curviz/main/assets/screenshots/waterfall-light.png" alt="Discounts tab: a waterfall from public on-demand cost to net amortized cost">
 </picture>
 
 Every table can be downloaded as CSV or copied into a spreadsheet, every chart can be saved as
