@@ -1,0 +1,1781 @@
+:root {
+  color-scheme: light;
+  --page: #f3f5f7;
+  --surface: #ffffff;
+  --text: #1d232b;
+  --muted: #68717d;
+  --line: #dfe3e8;
+  /* Categorical slots 1-8: color follows the entity, never its rank in the
+     current view (see docs/CONVENTIONS.md §4.2). */
+  --series-1: #257de0;
+  --series-2: #f47230;
+  --series-3: #00b894;
+  --series-4: #f2a600;
+  --series-5: #ee7fac;
+  --series-6: #008a17;
+  --series-7: #6a4ce2;
+  --series-8: #ec4647;
+  --other: #8a8f98;
+  /* Sequential ramp (heatmap, treemap depth): one blue hue, low -> high,
+     light -> dark on the light surface. */
+  --seq-1: #cce3fd;
+  --seq-2: #9dc8f7;
+  --seq-3: #6aabf1;
+  --seq-4: #338ced;
+  --seq-5: #2370cd;
+  --seq-6: #1757ac;
+  --seq-7: #0e3d7e;
+  /* Diverging (movers, deltas): rising cost is "bad" in this product. */
+  --div-up: #f18a59;
+  --div-down: #257de0;
+  --div-mid: #8a8f98;
+  /* Text-safe delta and focus tokens (chunk 8.2): darker/lighter than the chart tokens. */
+  --delta-up: #b45309;
+  --delta-down: #1a68c7;
+  --focus: #1a5fb4;
+  /* Status: fixed values, never themed, always paired with an icon and a word. */
+  --status-good: #0aac23;
+  --status-warning: #fbb315;
+  --status-serious: #f18a59;
+  --status-critical: #dc3c3d;
+  --warning: #8a5a00;
+  --warning-bg: #fff6e0;
+  --warning-line: #e8c674;
+  --error: #a3261b;
+  --error-bg: #fdecea;
+  --error-line: #e7a39b;
+  --hover: rgba(120, 140, 160, 0.13);
+  /* The selected range behind the monthly trend's bars: a cool tint of its own, so it reads
+     as "this range is selected" rather than as the grey axis-pointer shadow that follows
+     the pointer (chunk 3.2). Read by `charts/overview.ts` through `--shade`. */
+  --shade: rgba(37, 125, 224, 0.1);
+  /* Look and feel: the brand accent (the logo's blue) for selection marks and the active tab,
+     a faint glow at the top of the page, and two elevation steps. Never used for data. */
+  --accent: #257de0;
+  --accent-soft: rgba(37, 125, 224, 0.1);
+  --glow: rgba(37, 125, 224, 0.08);
+  --shadow-sm: 0 1px 2px rgba(16, 24, 40, 0.05), 0 1px 3px rgba(16, 24, 40, 0.04);
+  --shadow-md: 0 4px 12px rgba(16, 24, 40, 0.08), 0 1px 3px rgba(16, 24, 40, 0.05);
+  --radius: 12px;
+
+  /* Named system fonts before the generic keywords: on some Linux setups `system-ui` and
+     `sans-serif` resolve to a monospace face. */
+  font-family:
+    -apple-system, BlinkMacSystemFont, "Segoe UI Variable Text", "Segoe UI", Roboto, "Ubuntu",
+    "Cantarell", "Noto Sans", "Helvetica Neue", Arial, "Liberation Sans", system-ui, sans-serif;
+  font-size: 16px;
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+/* Pre-JS System default: a dark OS gets the dark palette before any script
+   runs. An explicit data-theme="light" opts out. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --page: #11151a;
+    --surface: #1a2027;
+    --text: #e6ecf2;
+    --muted: #9aa5b2;
+    --line: #2d3641;
+    --series-1: #338ced;
+    --series-2: #e76624;
+    --series-3: #00a888;
+    --series-4: #d28e05;
+    --series-5: #e24d8b;
+    --series-6: #0aac23;
+    --series-7: #9887ef;
+    --series-8: #eb6263;
+    --other: #96a1ae;
+    /* Same ramp stepped for the dark surface: seq-1 is nearest the surface. */
+    --seq-1: #0e3d7e;
+    --seq-2: #1757ac;
+    --seq-3: #2370cd;
+    --seq-4: #338ced;
+    --seq-5: #6aabf1;
+    --seq-6: #9dc8f7;
+    --seq-7: #cce3fd;
+    --div-up: #f18a59;
+    --div-down: #338ced;
+    --div-mid: #96a1ae;
+    --delta-up: #f18a59;
+    --delta-down: #338ced;
+    --focus: #5aa2f2;
+    --status-good: #0aac23;
+    --status-warning: #fbb315;
+    --status-serious: #f18a59;
+    --status-critical: #dc3c3d;
+    --warning: #f0c56a;
+    --warning-bg: #322a16;
+    --warning-line: #6f5c29;
+    --error: #ff9d92;
+    --error-bg: #3a1e1b;
+    --error-line: #7c3b34;
+    --hover: rgba(150, 170, 190, 0.16);
+    --shade: rgba(51, 140, 237, 0.18);
+    --accent: #338ced;
+    --accent-soft: rgba(51, 140, 237, 0.16);
+    --glow: rgba(51, 140, 237, 0.1);
+    --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
+    --shadow-md: 0 6px 18px rgba(0, 0, 0, 0.35), 0 1px 3px rgba(0, 0, 0, 0.3);
+  }
+}
+
+/* Explicit Dark choice must win on a light OS, so it comes after the media
+   query (an explicit Light choice is handled by the exclusion above). */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --page: #11151a;
+  --surface: #1a2027;
+  --text: #e6ecf2;
+  --muted: #9aa5b2;
+  --line: #2d3641;
+  --series-1: #338ced;
+  --series-2: #e76624;
+  --series-3: #00a888;
+  --series-4: #d28e05;
+  --series-5: #e24d8b;
+  --series-6: #0aac23;
+  --series-7: #9887ef;
+  --series-8: #eb6263;
+  --other: #96a1ae;
+  /* Same ramp stepped for the dark surface: seq-1 is nearest the surface. */
+  --seq-1: #0e3d7e;
+  --seq-2: #1757ac;
+  --seq-3: #2370cd;
+  --seq-4: #338ced;
+  --seq-5: #6aabf1;
+  --seq-6: #9dc8f7;
+  --seq-7: #cce3fd;
+  --div-up: #f18a59;
+  --div-down: #338ced;
+  --div-mid: #96a1ae;
+  --delta-up: #f18a59;
+  --delta-down: #338ced;
+  --focus: #5aa2f2;
+  --status-good: #0aac23;
+  --status-warning: #fbb315;
+  --status-serious: #f18a59;
+  --status-critical: #dc3c3d;
+  --warning: #f0c56a;
+  --warning-bg: #322a16;
+  --warning-line: #6f5c29;
+  --error: #ff9d92;
+  --error-bg: #3a1e1b;
+  --error-line: #7c3b34;
+  --hover: rgba(150, 170, 190, 0.16);
+  --shade: rgba(51, 140, 237, 0.18);
+  --accent: #338ced;
+  --accent-soft: rgba(51, 140, 237, 0.16);
+  --glow: rgba(51, 140, 237, 0.1);
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
+  --shadow-md: 0 6px 18px rgba(0, 0, 0, 0.35), 0 1px 3px rgba(0, 0, 0, 0.3);
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  background: var(--page);
+  color: var(--text);
+}
+
+body {
+  min-height: 100vh;
+  overflow-x: hidden;
+  background:
+    radial-gradient(1100px 360px at 50% -160px, var(--glow), transparent 70%) no-repeat,
+    var(--page);
+}
+
+:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+/* Visually hidden but still announced by screen readers. */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+h1,
+h2,
+p {
+  margin: 0;
+}
+
+.page {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 28px 20px 64px;
+}
+
+.page-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px 20px;
+  align-items: center;
+  padding-bottom: 18px;
+}
+
+/* Logo and name side by side; the subtitle sits under the name. */
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.logo-mark {
+  flex: none;
+  display: block;
+  border-radius: 10px;
+  box-shadow: var(--shadow-md);
+}
+
+.page-header h1 {
+  font-size: 1.6rem;
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+}
+
+.subtitle {
+  margin-top: 3px;
+  color: var(--muted);
+  font-size: 0.88rem;
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+}
+
+.header-status {
+  min-height: 1.5em;
+  display: flex;
+  align-items: center;
+}
+
+/* Segmented theme switch: three compact icon radios in one pill. */
+.theme-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+}
+
+.theme-switch-option {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.theme-switch-option:hover {
+  background: var(--hover);
+  color: var(--text);
+}
+
+.theme-switch-option[aria-checked="true"] {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.theme-icon {
+  display: block;
+}
+
+.status {
+  color: var(--muted);
+  font-size: 0.85rem;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 3px 10px;
+}
+
+/* Tab bar (§3.2): a row of labels under the header rule, the active one underlined.
+   It wraps rather than scrolls, because the page itself never scrolls sideways. */
+.tab-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0;
+  margin-top: 6px;
+  border-bottom: 1px solid var(--line);
+}
+
+.tab {
+  /* Overlap the bar's rule so the active underline sits on it, not under it. */
+  margin-bottom: -1px;
+  padding: 10px 12px 9px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  border-radius: 8px 8px 0 0;
+  background: none;
+  color: var(--muted);
+  font-size: 0.92rem;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    color 120ms ease,
+    background-color 120ms ease,
+    border-color 120ms ease;
+}
+
+.tab:hover {
+  background: var(--hover);
+  color: var(--text);
+  border-bottom-color: var(--line);
+}
+
+.tab[aria-selected="true"] {
+  color: var(--text);
+  border-bottom-color: var(--accent);
+}
+
+.tab:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: -2px;
+}
+
+.hidden-tabs {
+  margin: 0;
+  padding-left: 20px;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.hidden-tabs li + li {
+  margin-top: 4px;
+}
+
+.hidden-tabs strong {
+  color: var(--text);
+}
+
+.card {
+  margin-top: 16px;
+  padding: 18px 20px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+}
+
+.card h2 {
+  margin: 0 0 14px;
+  font-size: 1rem;
+  font-weight: 650;
+  letter-spacing: -0.005em;
+}
+
+.stat {
+  min-width: 0;
+}
+
+.stat-label {
+  color: var(--muted);
+  font-size: 0.74rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+}
+
+.stat-value {
+  margin-top: 3px;
+  font-size: 1.2rem;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 16px;
+}
+
+/* Every control in the global row carries the same small label above it and the same
+   control height, so the row aligns on one baseline. */
+.filter {
+  display: flex;
+  flex: 0 0 auto;
+  min-width: 0;
+  flex-direction: column;
+  gap: 4px;
+}
+
+/* "Net amortized cost" is the longest measure label; keep the select wide enough to show it. */
+.filter-measure {
+  flex: 0 0 auto;
+  min-width: 215px;
+}
+
+.filter-date .date-range,
+.filter-add .add-filter {
+  display: block;
+}
+
+.filter-bar select,
+.filter-bar .button {
+  box-sizing: border-box;
+  height: 38px;
+  padding-top: 6px;
+  padding-bottom: 6px;
+}
+
+.filter-checkboxes {
+  flex: 0 0 auto;
+}
+
+.filter-checkbox-row {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 16px;
+  height: 38px;
+  white-space: nowrap;
+}
+
+/* Chips fill the space between "+ Filter" and Include and wrap inside it, so adding a
+   filter never moves the controls beside them. */
+.filter-bar > .filter-chips {
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 38px;
+  align-content: center;
+  align-self: flex-end;
+}
+
+.checkbox {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 7px;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+.checkbox input {
+  width: 15px;
+  height: 15px;
+  margin: 0;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+.checkbox input:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.filter > span {
+  color: var(--muted);
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+select,
+button {
+  font: inherit;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 7px 10px;
+  transition:
+    border-color 120ms ease,
+    background-color 120ms ease,
+    box-shadow 120ms ease;
+}
+
+select {
+  width: 100%;
+  min-width: 0;
+}
+
+select:hover,
+button:hover {
+  border-color: var(--muted);
+}
+
+select:not(:disabled),
+.button:not(:disabled) {
+  box-shadow: var(--shadow-sm);
+}
+
+select:focus-visible,
+button:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 1px;
+}
+
+.button {
+  cursor: pointer;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+button:disabled {
+  color: var(--muted);
+  cursor: default;
+  opacity: 0.65;
+}
+
+/* Never clip vertically: every row has to stay reachable and the totals row must never
+   hide one. A wide table (a stacked chart with many series) scrolls sideways instead of
+   squeezing every cell to one character.
+   The header is `position: sticky` (see `.data-table th`); with `overflow-x: auto` this box
+   is a scroll container, so the header pins to the box rather than to the page and never
+   floats over rows above the table. */
+.table-scroll {
+  overflow-x: auto;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+
+/* A table never squeezes a column below its content (which would wrap "Sep 2026" one
+   character a line); a table wider than its card scrolls sideways instead. */
+.table-scroll .data-table {
+  min-width: max-content;
+}
+
+.data-table {
+  width: 100%;
+  /* `separate` + a zero spacing draw the same 1 px hairlines, but each one belongs to a
+     single cell. With `collapse` the border of a sticky `th` is owned by the border grid
+     (painted once, with the row it divides) instead of travelling with the sticky cell,
+     which is what left a 1 px seam under a pinned header. */
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 0.95rem;
+}
+
+.data-table th,
+.data-table td {
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  vertical-align: top;
+  overflow-wrap: anywhere;
+}
+
+/* Pinned header: it needs its own opaque surface (the default is transparent, so the rows
+   scrolling under it would show through) and its own hairline, which `border-collapse:
+   separate` now keeps with the cell as it sticks. */
+.data-table th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 0.78rem;
+  font-weight: 650;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.data-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.data-table .num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.data-table tbody tr.clickable-row {
+  cursor: pointer;
+}
+
+.data-table tbody tr.clickable-row:hover {
+  background: var(--hover);
+}
+
+.sort-indicator {
+  display: inline-block;
+  min-width: 0.8em;
+  margin-left: 4px;
+  color: var(--muted);
+  font-size: 0.7em;
+}
+
+.chart {
+  width: 100%;
+  height: 280px;
+}
+
+/* Chart heights (§4.3) are classes, never inline styles: time series 320 px, treemap 420 px,
+   horizontal bars 28 px per row + 48 px, capped at 12 rows (the rest live in the table). */
+.chart-h-series {
+  height: 320px;
+}
+
+.chart-h-tree {
+  height: 420px;
+}
+
+/* Calendar heatmap: 18 px per weekday row + 64 px for the month labels and the ramp. */
+.chart-h-heatmap {
+  height: 190px;
+}
+
+.chart-rows-1 {
+  height: 76px;
+}
+
+.chart-rows-2 {
+  height: 104px;
+}
+
+.chart-rows-3 {
+  height: 132px;
+}
+
+.chart-rows-4 {
+  height: 160px;
+}
+
+.chart-rows-5 {
+  height: 188px;
+}
+
+.chart-rows-6 {
+  height: 216px;
+}
+
+.chart-rows-7 {
+  height: 244px;
+}
+
+.chart-rows-8 {
+  height: 272px;
+}
+
+.chart-rows-9 {
+  height: 300px;
+}
+
+.chart-rows-10 {
+  height: 328px;
+}
+
+.chart-rows-11 {
+  height: 356px;
+}
+
+.chart-rows-12 {
+  height: 384px;
+}
+
+/* A card keeps its last render at half opacity while the next one loads (§3.2). */
+.chart-dimmed {
+  opacity: 0.5;
+}
+
+/* Tooltip (§4.4): at most 320 px, 12 px text, the surface and border of a card. ECharts sets the
+   background, border colour and position from the option (allowed: that is JavaScript, not
+   markup); the class carries the rest. `white-space` needs !important because ECharts writes
+   `white-space: nowrap` inline, which would let a long name run past the width cap. */
+.curviz-tooltip {
+  max-width: 320px;
+  font-size: 12px;
+  line-height: 1.4;
+  white-space: normal !important;
+  border-radius: 8px;
+  box-shadow: 0 6px 18px rgba(20, 30, 40, 0.14);
+}
+
+.curviz-tooltip-title {
+  margin-bottom: 6px;
+  font-weight: 650;
+}
+
+.curviz-tooltip-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.curviz-tooltip-row + .curviz-tooltip-row {
+  margin-top: 2px;
+}
+
+.curviz-tooltip-name {
+  flex: 1 1 auto;
+  min-width: 0;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+
+.curviz-tooltip-value {
+  flex: none;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+
+.curviz-tooltip-share {
+  flex: none;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+/* The Total row: a hairline above it, the label left, the sum right. */
+.curviz-tooltip-total {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 5px;
+  padding-top: 5px;
+  border-top: 1px solid var(--line);
+}
+
+.curviz-tooltip-more {
+  margin-top: 3px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Tooltip and legend key (§4.4): a 12 x 2 px line in the series color, so the
+   color lives in CSS classes and never in inline style (CSP). */
+.curviz-key {
+  display: inline-block;
+  flex: none;
+  width: 12px;
+  height: 2px;
+  border-radius: 1px;
+  background-color: var(--other);
+}
+
+.curviz-key-1 {
+  background-color: var(--series-1);
+}
+
+.curviz-key-2 {
+  background-color: var(--series-2);
+}
+
+.curviz-key-3 {
+  background-color: var(--series-3);
+}
+
+.curviz-key-4 {
+  background-color: var(--series-4);
+}
+
+.curviz-key-5 {
+  background-color: var(--series-5);
+}
+
+.curviz-key-6 {
+  background-color: var(--series-6);
+}
+
+.curviz-key-7 {
+  background-color: var(--series-7);
+}
+
+.curviz-key-8 {
+  background-color: var(--series-8);
+}
+
+.curviz-key-other {
+  background-color: var(--other);
+}
+
+.hint {
+  margin-top: 8px;
+  color: var(--muted);
+  font-size: 0.84rem;
+}
+
+.note {
+  margin-top: 16px;
+  padding: 9px 12px;
+  border-left: 3px solid var(--line);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.warnings {
+  margin: 16px 0 0;
+  padding: 10px 12px 10px 30px;
+  border: 1px solid var(--warning-line);
+  border-radius: 8px;
+  background: var(--warning-bg);
+  color: var(--warning);
+  font-size: 0.9rem;
+}
+
+.warnings li + li {
+  margin-top: 4px;
+}
+
+.error {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  margin-top: 16px;
+  padding: 12px 14px;
+  border: 1px solid var(--error-line);
+  border-radius: 8px;
+  background: var(--error-bg);
+  color: var(--error);
+  font-size: 0.95rem;
+}
+
+.loading {
+  padding: 56px 16px;
+  color: var(--muted);
+  text-align: center;
+  font-size: 1rem;
+}
+
+.empty {
+  padding: 12px;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+@media (max-width: 600px) {
+  .page {
+    padding: 20px 14px 48px;
+  }
+
+  .page-header h1 {
+    font-size: 1.6rem;
+  }
+
+  .card {
+    padding: 14px;
+  }
+
+  /* Time series shrink to 240 px on a narrow screen (§4.3). */
+  .chart-h-series {
+    height: 240px;
+  }
+
+  .filter {
+    flex-basis: 100%;
+    max-width: none;
+  }
+
+  .filter-measure {
+    min-width: 0;
+  }
+
+  .filter-bar > .filter-chips {
+    flex-basis: 100%;
+    min-height: 0;
+  }
+
+  .filter-bar > .filter-chips:empty {
+    display: none;
+  }
+
+  .filter-checkbox-row {
+    flex-wrap: wrap;
+    height: auto;
+    min-height: 38px;
+  }
+}
+
+/* date range */
+.date-range {
+  position: relative;
+  display: inline-block;
+}
+
+.date-range-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.date-range-caret {
+  display: inline-flex;
+  color: var(--muted);
+  line-height: 1;
+}
+
+/* The caret on menu triggers (Chevron.tsx). */
+.chevron {
+  flex: none;
+  display: block;
+}
+
+.export-menu-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.export-menu-trigger .chevron {
+  color: var(--muted);
+}
+
+.date-range-popover {
+  position: absolute;
+  z-index: 30;
+  top: calc(100% + 6px);
+  left: 0;
+  /* Wide enough for two side-by-side date fields: 2 x 140px intrinsic plus the 8px gap. */
+  min-width: 306px;
+  max-width: calc(100vw - 40px);
+  padding: 8px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: var(--shadow-md);
+}
+
+.date-range-presets {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.date-range-option {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  padding: 6px 8px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.date-range-option:hover {
+  background: var(--hover);
+}
+
+.date-range-option[aria-checked="true"] {
+  font-weight: 650;
+}
+
+.date-range-check {
+  display: inline-block;
+  flex: none;
+  width: 1em;
+  color: var(--focus);
+}
+
+.date-range-custom {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 6px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+}
+
+.date-range-custom-heading {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.78rem;
+  font-weight: 650;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.date-range-fields {
+  display: flex;
+  gap: 8px;
+}
+
+.date-range-field {
+  display: flex;
+  flex: 1 1 0;
+  min-width: 0;
+  flex-direction: column;
+  gap: 3px;
+  color: var(--muted);
+  font-size: 0.78rem;
+}
+
+.date-range-field input[type="date"] {
+  /* No global border-box reset in this sheet: without this the padding and border add
+     14px to the 100% width, pushing both fields past the popover's right edge. */
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  padding: 5px 6px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.85rem;
+}
+
+.date-range-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.date-range-apply {
+  font-weight: 650;
+}
+
+.date-range-reason {
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+.date-range-popover button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+@media (max-width: 600px) {
+  .date-range-popover {
+    /* Narrower than the 306px desktop column, still two 126px fields plus the 8px inset.
+       `min()` keeps the min-width, which is a content-box measure, from beating the
+       viewport cap on very narrow phones (320px) and sliding off the right edge. */
+    min-width: min(280px, calc(100vw - 60px));
+    max-width: calc(100vw - 28px);
+  }
+}
+
+/* filter picker and active-filter chips (chunk 2.5) */
+.add-filter {
+  position: relative;
+  display: inline-block;
+}
+
+.add-filter-popover {
+  min-width: 320px;
+  max-width: calc(100vw - 40px);
+}
+
+/* The values step stacks under the back button; the picker step reuses .date-range-presets. */
+.filter-step {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.filter-dimension {
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.filter-dimension-count {
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.filter-change {
+  width: 100%;
+  padding: 4px 6px;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: 0.85rem;
+  text-align: left;
+  cursor: pointer;
+}
+
+.filter-change:hover {
+  color: var(--text);
+}
+
+.filter-search {
+  width: 100%;
+  padding: 6px 8px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.88rem;
+}
+
+.filter-search:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 1px;
+}
+
+.filter-op {
+  display: flex;
+  gap: 1px;
+}
+
+.filter-op-option {
+  flex: 1 1 0;
+  padding: 5px 8px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.filter-op-option[aria-checked="true"] {
+  background: var(--hover);
+  color: var(--text);
+  font-weight: 650;
+}
+
+.filter-values {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  max-height: 260px;
+  overflow: auto;
+}
+
+.filter-value {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 8px;
+  border-radius: 6px;
+  font-size: 0.88rem;
+  cursor: pointer;
+}
+
+.filter-value:hover {
+  background: var(--hover);
+}
+
+.filter-value input {
+  accent-color: var(--accent);
+}
+
+.filter-value-name {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.filter-value-cost {
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.filter-empty {
+  color: var(--muted);
+  font-size: 0.82rem;
+  margin: 2px 8px;
+}
+
+.filter-chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: stretch;
+  max-width: 320px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+}
+
+.chip-label {
+  min-width: 0;
+  padding: 5px 4px 5px 11px;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: 0.84rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+
+.chip-label:hover {
+  background: var(--hover);
+}
+
+.chip-remove {
+  padding: 4px 9px 4px 6px;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font-size: 0.78rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.chip-remove:hover {
+  background: var(--hover);
+  color: var(--text);
+}
+
+.chip-label:focus-visible,
+.chip-remove:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: -2px;
+}
+
+.filter-clear {
+  cursor: pointer;
+  font-weight: 600;
+}
+
+@media (max-width: 600px) {
+  .add-filter-popover {
+    min-width: 260px;
+  }
+}
+
+/* Card, KPI tile, table and empty-state building blocks (chunk 3.1).
+   Every colour comes from the variables above, so the dark overrides follow. */
+.card-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px 12px;
+}
+
+/* The titles keep a readable width; when the actions do not fit beside them they wrap onto
+   their own row (right-aligned) instead of squeezing the title to one word per line. */
+.card-titles {
+  flex: 1 1 16rem;
+  min-width: 0;
+}
+
+.card-head h2 {
+  margin: 0;
+}
+
+.card-subtitle {
+  margin: 3px 0 0;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.card-actions {
+  display: flex;
+  flex: 0 1 auto;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+}
+
+/* Icon buttons: a quiet 28 px square that only gains a border on hover. */
+.card-actions button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 0.95rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.card-actions button:hover {
+  border-color: var(--line);
+  background: var(--hover);
+  color: var(--text);
+}
+
+/* The "Table" view toggle: a small pill, tinted while the table is showing. */
+.card-actions .card-toggle {
+  width: auto;
+  height: auto;
+  padding: 3px 10px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+.card-actions .card-toggle:hover {
+  border-color: var(--muted);
+  background: transparent;
+  color: var(--text);
+}
+
+.card-actions .card-toggle[aria-pressed="true"] {
+  border-color: var(--series-1);
+  background: var(--hover);
+  color: var(--text);
+}
+
+.card-body {
+  min-width: 0;
+  margin-top: 14px;
+  transition: opacity 120ms ease;
+}
+
+/* The previous render stays visible, faded, while the next one loads (§3.2). */
+.card.is-dimmed .card-body {
+  opacity: 0.55;
+}
+
+.stat-tile {
+  min-width: 0;
+}
+
+/* Delta text: rising cost is "bad" (§4.2), so "up" wears --delta-up. */
+.stat-delta {
+  margin-top: 2px;
+  font-size: 0.85rem;
+  font-weight: 550;
+  font-variant-numeric: tabular-nums;
+}
+
+.stat-delta-up {
+  color: var(--delta-up);
+}
+
+.stat-delta-down {
+  color: var(--delta-down);
+}
+
+.stat-delta-flat {
+  color: var(--muted);
+}
+
+/* A sparkline is a Chart with no chrome; only the height changes. */
+.stat-spark {
+  margin-top: 8px;
+}
+
+.stat-spark .chart {
+  height: 36px;
+}
+
+/* Overview tab (chunk 3.2): a row of KPI tiles above a card grid. Time series span the
+   whole grid; every other card takes one column of at least 420 px (§4.3). Tiles sit on
+   the page rather than in a card, so each one gets the card surface itself. */
+.overview-kpis {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 16px;
+  margin-top: 16px;
+}
+
+.overview-kpis .stat-tile {
+  min-width: 0;
+  padding: 16px 18px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+}
+
+.overview-kpis .stat-value {
+  margin-top: 6px;
+  font-size: 1.75rem;
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.025em;
+  font-variant-numeric: tabular-nums;
+}
+
+.overview-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(420px, 1fr));
+  gap: 16px;
+  align-items: stretch;
+  margin-top: 16px;
+}
+
+/* The grid's gap spaces the cards, so the card's own top margin would double it. */
+.overview-grid > .card,
+.overview-grid > .overview-wide > .card {
+  margin-top: 0;
+}
+
+.overview-wide {
+  grid-column: 1 / -1;
+  min-width: 0;
+}
+
+/* A last card that would sit alone in its row spans both columns instead of leaving an
+   empty half. A full-width sibling changes the parity of the child position, hence the
+   second rule for grids that contain one (Overview has a wide trend card first). */
+.overview-grid > :last-child:not(.overview-wide):nth-child(odd),
+.overview-grid:has(> .overview-wide) > :last-child:not(.overview-wide):nth-child(even) {
+  grid-column: 1 / -1;
+}
+
+@media (max-width: 600px) {
+  .overview-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Sortable header: the button carries the interaction, the th carries aria-sort. */
+.data-table .th-sort {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-transform: inherit;
+  letter-spacing: inherit;
+  text-align: inherit;
+  cursor: pointer;
+}
+
+.data-table th.num .th-sort {
+  justify-content: flex-end;
+}
+
+.th-sort:hover {
+  color: var(--text);
+}
+
+.th-sort:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 1px;
+}
+
+.data-table tbody tr.clickable-row:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: -2px;
+}
+
+/* Totals row: bold, with a hairline above it. Not sticky: a pinned footer hid a row. */
+.data-table tfoot td {
+  border-top: 1px solid var(--line);
+  background: var(--surface);
+  font-weight: 650;
+}
+
+.table-footer {
+  padding-top: 8px;
+  text-align: right;
+}
+
+.show-all {
+  padding: 4px 9px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+
+.show-all:hover {
+  background: var(--hover);
+}
+
+.empty-state {
+  padding: 18px 4px;
+  text-align: center;
+}
+
+.empty-state-message {
+  margin: 0;
+  color: var(--muted);
+}
+
+.empty-state-hint {
+  margin: 6px 0 0;
+  color: var(--muted);
+  font-size: 0.85rem;
+  opacity: 0.85;
+}
+
+/* Explorer tab (chunk 3.3): a row of per-tab selects above the full-width time-series
+   card. The card, the chart height class and the hint below the chart reuse the blocks
+   above; only the controls row is new, and every colour comes from the variables so the
+   dark overrides follow. */
+.explorer-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px 16px;
+  margin-top: 16px;
+}
+
+.explorer-control {
+  display: flex;
+  flex: 0 1 200px;
+  min-width: 150px;
+  max-width: 240px;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.explorer-control > span {
+  color: var(--muted);
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+/* Compute tab: a four-way purchase-option toggle group and the instance-type picker share
+   the Explorer controls row. The toggles reuse the filter picker's option buttons; the
+   picker's popover reuses the AddFilter popover classes. */
+.compute-purchase-control {
+  flex: 0 0 auto;
+  min-width: 0;
+  max-width: none;
+}
+
+.compute-toggle-group {
+  display: inline-flex;
+  flex-wrap: nowrap;
+  gap: 0;
+  width: fit-content;
+  max-width: 100%;
+}
+
+.compute-toggle-group .filter-op-option {
+  position: relative;
+  flex: 0 0 auto;
+  padding: 7px 11px;
+  border-radius: 0;
+  margin-left: -1px;
+  background: transparent;
+  color: var(--muted);
+  font-size: inherit;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.compute-toggle-group .filter-op-option:first-child {
+  margin-left: 0;
+  border-radius: 8px 0 0 8px;
+}
+
+.compute-toggle-group .filter-op-option:last-child {
+  border-radius: 0 8px 8px 0;
+}
+
+.compute-toggle-group .filter-op-option:hover {
+  background: var(--hover);
+  color: var(--text);
+}
+
+.compute-toggle-group .filter-op-option[aria-pressed="true"] {
+  z-index: 1;
+  border-color: var(--focus);
+  background: var(--shade);
+  color: var(--text);
+  font-weight: 650;
+  box-shadow: inset 0 0 0 1px var(--focus);
+}
+
+.compute-toggle-group .filter-op-option:focus-visible {
+  z-index: 2;
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.compute-instance-control {
+  flex: 0 1 260px;
+  min-width: 190px;
+  max-width: 320px;
+}
+
+.compute-instance-control .add-filter {
+  max-width: 100%;
+}
+
+.compute-picker-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+}
+
+.compute-picker-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+
+/* Explorer pivot table (chunk 3.4): a labelled, debounced search box above a table that
+   keeps the same `data-table` blocks as everywhere else, so the header stays pinned and a
+   table wider than the card scrolls sideways inside it. The note lines under the table are
+   `.hint`; only the search field is new. */
+.pivot-search {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-width: 320px;
+  margin-bottom: 12px;
+}
+
+.pivot-search > span {
+  color: var(--muted);
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.pivot-search input {
+  width: 100%;
+  padding: 6px 8px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.88rem;
+}
+
+.pivot-search input:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 1px;
+}
+
+/* The name column can wrap (account labels are long); the period cells keep `.num`'s
+   no-wrap so a date never breaks between two lines. */
+.pivot-table td:first-child {
+  overflow-wrap: anywhere;
+}
+
+/* Breakdown tab (plan chunk 5.1): the drill breadcrumb under the level selects. */
+.breadcrumb {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 6px;
+  margin: 12px 0;
+  font-size: 0.9rem;
+}
+
+.breadcrumb-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.breadcrumb-sep {
+  color: var(--muted);
+}
+
+.breadcrumb-link {
+  padding: 2px 4px;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+/* Resources tab (chunk 5.6): ids are monospace and cut in the middle in script (the full id
+   is the `title`), and each row's sparkline is an SVG line in the first series colour. The
+   cells keep their width so the sparklines line up in one column. */
+.resource-id {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.88rem;
+  white-space: nowrap;
+}
+
+.row-spark {
+  display: block;
+  width: 96px;
+  height: 24px;
+}
+
+.row-spark polyline {
+  fill: none;
+  stroke: var(--series-1);
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.explorer-controls .pivot-search {
+  width: 320px;
+}
+
+/* Commitments tab (chunk 6.3): identifiers in the commitment table keep both ends and read
+   in monospace; the full text is the cell's title. */
+.data-table td.cell-mono {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.82rem;
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

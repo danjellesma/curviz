@@ -1,0 +1,174 @@
+/*
+ * Print and PDF (plan chunk 4.3, §4.6). Loaded after theme.css.
+ *
+ * The page prints light whatever the screen theme is: `lib/print.ts`'s `beginPrint` switches
+ * the theme (so the canvas charts repaint), and the palette below forces the same on the CSS
+ * side for a print path that never fires `beforeprint` (an emulated print medium, a PDF
+ * renderer). The `is-printing` class is the paper layout and is applied on screen too while
+ * the dialog is open, so the charts measure the width they will print at.
+ */
+
+@page {
+  margin: 12mm;
+}
+
+/* The one-line description of the view, printed where the filter controls were. */
+.print-summary {
+  display: none;
+}
+
+html.is-printing .page {
+  box-sizing: content-box;
+  width: 186mm;
+  max-width: none;
+  margin: 0;
+  padding: 0;
+}
+
+/* A report viewer prints as one column, without its sidebar or screen toolbar; the same
+   applies while `printPage` settles the layout before the dialog opens. */
+html.is-printing .reports-sidebar,
+html.is-printing .report-toolbar,
+html.is-printing .report-editor,
+html.is-printing .report-messages {
+  display: none;
+}
+
+html.is-printing .reports-layout {
+  display: block;
+}
+
+@media print {
+  :root:root[data-theme] {
+    color-scheme: light;
+  color-scheme: light;
+    --page: #f3f5f7;
+    --surface: #ffffff;
+    --text: #1d232b;
+    --muted: #68717d;
+    --line: #dfe3e8;
+    --series-1: #257de0;
+    --series-2: #f47230;
+    --series-3: #00b894;
+    --series-4: #f2a600;
+    --series-5: #ee7fac;
+    --series-6: #008a17;
+    --series-7: #6a4ce2;
+    --series-8: #ec4647;
+    --other: #8a8f98;
+    --seq-1: #cce3fd;
+    --seq-2: #9dc8f7;
+    --seq-3: #6aabf1;
+    --seq-4: #338ced;
+    --seq-5: #2370cd;
+    --seq-6: #1757ac;
+    --seq-7: #0e3d7e;
+    --div-up: #f18a59;
+    --div-down: #257de0;
+    --div-mid: #8a8f98;
+    --delta-up: #b45309;
+    --delta-down: #1a68c7;
+    --focus: #1a5fb4;
+    --status-good: #0aac23;
+    --status-warning: #fbb315;
+    --status-serious: #f18a59;
+    --status-critical: #dc3c3d;
+    --warning: #8a5a00;
+    --warning-bg: #fff6e0;
+    --warning-line: #e8c674;
+    --error: #a3261b;
+    --error-bg: #fdecea;
+    --error-line: #e7a39b;
+    --hover: rgba(120, 140, 160, 0.13);
+    --shade: rgba(37, 125, 224, 0.1);
+    --accent: #257de0;
+    --accent-soft: rgba(37, 125, 224, 0.1);
+    --shadow-sm: none;
+    --shadow-md: none;
+  }
+
+  body {
+    background: #ffffff;
+    color: #1d232b;
+  }
+
+  .page {
+    box-sizing: content-box;
+    width: auto;
+    max-width: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .header-actions,
+  .tab-bar,
+  .filter-bar,
+  .card-actions,
+  .card-toggle,
+  .card-export-menu,
+  .explorer-controls,
+  .pivot-search,
+  .export-menu {
+    display: none !important;
+  }
+
+  .reports-sidebar,
+  .report-toolbar,
+  .report-editor,
+  .report-messages {
+    display: none !important;
+  }
+
+  .print-summary {
+    display: block;
+    margin: 8px 0 0;
+    color: #1d232b;
+    font-size: 0.9rem;
+  }
+
+  .page-header {
+    padding-bottom: 10px;
+  }
+
+  /* The report viewer brings its own title, scope and generation time, so the app shell's
+     header and one-line summary give way to it on paper. */
+  body:has(.report-viewer) .page-header,
+  body:has(.report-viewer) .print-summary {
+    display: none !important;
+  }
+
+  .reports-layout {
+    display: block;
+  }
+
+  .report-viewer {
+    margin: 0;
+  }
+
+  .report-block .overview-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .card {
+    margin-top: 12px;
+    break-inside: avoid;
+    box-shadow: none;
+  }
+
+  /* A long table may span pages; its rows stay whole. */
+  .card:has(.table-scroll) {
+    break-inside: auto;
+  }
+
+  .data-table tr {
+    break-inside: avoid;
+  }
+
+  .table-scroll {
+    overflow: visible;
+  }
+
+  .table-scroll .data-table {
+    min-width: 0;
+  }
+}

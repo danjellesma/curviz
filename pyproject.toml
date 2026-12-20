@@ -1,0 +1,39 @@
+[project]
+name = "curviz"
+version = "0.1.0"
+description = "Local-first viewer for AWS CUR 2.0 Parquet files"
+readme = "README.md"
+license = "Apache-2.0"
+license-files = ["LICENSE", "NOTICE", "THIRD_PARTY_LICENSES.txt"]
+requires-python = ">=3.12"
+dependencies = ["duckdb>=1.4.2"]
+
+[project.urls]
+Homepage = "https://github.com/danjellesma/curviz"
+Issues = "https://github.com/danjellesma/curviz/issues"
+Changelog = "https://github.com/danjellesma/curviz/blob/main/CHANGELOG.md"
+
+[project.scripts]
+curviz = "curviz.cli:main"
+
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/curviz"]
+
+# The source package holds what a wheel is built from and nothing else: no tests, docs,
+# frontend source or repo tooling. Those live in the git repository.
+[tool.hatch.build.targets.sdist]
+only-include = [
+  "src/curviz",
+  "README.md",
+  "CHANGELOG.md",
+  "LICENSE",
+  "NOTICE",
+  "THIRD_PARTY_LICENSES.txt",
+]
+
+[dependency-groups]
+dev = ["pytest>=8.3.0"]

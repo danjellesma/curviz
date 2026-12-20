@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 362 64" width="362" height="64" role="img" aria-label="CURViz">
+  <g fill="none" stroke-linejoin="round">
+    <path stroke="#338CED" stroke-width="7" stroke-linecap="round" d="M53.07 49.68A27.5 27.5 0 0 1 4.50 32.00"/>
+    <path stroke="#00B894" stroke-width="7" stroke-linecap="round" d="M6.50 21.70A27.5 27.5 0 0 1 23.50 5.85"/>
+    <path stroke="#F47230" stroke-width="7" stroke-linecap="round" d="M33.92 4.57A27.5 27.5 0 0 1 53.07 14.32"/>
+    <path stroke="#0F172A" stroke-width="5.75" stroke-linecap="round" d="M23.95 40.34V33.44M32.00 40.34V28.84M40.05 40.34V24.24"/>
+  </g>
+  <g transform="translate(88 0)"><g fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="8">
+    <g stroke="#0F172A">
+      <path d="M46.39 16.57A24 24 0 1 0 46.39 47.43"/>
+      <path d="M62 8V36A20 20 0 0 0 102 36V8"/>
+      <path d="M118 56V8H136A12 12 0 0 1 136 32H118M134 32 150 56"/>
+    </g>
+    <g stroke="#338CED">
+      <path d="M168 8 189 56 210 8"/>
+      <path d="M226 24V56M226 8V8"/>
+      <path d="M242 24H270L242 56H270"/>
+    </g>
+  </g></g>
+</svg>

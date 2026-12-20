@@ -1,0 +1,25 @@
+name: Feature request
+description: A way to view CUR data that curviz does not offer yet.
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        curviz is a viewer: it shows what is in an export. Anomaly detection, recommendations and
+        report generation are out of scope.
+  - type: textarea
+    id: problem
+    attributes:
+      label: What do you want to see?
+      description: The question you are trying to answer from your CUR data, and where curviz falls short.
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: How could curviz show it?
+  - type: textarea
+    id: columns
+    attributes:
+      label: CUR columns involved
+      description: Column names only, for example `line_item_usage_type`. No values from a real export.

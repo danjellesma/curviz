@@ -1,0 +1,194 @@
+/*
+ * Export actions for a table or chart card (plan chunk 4.1). A stylesheet of its own, so
+ * theme.css stays out of this chunk; every colour is a theme variable, so light and dark
+ * both work.
+ */
+
+/* Standalone table actions (outside a card): the menu sits above the table, right-aligned. */
+.table-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  justify-content: flex-end;
+  margin-bottom: 8px;
+}
+
+/* The card header's single "⋯" menu: a ghost 28 px square button with a popover. */
+.card-export-menu {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* Matches the quiet icon-button pattern in `.card-actions button`. */
+.card-export-trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--muted);
+  line-height: 1;
+  cursor: pointer;
+}
+
+.card-export-trigger svg {
+  display: block;
+}
+
+.card-export-trigger:hover {
+  border-color: var(--line);
+  background: var(--hover);
+  color: var(--text);
+}
+
+.card-export-trigger:focus-visible {
+  border-color: var(--line);
+  outline: 2px solid var(--focus);
+  outline-offset: 1px;
+}
+
+.card-export-status {
+  color: var(--muted);
+  font-size: 0.78rem;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.card-export-status:empty {
+  display: none;
+}
+
+/* Styled like the header's Export menu list: surface, line, shadow and radius tokens. */
+.card-export-list {
+  position: absolute;
+  z-index: 30;
+  top: calc(100% + 6px);
+  right: 0;
+  display: flex;
+  flex-direction: column;
+  min-width: 220px;
+  max-width: calc(100vw - 24px);
+  padding: 4px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: var(--shadow-md);
+}
+
+/* Higher specificity for `.card-actions .card-export-list button`: the card header's
+   `.card-actions button` rule is a 28 px square icon button and must not squeeze the menu
+   items inside the popover. */
+.card-export-list button,
+.card-actions .card-export-list button {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 6px;
+  width: auto;
+  height: auto;
+  padding: 7px 10px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: 0.9rem;
+  line-height: 1.45;
+  text-align: left;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.card-export-list button:hover,
+.card-export-list button:focus-visible,
+.card-actions .card-export-list button:hover,
+.card-actions .card-export-list button:focus-visible {
+  background: var(--hover);
+}
+
+.card-export-list button:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: -2px;
+}
+
+.card-export-separator {
+  height: 1px;
+  margin: 4px 2px;
+  background: var(--line);
+}
+
+/* A small box, so the item reads as a toggle while it is still unticked. */
+.card-export-check {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 14px;
+  height: 14px;
+  border: 1px solid var(--muted);
+  border-radius: 3px;
+  font-size: 11px;
+  line-height: 1;
+  color: var(--focus);
+}
+
+[aria-checked="true"] > .card-export-check {
+  border-color: var(--focus);
+}
+
+/* The header's Export menu (chunk 4.3): a popover under the button, like the date range's. */
+.export-menu {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.export-menu-list {
+  position: absolute;
+  z-index: 30;
+  top: calc(100% + 6px);
+  right: 0;
+  display: flex;
+  flex-direction: column;
+  min-width: 250px;
+  padding: 4px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: var(--shadow-md);
+}
+
+.export-menu-list button {
+  padding: 8px 10px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.export-menu-list button:hover,
+.export-menu-list button:focus-visible {
+  background: var(--hover);
+}
+
+.export-menu-status {
+  color: var(--muted);
+  font-size: 0.8rem;
+  white-space: nowrap;
+}
+
+.export-menu-status:empty {
+  display: none;
+}

@@ -1,0 +1,124 @@
+/**
+ * The Trends tab's movers maths (plan chunk 5.2): which period a range is compared with,
+ * whether the export covers it, and the biggest absolute changes with their "New" and
+ * "Gone" status.
+ *
+ * `overview/rankings.ts` already pairs two periods per name (`toMovers`) and the Overview's
+ * card picks five increases and five decreases from it. Here the cut is different (the ten
+ * largest *absolute* changes, either direction), so only the pairing is reused.
+ */
+import type { RankingCost } from "../overview/rankings";
+import { compareText } from "../lib/sort";
+import { toMovers, type Mover } from "../overview/rankings";
+import {
+  addDays,
+  compareIsoDates,
+  formatIsoDate,
+  parseIsoDate,
+  previousRange,
+  type IsoDate,
+} from "../lib/dates";
+
+export type ComparisonKind = "previous" | "year";
+
+export interface ComparisonOption {
+  key: ComparisonKind;
+  label: string;
+}
+
+export const COMPARISON_OPTIONS: readonly ComparisonOption[] = [
+  { key: "previous", label: "Previous period" },
+  { key: "year", label: "Same period last year" },
+];
+
+/** Bars in the diverging chart (§4.3 caps a horizontal bar at 12 rows). */
+export const MOVER_BARS = 10;
+
+export interface Span {
+  from: string;
+  to: string;
+}
+
+/** `date` one year earlier; 29 February lands on 28 February. */
+function yearBefore(date: IsoDate): IsoDate {
+  const year = date.year - 1;
+  const day = date.month === 2 && date.day === 29 ? 28 : date.day;
+  return { year, month: date.month, day };
+}
+
+/** The span `range` is compared with, or `null` when either end is not a real day. */
+export function comparisonRange(kind: ComparisonKind, range: Span): Span | null {
+  if (kind === "previous") return previousRange(range.from, range.to);
+  const start = parseIsoDate(range.from);
+  const end = parseIsoDate(range.to);
+  if (!start || !end || compareIsoDates(start, end) > 0) return null;
+  return { from: formatIsoDate(yearBefore(start)), to: formatIsoDate(yearBefore(end)) };
+}
+
+/**
+ * True when the export has data for the whole comparison span: it starts on or after the
+ * first day of the export. An export without dates covers nothing.
+ */
+export function comparisonCovered(span: Span | null, dateMin: string | null | undefined): boolean {
+  if (!span || !dateMin) return false;
+  return span.from >= dateMin;
+}
+
+/** The comparison kinds the data supports for `range`, in menu order. */
+export function availableComparisons(
+  range: Span,
+  dateMin: string | null | undefined,
+): ComparisonKind[] {
+  return COMPARISON_OPTIONS.map((option) => option.key).filter((kind) =>
+    comparisonCovered(comparisonRange(kind, range), dateMin),
+  );
+}
+
+/**
+ * The comparison to use: the picked one while the data covers it, else "previous period",
+ * which is always offered (a partly covered span just reads as "new" values).
+ */
+export function effectiveComparison(
+  chosen: ComparisonKind,
+  range: Span,
+  dateMin: string | null | undefined,
+): ComparisonKind {
+  if (chosen === "previous") return "previous";
+  return availableComparisons(range, dateMin).includes(chosen) ? chosen : "previous";
+}
+
+export type MoverStatus = "new" | "gone" | null;
+
+export interface TrendMover extends Mover {
+  /** `change / previous`, or `null` when the previous period had no cost ("new"). */
+  changePct: number | null;
+  /** "new": nothing before, cost now; "gone": cost before, nothing now. */
+  status: MoverStatus;
+}
+
+/** Every name whose cost changed, with change %, status, and the largest absolute change first. */
+export function trendMovers(
+  current: readonly RankingCost[],
+  previous: readonly RankingCost[],
+): TrendMover[] {
+  return toMovers(current, previous)
+    .map<TrendMover>((mover) => ({
+      ...mover,
+      changePct: mover.previous === 0 ? null : mover.change / Math.abs(mover.previous),
+      status: mover.previous === 0 ? "new" : mover.current === 0 ? "gone" : null,
+    }))
+    .sort((a, b) => Math.abs(b.change) - Math.abs(a.change) || compareText(a.name, b.name));
+}
+
+/** The label of the status badge column; empty for an ordinary change. */
+export function statusLabel(status: MoverStatus): string {
+  if (status === "new") return "New";
+  if (status === "gone") return "Gone";
+  return "";
+}
+
+/** The date `days` from `iso`, for the calendar's 365-day cap. */
+export function shiftIso(iso: string, days: number): string {
+  const date = parseIsoDate(iso);
+  return date ? formatIsoDate(addDays(date, days)) : iso;
+}

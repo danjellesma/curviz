@@ -1,0 +1,104 @@
+/*
+ * The Data tab (plan chunk 3.5).
+ *
+ * Per-chunk rather than a section of theme.css, so this chunk owns its own file. Every
+ * rule uses the theme variables, so the light and dark palettes both work without a
+ * second block; nothing here overrides a shared class.
+ */
+
+/* "Export" facts: label above value, wrapping into as many columns as fit. */
+.data-facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 14px 20px;
+  margin: 0;
+}
+
+.data-fact {
+  min-width: 0;
+}
+
+.data-fact dt {
+  color: var(--muted);
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.data-fact dd {
+  margin: 3px 0 0;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.data-fact-hint {
+  display: block;
+  margin-top: 3px;
+  color: var(--muted);
+  font-size: 0.82rem;
+  font-weight: 400;
+  letter-spacing: normal;
+  text-transform: none;
+}
+
+/* Measures: one pill each, the current one outlined in the accent colour. */
+.data-measures {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.data-measure {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.data-measure[aria-current="true"] {
+  border-color: var(--series-1);
+  color: var(--text);
+  font-weight: 600;
+}
+
+/* The marker carries a word, not just a colour, so it reads in monochrome too. */
+.data-current {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 1px 7px 1px 5px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  color: var(--muted);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.data-current::before {
+  content: "";
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--series-1);
+}
+
+/* Warnings: plain list; the page-level banner stays the loud one. */
+.data-list {
+  margin: 0;
+  padding-left: 20px;
+  font-size: 0.9rem;
+}
+
+.data-list li + li {
+  margin-top: 4px;
+}

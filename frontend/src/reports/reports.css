@@ -1,0 +1,501 @@
+/*
+ * Reports tab (plan chunk 7.2): saved report sidebar, editor fields and the single-column
+ * printable viewer. Every colour is a theme variable, so light and dark both follow the
+ * existing palette; no inline styles are used anywhere.
+ */
+
+.reports-tab {
+  margin-top: 16px;
+}
+
+.report-messages {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.report-messages .note {
+  margin: 0;
+}
+
+.reports-layout {
+  display: grid;
+  grid-template-columns: minmax(220px, 280px) minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+
+@media (max-width: 1100px) {
+  .reports-layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+.reports-sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.report-sidebar-section {
+  min-width: 0;
+}
+
+.report-sidebar-section + .report-sidebar-section {
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+
+.reports-sidebar h2 {
+  margin: 0 0 8px;
+  color: var(--muted);
+  font-size: 0.78rem;
+  font-weight: 650;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.report-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0 0 8px;
+  padding: 0;
+  list-style: none;
+}
+
+.report-list-button {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  width: 100%;
+  padding: 7px 9px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+}
+
+.report-list-button:hover {
+  background: var(--hover);
+}
+
+.report-list-button[aria-current="true"] {
+  border-color: var(--series-1);
+  background: var(--hover);
+}
+
+.report-list-button:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 1px;
+}
+
+.report-list-name {
+  max-width: 100%;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.report-list-meta {
+  color: var(--muted);
+  font-size: 0.78rem;
+}
+
+.report-templates {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+.reports-sidebar .report-template {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  width: 100%;
+  padding: 8px 10px;
+  text-align: left;
+  white-space: normal;
+  cursor: pointer;
+}
+
+.report-template-name {
+  font-weight: 650;
+  overflow-wrap: anywhere;
+}
+
+.report-template-desc {
+  color: var(--muted);
+  font-size: 0.78rem;
+  font-weight: 400;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.report-import {
+  position: relative;
+  display: inline-flex;
+  cursor: pointer;
+}
+
+.report-import-input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  opacity: 0;
+}
+
+.report-import .button {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  padding: 7px 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--text);
+}
+
+.report-import:hover .button {
+  border-color: var(--muted);
+}
+
+.report-import:focus-within .button {
+  outline: 2px solid var(--focus);
+  outline-offset: 1px;
+}
+
+.report-main {
+  min-width: 0;
+}
+
+.report-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.report-toolbar .button {
+  cursor: pointer;
+}
+
+.report-toolbar-status {
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.report-viewer {
+  min-width: 0;
+}
+
+.report-header {
+  margin-bottom: 14px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--line);
+}
+
+.report-kicker {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.75rem;
+  font-weight: 650;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.report-header h2 {
+  margin: 2px 0 4px;
+  font-size: 1.55rem;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  overflow-wrap: anywhere;
+}
+
+.report-scope {
+  margin: 0;
+  font-size: 0.9rem;
+  overflow-wrap: anywhere;
+}
+
+.report-generated {
+  margin: 3px 0 0;
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+
+.report-notes {
+  margin: 0 0 16px;
+  padding: 8px 14px;
+  border-left: 3px solid var(--series-1);
+}
+
+.report-notes p {
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.report-notes p + p {
+  margin-top: 8px;
+}
+
+.report-blocks {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.report-block {
+  min-width: 0;
+}
+
+.report-block > .card {
+  margin-top: 0;
+}
+
+.report-block-heading {
+  margin: 0 0 8px;
+  font-size: 1.02rem;
+  font-weight: 650;
+  letter-spacing: 0.01em;
+}
+
+/* Reports are one column, including the commitments tab's own two-column overview grid.
+   `minmax(0, 1fr)` and `min-width: 0` let a wide table scroll inside its own card instead
+   of widening the whole page. */
+.report-block .overview-grid {
+  grid-template-columns: minmax(0, 1fr);
+  margin-top: 0;
+}
+
+.report-block .overview-grid > *,
+.report-block .overview-wide {
+  min-width: 0;
+}
+
+.report-block .overview-wide {
+  grid-column: auto;
+}
+
+.report-block .card {
+  min-width: 0;
+}
+
+/* In a report card keep enough room for the title and subtitle: when the action row is
+   wider (notably the dark theme's "Light background" option), flex-wrap moves it onto
+   its own row below the titles instead of squeezing the subtitle into narrow lines. */
+.report-block .card-titles {
+  flex-basis: 26rem;
+}
+
+.report-block .overview-grid > .card,
+.report-block .overview-grid > .overview-wide > .card {
+  margin-top: 0;
+}
+
+.report-block[data-kind="kpis"] .overview-kpis {
+  margin-top: 0;
+}
+
+.report-block .overview-grid + .card,
+.report-block .overview-kpis + .card {
+  margin-top: 16px;
+}
+
+/* Editor. */
+.report-editor-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  margin-bottom: 12px;
+}
+
+.report-editor-head h2 {
+  margin: 0;
+  font-size: 1.2rem;
+}
+
+.report-editor {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.report-editor-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.report-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.report-field > span {
+  color: var(--muted);
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.report-field input,
+.report-field textarea,
+.report-field select {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 7px 9px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+}
+
+.report-field textarea {
+  min-height: 96px;
+  resize: vertical;
+}
+
+.report-field input:focus-visible,
+.report-field textarea:focus-visible,
+.report-field select:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 1px;
+}
+
+.report-scope-editor {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+}
+
+.report-scope-editor .hint {
+  margin: 0;
+}
+
+.report-editor-blocks {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.report-editor-section-title {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 650;
+}
+
+.report-block-editor {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.report-block-editor-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px 12px;
+}
+
+.report-block-editor-head h3 {
+  margin: 0;
+  font-size: 0.98rem;
+}
+
+.report-block-order {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.76rem;
+  font-weight: 650;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.report-block-editor-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.report-block-editor-actions .button {
+  padding: 4px 9px;
+  font-size: 0.82rem;
+}
+
+.report-block-settings {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 10px 14px;
+}
+
+.report-block-settings .explorer-control {
+  flex: 0 1 200px;
+  min-width: 140px;
+  max-width: 240px;
+}
+
+.report-add-block {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 10px;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.report-add-block .report-field {
+  flex: 0 1 220px;
+  min-width: 160px;
+}
+
+.report-add-block .hint {
+  flex-basis: 100%;
+  margin: 0;
+}
+
+.report-danger {
+  color: var(--error);
+}
+
+.report-danger:hover {
+  border-color: var(--error);
+}
+
+.report-delete {
+  box-sizing: border-box;
+  width: 100%;
+}

@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 640" width="1280" height="640">
+  <!-- Source of social-preview.png (GitHub repo social preview, 1280x640). -->
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#15223a"/>
+      <stop offset="1" stop-color="#0a101b"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.22" cy="0.3" r="0.6">
+      <stop offset="0" stop-color="#338ced" stop-opacity="0.22"/>
+      <stop offset="1" stop-color="#338ced" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="tile" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#1d2d4a"/>
+      <stop offset="1" stop-color="#0c1422"/>
+    </linearGradient>
+  </defs>
+  <rect width="1280" height="640" fill="url(#bg)"/>
+  <rect width="1280" height="640" fill="url(#glow)"/>
+
+  <!-- Faint stacked bars along the bottom right, in the chart palette. -->
+  <g opacity="0.18">
+    <g transform="translate(840 640) scale(0.8)">
+      <rect x="0"   y="-120" width="44" height="120" fill="#338ced"/><rect x="0"   y="-160" width="44" height="36" fill="#00a888"/><rect x="0"   y="-184" width="44" height="20" fill="#e76624"/>
+      <rect x="64"  y="-140" width="44" height="140" fill="#338ced"/><rect x="64"  y="-184" width="44" height="40" fill="#00a888"/><rect x="64"  y="-210" width="44" height="22" fill="#e76624"/>
+      <rect x="128" y="-130" width="44" height="130" fill="#338ced"/><rect x="128" y="-170" width="44" height="36" fill="#00a888"/><rect x="128" y="-196" width="44" height="22" fill="#e76624"/>
+      <rect x="192" y="-170" width="44" height="170" fill="#338ced"/><rect x="192" y="-218" width="44" height="44" fill="#00a888"/><rect x="192" y="-246" width="44" height="24" fill="#e76624"/>
+      <rect x="256" y="-180" width="44" height="180" fill="#338ced"/><rect x="256" y="-230" width="44" height="46" fill="#00a888"/><rect x="256" y="-258" width="44" height="24" fill="#e76624"/>
+      <rect x="320" y="-210" width="44" height="210" fill="#338ced"/><rect x="320" y="-264" width="44" height="50" fill="#00a888"/><rect x="320" y="-294" width="44" height="26" fill="#e76624"/>
+      <rect x="384" y="-230" width="44" height="230" fill="#338ced"/><rect x="384" y="-288" width="44" height="54" fill="#00a888"/><rect x="384" y="-320" width="44" height="28" fill="#e76624"/>
+      <rect x="448" y="-250" width="44" height="250" fill="#338ced"/><rect x="448" y="-312" width="44" height="58" fill="#00a888"/><rect x="448" y="-346" width="44" height="30" fill="#e76624"/>
+    </g>
+  </g>
+
+  <!-- The mark (assets/icon.svg) at 3x. -->
+  <g transform="translate(96 168) scale(3)">
+    <rect width="64" height="64" rx="14" fill="url(#tile)"/>
+    <rect x="0.5" y="0.5" width="63" height="63" rx="13.5" fill="none" stroke="#ffffff" stroke-opacity="0.12"/>
+    <g fill="none" stroke-width="7.5">
+      <path d="M46.55 44.21A19 19 0 0 1 13.19 29.36" stroke="#338ced"/>
+      <path d="M13.65 27.08A19 19 0 0 1 28.70 13.29" stroke="#00b894"/>
+      <path d="M31.01 13.03A19 19 0 0 1 46.55 19.79" stroke="#f47230"/>
+    </g>
+    <g fill="#ffffff">
+      <rect x="22.5" y="32" width="5" height="8.5" rx="1.25"/>
+      <rect x="29.5" y="28" width="5" height="12.5" rx="1.25"/>
+      <rect x="36.5" y="24" width="5" height="16.5" rx="1.25"/>
+    </g>
+  </g>
+
+  <g font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, 'Liberation Sans', sans-serif">
+    <text x="330" y="280" font-size="104" font-weight="700" letter-spacing="-3" fill="#ffffff">curviz</text>
+    <text x="334" y="334" font-size="30" fill="#aab6c4">Explore AWS cost and usage reports locally</text>
+  </g>
+  <g font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, 'Liberation Sans', sans-serif" font-size="21" font-weight="600" fill="#dbe4ee">
+    <g transform="translate(98 450)">
+      <rect width="160" height="46" rx="23" fill="#ffffff" fill-opacity="0.07" stroke="#ffffff" stroke-opacity="0.14"/>
+      <text x="80" y="30" text-anchor="middle">Local only</text>
+    </g>
+    <g transform="translate(274 450)">
+      <rect width="230" height="46" rx="23" fill="#ffffff" fill-opacity="0.07" stroke="#ffffff" stroke-opacity="0.14"/>
+      <text x="115" y="30" text-anchor="middle">Parquet + DuckDB</text>
+    </g>
+    <g transform="translate(520 450)">
+      <rect width="190" height="46" rx="23" fill="#ffffff" fill-opacity="0.07" stroke="#ffffff" stroke-opacity="0.14"/>
+      <text x="95" y="30" text-anchor="middle">No telemetry</text>
+    </g>
+  </g>
+</svg>

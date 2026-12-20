@@ -1,0 +1,134 @@
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/danjellesma/curviz/main/assets/curviz-logo-dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/danjellesma/curviz/main/assets/curviz-logo-light.svg">
+    <img src="https://raw.githubusercontent.com/danjellesma/curviz/main/assets/curviz-logo-light.svg" alt="CURViz" width="380">
+  </picture>
+</p>
+
+<p align="center">
+  Look at AWS Cost and Usage Report files on your own machine. Nothing is uploaded.<br>
+  <strong>Local only</strong> · <strong>Parquet + DuckDB</strong> · <strong>No telemetry</strong>
+</p>
+
+curviz opens an AWS CUR 2.0 export (or a legacy CUR Parquet export) in a web page on your own
+computer. You get charts and tables by service, account, region, tag and resource, plus
+Savings Plan and reservation coverage, all read straight from the Parquet files with DuckDB.
+Your billing data never leaves the machine: there is no account, no cloud service and no
+telemetry.
+
+## Try it
+
+You need Python 3.12 or newer. With [uv](https://docs.astral.sh/uv/), run it on generated
+demo data with one command:
+
+```bash
+uvx curviz --demo
+```
+
+The first run writes a deterministic demo export into the cache folder (13 months, about
+370,000 line items, 21 MB), which takes a few seconds. Later runs reuse it. The page opens in
+your browser.
+
+To install it as a command instead, use `uv tool install curviz`, `pipx install curviz` or
+`pip install curviz`.
+
+## Open your own export
+
+curviz reads local files only. Copy your export from S3 first, keeping the Parquet files and
+the manifests:
+
+```bash
+aws s3 sync s3://my-bucket/cur/my-export ./cur-export \
+    --exclude '*' --include '*.parquet' --include '*Manifest.json'
+curviz ./cur-export
+```
+
+`<path>` can be a single Parquet file, a folder of Parquet files, a CUR 2.0 export folder, a
+legacy CUR Parquet export or a [CURGen](https://github.com/danjellesma/curgen) run. With
+manifests, curviz reads only the latest refresh of each billing period. CSV exports are not
+supported. [Supported inputs](https://github.com/danjellesma/curviz/blob/main/docs/INPUTS.md)
+lists the layouts, the required columns and every error message.
+
+```text
+curviz <path>          open an export
+curviz --demo          open generated demo data
+  --port PORT          listen on this port (default: any free port)
+  --no-open            print the URL without opening a browser
+  --no-cache           read the files again instead of using the cached summary
+```
+
+## What you see
+
+Controls above the tabs set the date range, the cost measure, filters, and whether credits and
+Marketplace spend are included. The tabs are:
+
+- **Overview**: headline numbers for the range, a 12-month trend, top services and accounts,
+  and the biggest movers.
+- **Explorer**: one time series grouped by any dimension or tag key, by day, week or month, as
+  stacked bars, lines or stacked areas, with a pivot table below.
+- **Breakdown**: a treemap of two dimensions that you can drill into.
+- **Trends**: period-over-period movers and a calendar heatmap of daily cost.
+- **Tags**: tag coverage, cost by tag value, and untagged spend by service.
+- **Resources**: the most expensive resources, with search, change against earlier months and a
+  monthly sparkline.
+- **Discounts**: a waterfall from public on-demand cost to net amortized cost.
+- **Commitments**: Savings Plan and reservation utilization, coverage and savings.
+- **Reports**: saved combinations of charts and tables, printable, and shareable as JSON. A
+  report stores its settings, never your data.
+- **Data**: the files read, the date span, warnings, and which dimensions the export has.
+
+A tab that needs columns your export lacks is hidden, and the Data tab says what is missing.
+
+Every table can be downloaded as CSV or copied into a spreadsheet, every chart can be saved as
+PNG, and any tab can be printed or saved as PDF. The view is kept in the URL, so a bookmark or
+a reload brings back the same tab, range and filters.
+
+## Cost measures
+
+Costs are **net amortized** by default. When an export lacks the columns a measure needs,
+curviz falls back to unblended cost. The cost picker offers:
+
+- `unblended`: what each line item was charged, on the day it was charged.
+- `net`: the unblended cost after discounts (`line_item_net_unblended_cost`).
+- `amortized`: spreads reserved instance and Savings Plan fees across the period they cover.
+- `net_amortized`: the amortized cost after discounts, using
+  [AWS's net amortized formula](https://docs.aws.amazon.com/guidance/latest/cloud-intelligence-dashboards/net-amortized-cost.html).
+  It falls back to the amortized columns when an export has no net columns.
+
+## Privacy and security
+
+- The server listens on `127.0.0.1` only, checks the `Host` header, and requires a random
+  per-run token on every API request. The page keeps the token in the URL fragment and sends
+  it in a request header, so it never appears in a request URL.
+- The page runs under `Content-Security-Policy: default-src 'self'`. It loads no fonts, scripts
+  or images from anywhere else, and curviz makes no outbound network requests.
+- The only files curviz writes are its cache and the exports you ask for. The cache holds a
+  daily summary of each export so the next run starts quickly. It lives in
+  `$CURVIZ_CACHE_DIR`, else `$XDG_CACHE_HOME/curviz`, else `~/.cache/curviz`, and keeps the
+  five most recently used summaries.
+
+To report a vulnerability, see the
+[security policy](https://github.com/danjellesma/curviz/blob/main/SECURITY.md).
+
+## Status
+
+This is the first release. Until 1.0, a minor version may change the command line or the cache
+format; the [changelog](https://github.com/danjellesma/curviz/blob/main/CHANGELOG.md) lists
+every change. curviz is a viewer: it shows what is in your export and leaves the conclusions to
+you, so it has no anomaly alerts or recommendations.
+
+## Contributing
+
+Bug reports and pull requests are welcome. See
+[CONTRIBUTING.md](https://github.com/danjellesma/curviz/blob/main/CONTRIBUTING.md) for setup and
+checks. Never attach a real billing export to an issue or pull request; reproduce problems with
+`curviz --demo` instead.
+
+## License
+
+curviz is licensed under the
+[Apache License 2.0](https://github.com/danjellesma/curviz/blob/main/LICENSE). If you
+redistribute it, keep the [NOTICE](https://github.com/danjellesma/curviz/blob/main/NOTICE) file.
+The web interface bundles third-party software listed in
+[THIRD_PARTY_LICENSES.txt](https://github.com/danjellesma/curviz/blob/main/THIRD_PARTY_LICENSES.txt).

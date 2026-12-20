@@ -1,0 +1,45 @@
+name: Bug report
+description: Something in curviz is broken or shows the wrong numbers.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Do not attach or paste a real billing export**, or anything taken from one (screenshots
+        with real numbers, account IDs, resource IDs, CSVs). Reproduce with `uv run curviz --demo`
+        or `tests/fixtures/` if you can, or describe the data's shape instead.
+        Security problems go to Security → Report a vulnerability, not here.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you did, what you expected, and what you saw instead.
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. uv run curviz --demo
+        2. Open the Explorer tab
+        3. ...
+    validations:
+      required: true
+  - type: textarea
+    id: input
+    attributes:
+      label: Input
+      description: >
+        What you pointed curviz at (Parquet file, folder, CUR 2.0 export, CURGen run), roughly how
+        large, and any warnings on the Data tab. No real values, please.
+  - type: input
+    id: version
+    attributes:
+      label: curviz version or commit
+      placeholder: git rev-parse --short HEAD
+  - type: input
+    id: env
+    attributes:
+      label: OS, Python and browser
+      placeholder: macOS 15, Python 3.13, Firefox 140

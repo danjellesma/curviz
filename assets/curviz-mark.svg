@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="CURViz logo">
+  <style>.ink{stroke:#0F172A}@media (prefers-color-scheme:dark){.ink{stroke:#F1F5F9}}</style>
+  <g fill="none" stroke-linejoin="round">
+    <path stroke="#338CED" stroke-width="7" stroke-linecap="round" d="M53.07 49.68A27.5 27.5 0 0 1 4.50 32.00"/>
+    <path stroke="#00B894" stroke-width="7" stroke-linecap="round" d="M6.50 21.70A27.5 27.5 0 0 1 23.50 5.85"/>
+    <path stroke="#F47230" stroke-width="7" stroke-linecap="round" d="M33.92 4.57A27.5 27.5 0 0 1 53.07 14.32"/>
+    <path class="ink" stroke-width="5.75" stroke-linecap="round" d="M23.95 40.34V33.44M32.00 40.34V28.84M40.05 40.34V24.24"/>
+  </g>
+</svg>
