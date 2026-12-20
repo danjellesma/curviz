@@ -1,0 +1,40 @@
+name: Publish to PyPI
+
+# Pushing a tag like v0.1.0 builds the package and uploads it to PyPI through trusted
+# publishing (OIDC): there is no PyPI token stored in this repository.
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    name: Build and publish
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment:
+      name: pypi
+      url: https://pypi.org/project/curviz/
+    permissions:
+      contents: read
+      id-token: write # trusted publishing
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.2
+        with:
+          python-version: "3.12"
+      - name: Tag matches the package version
+        run: |
+          version="$(uv version --short)"
+          if [ "v${version}" != "${GITHUB_REF_NAME}" ]; then
+            echo "::error::tag ${GITHUB_REF_NAME} does not match the version in pyproject.toml (${version})"
+            exit 1
+          fi
+      - run: uv sync --locked
+      - run: uv run pytest
+      - run: uv build
+      - name: Built wheel installs and runs
+        run: uvx --isolated --from dist/curviz-*.whl curviz --help
+      - run: uv publish --trusted-publishing always
