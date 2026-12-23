@@ -34,7 +34,7 @@ completely local: nothing is uploaded.
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/danjellesma/curviz/main/assets/screenshots/overview-dark.png">
   <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/danjellesma/curviz/main/assets/screenshots/overview-light.png">
-  <img src="https://raw.githubusercontent.com/danjellesma/curviz/main/assets/screenshots/overview-light.png" alt="The curviz Overview tab: headline totals and a 12-month stacked bar chart of cost by service, from the generated demo data">
+  <img src="https://raw.githubusercontent.com/danjellesma/curviz/main/assets/screenshots/overview-light.png" alt="The curviz Overview tab: the total cost, a 12-month bar chart with the selected months highlighted, and the top services and accounts, from the generated demo data">
 </picture>
 
 ## Try it
@@ -80,7 +80,7 @@ curviz --demo          open generated demo data
 
 ## What you see
 
-Controls above the tabs set the date range, the cost measure, filters, and whether credits and
+Controls below the tabs set the date range, the cost measure, filters, and whether credits and
 Marketplace spend are included. The tabs are:
 
 - **Overview**: headline numbers for the range, a 12-month trend, top services and accounts,
