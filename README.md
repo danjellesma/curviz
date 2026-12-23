@@ -158,7 +158,7 @@ curviz falls back to unblended cost. The cost picker offers:
   per-run token on every API request. The page keeps the token in the URL fragment and sends
   it in a request header, so it never appears in a request URL.
 - The page runs under `Content-Security-Policy: default-src 'self'`. It loads no fonts, scripts
-  or images from anywhere else, and curviz makes no outbound network requests.
+  or images from anywhere else (its font, Geist, ships with curviz), and curviz makes no outbound network requests.
 - The only files curviz writes are its cache and the exports you ask for. The cache holds a
   daily summary of each export so the next run starts quickly. It lives in
   `$CURVIZ_CACHE_DIR`, else `$XDG_CACHE_HOME/curviz`, else `~/.cache/curviz`, and keeps the

@@ -87,6 +87,7 @@ def test_static_pages_are_served():
             ("/", "text/html", b'id="root"'),
             ("/assets/app.js", "text/javascript", b"curviz"),
             ("/assets/app.css", "text/css", b"{"),
+            ("/assets/geist.woff2", "font/woff2", b"wOF2"),
             ("/favicon.svg", "image/svg+xml", b"<svg"),
         ):
             with urllib.request.urlopen(client.base + path) as response:

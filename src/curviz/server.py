@@ -16,6 +16,7 @@ STATIC = {
     "/": ("index.html", "text/html"),
     "/assets/app.js": ("assets/app.js", "text/javascript"),
     "/assets/app.css": ("assets/app.css", "text/css"),
+    "/assets/geist.woff2": ("assets/geist.woff2", "font/woff2"),
     "/favicon.svg": ("favicon.svg", "image/svg+xml"),
 }
 
@@ -113,7 +114,8 @@ def make_server(dataset: Dataset, port: int = 0) -> tuple[ThreadingHTTPServer, s
 
         def _send(self, status: HTTPStatus, body: bytes, kind: str) -> None:
             self.send_response(status)
-            self.send_header("Content-Type", f"{kind}; charset=utf-8")
+            charset = "" if kind.startswith("font/") else "; charset=utf-8"
+            self.send_header("Content-Type", kind + charset)
             self.send_header("Content-Length", str(len(body)))
             self.send_header("Cache-Control", "no-store")
             self.send_header("Content-Security-Policy", "default-src 'self'")

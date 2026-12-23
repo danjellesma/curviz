@@ -1,6 +1,7 @@
 // Writes THIRD_PARTY_LICENSES.txt: the license and notice files of every package bundled
 // into src/curviz/web/assets/app.js, that is, the frontend's production dependencies and
-// theirs. Minifying strips license comments from the bundle, so this file carries them.
+// theirs, plus the page font. Minifying strips license comments from the bundle, so this
+// file carries them.
 //
 // Runs at the end of `pnpm build` (from frontend/). No network: it reads node_modules only.
 
@@ -66,13 +67,22 @@ for (const dep of Object.keys(readJson(join(frontend, "package.json")).dependenc
   visit(dep, frontend);
 }
 
+// The page font is a file copied from this package, not a dependency.
+found.set("geist", {
+  name: "@fontsource-variable/geist",
+  version: "5.3.1",
+  license: "OFL-1.1",
+  homepage: "https://github.com/vercel/geist-font",
+  files: [["LICENSE", join(frontend, "src", "fonts", "geist-LICENSE.txt")]],
+});
+
 const RULE = "=".repeat(78);
 const entries = [...found.values()].sort((a, b) => a.name.localeCompare(b.name));
 const parts = [
   "Third-party software in curviz",
   "",
-  "The curviz web interface (src/curviz/web/assets/app.js) bundles the packages below.",
-  "Each package's license and notice files follow, unchanged.",
+  "The curviz web interface (src/curviz/web/assets/) bundles the packages and font below.",
+  "Their license and notice files follow, unchanged.",
   "",
   ...entries.map((e) => `- ${e.name} ${e.version} (${e.license})`),
 ];

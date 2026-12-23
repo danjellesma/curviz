@@ -26,6 +26,8 @@ line or the cache format.
   a column, and the full row is clickable. On Overview they also show the change against the
   previous period.
 - Darker, bluer dark theme.
+- Text uses the Geist font, which ships with curviz, so the page looks the same on every
+  computer.
 - The browser's Back button undoes filter, date range, measure and view changes, not only tab
   changes.
 - The filter bar stays visible while scrolling, the header is more compact, the page uses wide

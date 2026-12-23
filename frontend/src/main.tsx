@@ -7,6 +7,7 @@ import { DataSourceProvider } from "./data/context";
 import { HttpDataSource } from "./data/source";
 import { ViewStateProvider } from "./state/ViewStateProvider";
 import { installPrintListeners } from "./lib/print";
+import { loadPageFont } from "./lib/font";
 import { initTheme } from "./theme";
 import "./theme.css";
 import "./print.css";
@@ -28,6 +29,9 @@ const queryClient = new QueryClient({
 });
 
 const source = new HttpDataSource(location.hash.slice(1));
+
+// Charts measure and draw text once, so the font has to be there before the first one.
+await loadPageFont();
 
 createRoot(document.getElementById("root")!).render(
   <React.StrictMode>
