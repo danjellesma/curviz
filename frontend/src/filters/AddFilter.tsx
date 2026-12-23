@@ -164,6 +164,8 @@ export function AddFilter({ meta, editRequest, onApply }: AddFilterProps): JSX.E
       <button
         type="button"
         className="button add-filter-button"
+        title="Add a filter (press f)"
+        aria-keyshortcuts="f"
         aria-haspopup="dialog"
         aria-expanded={open}
         aria-controls={open ? popoverId : undefined}

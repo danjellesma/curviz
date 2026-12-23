@@ -9,8 +9,10 @@ import {
   buildBreakdownPlan,
   buildTableRows,
   clampPath,
+  clickHint,
   drillFilters,
   levelLabel,
+  otherScope,
   pathAfterLevelChange,
   resolveDims,
   shownDims,
@@ -228,6 +230,40 @@ describe("labels", () => {
       { label: "All services", path: [] },
       { label: "EC2", path: ["AmazonEC2"] },
     ]);
+  });
+
+  it("adds a crumb per opened Other that keeps the real path", () => {
+    const crumbs = breadcrumbs(meta(), ["service", "usage_type"], ["AmazonEC2"], undefined, 2);
+
+    expect(crumbs.slice(2)).toEqual([
+      { label: "Other", path: ["AmazonEC2"], other: 1 },
+      { label: "Other", path: ["AmazonEC2"], other: 2 },
+    ]);
+  });
+
+  it("mentions Other in the hint only when it can be opened", () => {
+    expect(clickHint(true, true)).toContain("Other");
+    expect(clickHint(true, false)).toBe("Click a tile to drill into it.");
+    expect(clickHint(false, true)).toContain("Other");
+    expect(clickHint(false, false)).toBeNull();
+  });
+});
+
+describe("otherScope", () => {
+  const scope = (overrides: Partial<ViewState> = {}) =>
+    otherScope(buildBreakdownPlan(view(overrides), meta()));
+
+  it("changes with the path, levels, filters, measure and range, and only then", () => {
+    const changed = [
+      scope({ breakdown: { levels: [], path: ["EC2"] } }),
+      scope({ breakdown: { levels: ["service", "usage_type", "region"], path: [] } }),
+      scope({ filters: [{ key: "region", op: "in", values: ["us-east-1"] }] }),
+      scope({ measure: "unblended" }),
+      scope({ range: { from: "2026-02-01", to: "2026-02-28" } as ViewState["range"] }),
+    ];
+
+    expect(scope()).toBe(scope());
+    expect(new Set([scope(), ...changed]).size).toBe(changed.length + 1);
   });
 });
 

@@ -113,6 +113,38 @@ export function formatMoneyExact(
   return isTiny(v) ? tinyMoney(v, "") : plain(v);
 }
 
+/** A "+" before a gain; a loss keeps the minus its formatter printed and zero has no sign. */
+function withPlus(value: number, text: string): string {
+  return Number.isFinite(value) && value > 0 ? `+${text}` : text;
+}
+
+/** `formatMoneyExact` for a change: "+$1,598.82", "-$12.00", "$0.00". */
+export function formatMoneyExactSigned(
+  value: number,
+  currency = DEFAULT_CURRENCY,
+  locale = DEFAULT_LOCALE,
+): string {
+  return withPlus(value, formatMoneyExact(value, currency, locale));
+}
+
+/** `formatMoneySmart` for a change: "+$38,551", "-$3.40", "$0". */
+export function formatMoneySmartSigned(
+  value: number,
+  currency = DEFAULT_CURRENCY,
+  locale = DEFAULT_LOCALE,
+): string {
+  return withPlus(value, formatMoneySmart(value, currency, locale));
+}
+
+/** `formatMoneyCompact` for a change: "+$38.6K", "-$340", "$0". */
+export function formatMoneyCompactSigned(
+  value: number,
+  currency = DEFAULT_CURRENCY,
+  locale = DEFAULT_LOCALE,
+): string {
+  return withPlus(value, formatMoneyCompact(value, currency, locale));
+}
+
 /** Tooltip and KPI-subtitle money: cents below $1,000, whole dollars to $1M, then 3 sig digits. */
 export function formatMoneySmart(
   value: number,

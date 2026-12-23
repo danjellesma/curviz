@@ -62,6 +62,31 @@ export interface HiddenTab {
   missing: TabRequirement[];
 }
 
+/** What a tab is for; the bar draws a thin rule between groups. */
+export type TabGroup = "explore" | "commitments" | "output";
+
+const TAB_GROUPS: Record<TabId, TabGroup> = {
+  overview: "explore",
+  explorer: "explore",
+  breakdown: "explore",
+  trends: "explore",
+  tags: "explore",
+  resources: "explore",
+  compute: "explore",
+  discounts: "commitments",
+  commitments: "commitments",
+  reports: "output",
+  data: "output",
+};
+
+/**
+ * For each visible tab, whether a separator goes before it: it opens a group and is not the
+ * first tab. Working from the visible tabs means an empty group draws nothing.
+ */
+export function groupStarts(ids: readonly TabId[]): boolean[] {
+  return ids.map((id, index) => index > 0 && TAB_GROUPS[id] !== TAB_GROUPS[ids[index - 1]]);
+}
+
 /** In tab-bar order (§3.1). Tabs are appended here as their chunks land. */
 export const tabs: TabDefinition[] = [
   {

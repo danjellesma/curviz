@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 
+import { seriesBarMaxWidth } from "./options";
 import type { Palette } from "./palette";
 import {
   buildTimeSeriesOption,
@@ -184,11 +185,11 @@ describe("buildTimeSeriesOption: bar", () => {
     ]);
   });
 
-  it("caps bars at 32 px and draws the 2 px segment gap when they are wide enough", () => {
+  it("widens the bar cap for few periods and draws the 2 px segment gap when they are wide enough", () => {
     const option = shape();
 
     for (const series of option.series) {
-      expect(series.barMaxWidth).toBe(32);
+      expect(series.barMaxWidth).toBe(seriesBarMaxWidth(option.xAxis.data.length));
       expect(series.itemStyle.borderColor).toBe(COLORS.surface);
       expect(series.itemStyle.borderWidth).toBe(1);
       for (const item of series.data) {

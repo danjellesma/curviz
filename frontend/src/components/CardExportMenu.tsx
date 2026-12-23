@@ -52,8 +52,8 @@ export function CardExportMenu({
   const items = useRef<Array<HTMLButtonElement | null>>([]);
   const menuId = useId();
 
-  const { chart, table, status } = mergeCardContributions(contributions);
-  const entries = buildCardMenuEntries(chart, table);
+  const { chart, table, density, status } = mergeCardContributions(contributions);
+  const entries = buildCardMenuEntries(chart, table, density);
   const focusableCount = focusableMenuEntries(entries).length;
 
   const close = (refocus: boolean): void => {
@@ -121,7 +121,7 @@ export function CardExportMenu({
         aria-haspopup="menu"
         aria-expanded={open}
         aria-controls={open ? menuId : undefined}
-        title="Export and copy"
+        title={density ? "Export, copy and row density" : "Export and copy"}
         onClick={() => setOpen((value) => !value)}
         onKeyDown={onTriggerKey}
       >

@@ -10,8 +10,9 @@
  *
  * Resource data is monthly, so the card says that the range snapped to whole months. Global
  * filters the resource table has no column for (charge type, tags, ...) are not applied and
- * the note names them. A click on a row filters the whole page to that row's service: a
- * resource id is not a dimension of the daily table, so it cannot be a global filter.
+ * the note names them. A click on a row opens its details, which offer to filter the whole page
+ * to the row's service: a resource id is not a dimension of the daily table, so it cannot be a
+ * global filter itself.
  */
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { useCallback, useMemo, useState, type ReactElement } from "react";
@@ -29,6 +30,7 @@ import {
   buildResourceRows,
   detailSpecs,
   isSnapped,
+  previousMonths,
   resourceIds,
   type ResourceRow,
 } from "../resources/model";
@@ -54,14 +56,14 @@ export function ResourcesTab({ meta }: TabProps): ReactElement {
   const searching = text !== "" && searchIds === null && !found.isError;
   const noMatch = searchIds !== null && searchIds.length === 0;
 
-  const { current: currentSpec, range, selected, dropped } = useMemo(
+  const { current: currentSpec, range, selected, dropped, kept } = useMemo(
     () => buildCurrentSpec(state, meta, searchIds),
     [state, meta, searchIds],
   );
   const current = useSpecQuery(searching || noMatch ? null : currentSpec);
 
   const ids = useMemo(() => (noMatch ? [] : resourceIds(current.data)), [current.data, noMatch]);
-  const details = useMemo(() => detailSpecs(measure, range, ids), [measure, range, ids]);
+  const details = useMemo(() => detailSpecs(measure, range, ids, kept), [measure, range, ids, kept]);
   const has = ids.length > 0;
   const previous = useSpecQuery(has ? details.previous : null);
   const spark = useSpecQuery(has ? details.spark : null);
@@ -84,7 +86,7 @@ export function ResourcesTab({ meta }: TabProps): ReactElement {
     [noMatch, current.data, previous.data, spark.data, service.data, account.data, region.data],
   );
 
-  const select = useCallback(
+  const filterToService = useCallback(
     (row: ResourceRow) => {
       if (!row.service) return;
       dispatch({
@@ -96,6 +98,7 @@ export function ResourcesTab({ meta }: TabProps): ReactElement {
   );
 
   const label = range ? formatRangeLabel(range.from, range.to) : "All dates";
+  const before = range ? previousMonths(range) : null;
   const matched = current.data?.ranking.length ?? 0;
   const notes: string[] = [];
   if (range && isSnapped(selected, range)) {
@@ -137,6 +140,8 @@ export function ResourcesTab({ meta }: TabProps): ReactElement {
           <span>Search resources</span>
           <input
             type="search"
+            aria-keyshortcuts="/"
+            title="Press / to search"
             value={search}
             placeholder="Part of a resource id"
             onChange={(event) => setSearch(event.target.value)}
@@ -158,7 +163,9 @@ export function ResourcesTab({ meta }: TabProps): ReactElement {
         }
         error={error}
         dimmed={dimmed}
-        onSelect={select}
+        rangeLabel={label}
+        previousLabel={before ? formatRangeLabel(before.from, before.to) : null}
+        onFilterService={filterToService}
       />
     </>
   );

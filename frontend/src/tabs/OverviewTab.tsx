@@ -24,11 +24,11 @@ export function OverviewTab({ meta }: TabProps): ReactElement {
       <KpiRow meta={meta} />
       <div className="overview-grid">
         <div className="overview-wide">
-          <TrendCard meta={meta} />
+          <TrendCard meta={meta} interactive />
         </div>
         <TopSpendCard meta={meta} dimension="service" />
         <TopSpendCard meta={meta} dimension="account" />
-        <MoversCard meta={meta} />
+        <MoversCard meta={meta} interactive />
       </div>
     </>
   );

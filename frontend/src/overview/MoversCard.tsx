@@ -6,7 +6,7 @@
  * Which services move, and in what order, is `selectMovers`'s pure decision; the table
  * behind the toggle carries the previous and current values so no number depends on hover.
  */
-import { useMemo, type ReactElement } from "react";
+import { useCallback, useMemo, type ReactElement } from "react";
 
 import type { EChartsOption } from "../charts/Chart";
 import { buildMoversBarOption, overviewColors } from "../charts/overview";
@@ -17,17 +17,24 @@ import { toBreakdown } from "../data/pivot";
 import type { Meta } from "../data/source";
 import { measureLabel } from "../lib/measure";
 import { useViewState } from "../state/context";
+import { setDimensionFilter } from "../state/filters";
 import { useResolvedTheme } from "../theme";
 import { serviceLabel, serviceTitle } from "./labels";
 import type { Mover } from "./rankings";
-import { orderedMovers, selectMovers } from "./rankings";
+import { clickedValue, isFilterableValue, orderedMovers, selectMovers } from "./rankings";
 import { buildOverviewQueries } from "./specs";
 
 /** Increases and decreases shown, each (§3.2: five of each). */
 const MOVERS_EACH = 5;
 
-export function MoversCard({ meta }: { meta: Meta }): ReactElement {
-  const { state } = useViewState();
+export interface MoversCardProps {
+  meta: Meta;
+  /** Clicks change the page's view. Off by default, as in the other report-ready cards. */
+  interactive?: boolean;
+}
+
+export function MoversCard({ meta, interactive = false }: MoversCardProps): ReactElement {
+  const { state, dispatch } = useViewState();
   const queries = useMemo(() => buildOverviewQueries(state, meta), [state, meta]);
   const current = useSpecQuery(queries.services);
   const previous = useSpecQuery(queries.previousServices);
@@ -74,9 +81,20 @@ export function MoversCard({ meta }: { meta: Meta }): ReactElement {
           <span title={serviceTitle(row.name)}>{serviceLabel(row.name)}</span>
         ),
       },
-      { id: "change", header: "Change", kind: "money", value: (row) => row.change },
+      { id: "change", header: "Change", kind: "change", value: (row) => row.change },
     ],
     [],
+  );
+
+  const select = useCallback(
+    (value: string | null) => {
+      if (value === null || !isFilterableValue(value)) return;
+      dispatch({
+        type: "replaceFilters",
+        filters: setDimensionFilter(state.filters, "service", value),
+      });
+    },
+    [dispatch, state.filters],
   );
 
   return (
@@ -96,13 +114,25 @@ export function MoversCard({ meta }: { meta: Meta }): ReactElement {
         kind: "diverging bar",
         subject: `change in ${measure.toLowerCase()} by service against the previous equal-length period`,
       }}
+      onItemClick={
+        interactive ? ({ dataIndex }) => select(clickedValue(moves, dataIndex)) : undefined
+      }
       table={{
         columns,
         rows: moves,
         rowId: (row) => row.name,
         initialSort: { id: "change", desc: true },
         ariaLabel: "Biggest cost changes by service",
+        onRowClick: interactive ? (row) => select(row.name) : undefined,
+        rowTitle: interactive
+          ? (row) =>
+              isFilterableValue(row.name)
+                ? `${serviceLabel(row.name)}: click to filter`
+                : serviceLabel(row.name)
+          : undefined,
       }}
-    />
+    >
+      {interactive ? <p className="hint">Click a bar to filter by that value.</p> : null}
+    </ChartCard>
   );
 }

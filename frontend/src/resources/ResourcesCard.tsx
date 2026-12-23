@@ -7,7 +7,7 @@
  * them out. The sparkline is an inline SVG polyline (no chart instance per row, 50 at most),
  * coloured by a class in theme.css, so the page needs no inline style.
  */
-import { useMemo, type ReactElement } from "react";
+import { useCallback, useMemo, useState, type ReactElement } from "react";
 
 import { chartAriaLabel } from "../charts/aria";
 import { Card } from "../components/Card";
@@ -17,6 +17,7 @@ import { formatPercent } from "../lib/format";
 import { accountLabel, dimensionValueLabel, dimensionValueTitle } from "../overview/labels";
 import { middleTruncate } from "../lib/truncate";
 import { ID_DISPLAY_CHARS, sparklinePoints, type ResourceRow } from "./model";
+import { ResourcePanel } from "./ResourcePanel";
 
 const SPARK_WIDTH = 96;
 const SPARK_HEIGHT = 24;
@@ -31,8 +32,11 @@ export interface ResourcesCardProps {
   emptyText: string;
   error?: string | null;
   dimmed?: boolean;
-  /** Receives the clicked row's service, to filter the page by it. */
-  onSelect: (row: ResourceRow) => void;
+  /** The months the costs cover, and the ones before them the change compares with. */
+  rangeLabel: string;
+  previousLabel: string | null;
+  /** Filters the page to the resource's service, from the details panel. */
+  onFilterService: (row: ResourceRow) => void;
 }
 
 function Sparkline({ values }: { values: readonly number[] }): ReactElement | null {
@@ -59,7 +63,7 @@ function Sparkline({ values }: { values: readonly number[] }): ReactElement | nu
 function rowTitle(row: ResourceRow): string {
   const parts: string[] = [];
   if (row.changePercent !== null) parts.push(`${formatPercent(row.changePercent)} vs the previous months`);
-  if (row.service) parts.push(`click to filter to ${dimensionValueLabel("service", row.service)}`);
+  parts.push("click for details");
   return parts.join(", ");
 }
 
@@ -72,7 +76,9 @@ export function ResourcesCard({
   emptyText,
   error,
   dimmed = false,
-  onSelect,
+  rangeLabel,
+  previousLabel,
+  onFilterService,
 }: ResourcesCardProps): ReactElement {
   const columns = useMemo<DataTableColumn<ResourceRow>[]>(
     () => [
@@ -116,7 +122,7 @@ export function ResourcesCard({
       { id: "region", header: "Region", kind: "text", value: (row) => row.region, descFirst: false },
       { id: "cost", header: "Cost", kind: "money", value: (row) => row.cost },
       // One change column keeps the sparkline inside the card; the percent is in the title.
-      { id: "change", header: "Change", kind: "money", value: (row) => row.change },
+      { id: "change", header: "Change", kind: "change", value: (row) => row.change },
       {
         id: "trend",
         header: "12 months",
@@ -129,25 +135,43 @@ export function ResourcesCard({
     [accountNames],
   );
 
+  const [opened, setOpened] = useState<ResourceRow | null>(null);
+  const closePanel = useCallback(() => setOpened(null), []);
+  // The live row, so figures that load after the click still appear in the panel.
+  const shown = opened && (rows.find((row) => row.id === opened.id) ?? opened);
+
   return (
-    <Card title="Resources" subtitle={subtitle} error={error} dimmed={dimmed}>
-      <DataTable
-        columns={columns}
-        rows={rows}
-        rowId={(row) => row.id}
-        currency={currency}
-        initialSort={{ id: "cost", desc: true }}
-        onRowClick={onSelect}
-        rowTitle={rowTitle}
-        emptyText={emptyText}
-        ariaLabel="Resources"
-        exportCard="resources"
-      />
-      {notes.map((note) => (
-        <p key={note} className="hint">
-          {note}
-        </p>
-      ))}
-    </Card>
+    <>
+      <Card title="Resources" subtitle={subtitle} error={error} dimmed={dimmed}>
+        <DataTable
+          columns={columns}
+          rows={rows}
+          rowId={(row) => row.id}
+          currency={currency}
+          initialSort={{ id: "cost", desc: true }}
+          onRowClick={setOpened}
+          rowTitle={rowTitle}
+          emptyText={emptyText}
+          ariaLabel="Resources"
+          exportCard="resources"
+        />
+        {notes.map((note) => (
+          <p key={note} className="hint">
+            {note}
+          </p>
+        ))}
+      </Card>
+      {shown ? (
+        <ResourcePanel
+          row={shown}
+          currency={currency}
+          accountNames={accountNames}
+          rangeLabel={rangeLabel}
+          previousLabel={previousLabel}
+          onFilterService={onFilterService}
+          onClose={closePanel}
+        />
+      ) : null}
+    </>
   );
 }

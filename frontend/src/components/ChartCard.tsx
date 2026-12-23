@@ -82,7 +82,11 @@ export function ChartCard<T>({
       subtitle={subtitle}
       error={error}
       dimmed={dimmed}
-      actions={hasTable ? <TableActions table={csv} target={target} label={title} /> : undefined}
+      actions={
+        hasTable ? (
+          <TableActions table={csv} target={target} label={title} tableShown={false} />
+        ) : undefined
+      }
       table={
         hasTable ? (
           <>

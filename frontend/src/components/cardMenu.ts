@@ -43,10 +43,17 @@ export interface TableMenuActions {
   copyTable?: () => void | Promise<void>;
 }
 
+/** Row density of the tables; offered only while a table is on screen. */
+export interface DensityMenuToggle {
+  compact: boolean;
+  onChange: (compact: boolean) => void;
+}
+
 /** What one ChartActions / TableActions instance contributes to its card's menu. */
 export interface CardExportContribution {
   chart?: ChartMenuActions;
   table?: TableMenuActions;
+  density?: DensityMenuToggle;
   /** Transient "Copied" / error message shown beside the ⋯ button. */
   status?: string;
 }
@@ -54,6 +61,7 @@ export interface CardExportContribution {
 export interface MergedCardExport {
   chart: ChartMenuActions | null;
   table: TableMenuActions | null;
+  density: DensityMenuToggle | null;
   status: string;
 }
 
@@ -63,26 +71,29 @@ export function mergeCardContributions(
 ): MergedCardExport {
   let chart: ChartMenuActions | null = null;
   let table: TableMenuActions | null = null;
+  let density: DensityMenuToggle | null = null;
   const statuses: string[] = [];
 
   for (const contribution of contributions) {
     if (contribution.chart) chart = { ...(chart ?? {}), ...contribution.chart };
     if (contribution.table) table = { ...(table ?? {}), ...contribution.table };
+    if (contribution.density) density = contribution.density;
     const status = contribution.status?.trim();
     if (status) statuses.push(status);
   }
 
-  return { chart, table, status: statuses.join(" · ") };
+  return { chart, table, density, status: statuses.join(" · ") };
 }
 
 /**
  * Build the menu for a card, in the fixed order: image actions, table actions, then the
- * dark-mode light-background toggle. Missing capabilities disappear, and a separator is
- * emitted only between two non-empty groups (or before the toggle when something precedes it).
+ * toggles (compact rows, the dark-mode light background). Missing capabilities disappear, and
+ * a separator is emitted only between two non-empty groups.
  */
 export function buildCardMenuEntries(
   chart: ChartMenuActions | null,
   table: TableMenuActions | null,
+  density: DensityMenuToggle | null = null,
 ): CardMenuEntry[] {
   const entries: CardMenuEntry[] = [];
 
@@ -132,11 +143,19 @@ export function buildCardMenuEntries(
   }
   entries.push(...tableItems);
 
+  const toggles: CardMenuEntry[] = [];
+  if (density) {
+    toggles.push({
+      kind: "checkbox",
+      id: "compact-rows",
+      label: "Compact rows",
+      title: "Fit more rows on the screen, in every table",
+      checked: density.compact,
+      onChange: density.onChange,
+    });
+  }
   if (chart?.lightBackground) {
-    if (entries.length > 0) {
-      entries.push({ kind: "separator", id: "separator-light-background" });
-    }
-    entries.push({
+    toggles.push({
       kind: "checkbox",
       id: "light-background",
       label: "Light background for images",
@@ -145,6 +164,11 @@ export function buildCardMenuEntries(
       onChange: chart.lightBackground.onChange,
     });
   }
+
+  if (entries.length > 0 && toggles.length > 0) {
+    entries.push({ kind: "separator", id: "separator-toggles" });
+  }
+  entries.push(...toggles);
 
   return entries;
 }

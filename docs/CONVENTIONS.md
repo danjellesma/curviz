@@ -10,7 +10,8 @@ These are decisions, not suggestions. Code comments cite them by number (§4.3).
 ### 4.1 Number formatting (`frontend/src/lib/format.ts`)
 
 All functions take an explicit `locale` (default `"en-US"`) and `currency`, and use
-`Intl.NumberFormat`. Negative money uses a true minus sign as Intl renders it for the locale.
+`Intl.NumberFormat`. Negative money uses the minus sign Intl renders for the locale (`-` in
+`en-US`), in charts, tooltips and tables alike; only the percent in `formatDelta` uses `−`.
 Examples are for `en-US`, `USD`.
 
 | Function | Where used | Rule | Examples |
@@ -21,6 +22,7 @@ Examples are for `en-US`, `USD`.
 | `makeAxisMoneyFormatter(maxAbs)` | Value axes | Choose **one** unit for the whole axis from `maxAbs`: `< 1K` none, `< 1M` K, `< 1B` M, else B. Choose decimals from the tick interval so adjacent ticks never print the same text (0 decimals unless the interval in that unit is < 1, then 1, then 2). If `maxAbs < 10`, use 2 decimals and no unit | ticks `$0 $50K $100K $150K`; `$0 $0.5M $1.0M $1.5M`; `$0.00 $2.50 $5.00` |
 | `formatPercent(p)` | Shares, deltas | `p` is a fraction. `|p| < 0.001` and `p ≠ 0`: `<0.1%`. `< 0.1`: 1 decimal. Else 0 decimals | `<0.1%`, `4.2%`, `37%` |
 | `formatDelta(v, p)` | KPI and mover rows | Signed money (`formatMoneySmart`) and signed percent, with `▲`/`▼` glyph. `p` is `null` when the base is 0: show `new` | `▲ $1,204 (+12%)`, `▼ $3.40 (−0.8%)`, `▲ $52 (new)` |
+| `formatMoneyExactSigned(v)`, `formatMoneySmartSigned(v)`, `formatMoneyCompactSigned(v)` | Changes: tables (column kind `change`), tooltips, bar labels | As the unsigned function, with `+` before an increase; zero has no sign. Exports stay raw | `+$1,598.82`, `+$38,551`, `-$340`, `$0.00` |
 | `formatCount(v)` | Line items, files, resource counts | Grouped integer; compact with 3 significant digits at ≥ 1M | `34,650`, `12.4M` |
 | `formatPeriod(iso, granularity)` | Axis labels and tooltip titles, **always in UTC** | day: `Oct 3`; week: `Wk of Oct 3`; month: `Oct 2026`; add the year to day/week labels only when the range spans more than one year | `Oct 3`, `Wk of Sep 28`, `Oct 2026` |
 
@@ -55,6 +57,8 @@ Assignment rules:
   the *n*th entity in that ranking. A filter that removes entities must not repaint the rest.
 - At most 8 named series per chart; the rest fold into **Other** (gray, always last in the stack
   and legend).
+- In the treemap, a named value without a slot wears one of eight outlined neutrals
+  (`neutralShades`), chosen by its place in the dataset ranking. Only Other wears Other's gray.
 - **Sequential** (heatmap, treemap depth): one hue, slot-1 blue ramp, light → dark. **Diverging**
   (movers, deltas): cost up = red-orange `#f18a59`, cost down = blue `#257de0`, neutral gray at 0.
   Rising cost is "bad" in this product.
@@ -67,12 +71,15 @@ Assignment rules:
 |---|---|
 | Forms | Time series: stacked bar (default) or line/area. Ranked categories: horizontal bar. Composition: treemap. Calendar: heatmap. Change: diverging horizontal bar. **No pie or donut. No dual y-axes.** |
 | Heights | Time series 320 px (240 px below 600 px wide). Horizontal bar: 28 px per row + 48 px, max 12 rows, remainder in the table. Treemap 420 px. Heatmap: 18 px per row + 64 px. Set by the option builder, applied as a CSS class, never as inline style |
-| Width | Fill the card; cards sit in a CSS grid (`repeat(auto-fit, minmax(420px, 1fr))`), full-width for time series |
-| Marks | Bar max width 32 px, 2 px gap between stacked segments (`itemStyle.borderColor = surface, borderWidth: 1` on each side), 4 px radius on the top of the top segment only. Lines 2 px, symbols hidden except on hover; show symbols when a series has fewer than 3 points |
-| Axes | Value axis via `makeAxisMoneyFormatter`. Category axis `hideOverlap: true`, no rotation; let ECharts skip labels. Gridlines hairline `--line`. Baseline at 0 always included (`scale: false`) |
+| Width | Fill the card; cards sit in a CSS grid of at most two columns (`repeat(auto-fit, minmax(max(420px, calc(50% - 8px)), 1fr))`), full-width for time series. The page is at most 1600 px wide |
+| Marks | Bar max width 32 px; time series widen it for few periods, evenly from 32 px at 12 to 96 px at 3 or fewer (`seriesBarMaxWidth`); 2 px gap between stacked segments (`itemStyle.borderColor = surface, borderWidth: 1` on each side), 4 px radius on the top of the top segment only. Lines 2 px, symbols hidden except on hover; show symbols when a series has fewer than 3 points |
+| Axes | Value axis via `makeAxisMoneyFormatter`. Category axis `hideOverlap: true`, no rotation; let ECharts skip labels. Gridlines hairline `--line`. Baseline at 0 always included (`scale: false`). Movers: each side of zero fits its own data on one 1-2-5 tick grid (`divergingAxis`) |
 | Legend | Shown for ≥ 2 series, `type: "scroll"`, top, text `--text`. Not shown for one series |
 | Labels | No number on every bar. Horizontal bars: one compact value label at the end of each bar. Treemap: name + compact value when the tile fits |
 | Empty | Fewer than one data point: an `EmptyState` with the reason, not an empty axis |
+| Treemap Other | On the Breakdown tab the top-level Other opens to the next 8 values plus a further Other. The breadcrumb gains an "Other" step; the URL path never does. Chart, table and CSV show the same rows. Not interactive in reports |
+| Calendar | At least 5 week columns; when all values are equal the color scale starts from 0 |
+| Layers | Charts are isolated; table headers 1, filter bar 20, popovers 30, dialogs above |
 | Animation | Off |
 
 ### 4.4 Tooltip rules (`frontend/src/charts/tooltip.ts`)
@@ -91,15 +98,18 @@ tooltip: {
 ```
 
 - **Position:** place the box 16 px right of and 16 px above the pointer; flip to the left when it
-  would cross the right edge, and below when it would cross the top. For axis-triggered charts
-  never place the box over the hovered column: if the box would cover the pointer x, move it to
-  the other side. Pure function `tooltipPosition(point, size)` with unit tests.
+  would cross the right edge, and below when it would cross the top. Never
+  place the box over the hovered bar: keep 8 px from it, sideways for columns and above or below
+  for horizontal bars. The empty part of a wide band may be covered. With no room on either
+  side, use the edge of the roomier side. Pure functions `hoveredMark` and `tooltipPosition`,
+  with unit tests.
 - **Content:** title (period or category) → rows sorted by value, largest first → for stacked
   charts a **Total** row with a hairline above it. Each row: a 12 × 2 px line key in the series
   color (a `<span class="curviz-key curviz-key-N">`, colors from CSS classes `curviz-key-1` …
   `-8` and `-other`, since inline color is not allowed), the value first in bold
   (`formatMoneySmart`), then the name in `--muted`, then the share of total (`formatPercent`) for
-  stacked or grouped charts.
+  stacked or grouped charts. Change values are
+  signed and their key uses `curviz-key-up` or `curviz-key-down`.
 - **Length:** at most 10 rows. More series → the top 9, then `+N more · $X`. Rows with value 0 are
   omitted. Names longer than 40 characters are cut with `…` (full name in the table).
 - **Size:** `max-width: 320px`, `font-size: 12px`, the same surface and border as cards. Hide the

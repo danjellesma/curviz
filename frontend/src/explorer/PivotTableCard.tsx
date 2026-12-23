@@ -126,6 +126,8 @@ export function PivotTableCard({ meta, title = "Cost table" }: PivotTableCardPro
           <span>Search values</span>
           <input
             type="search"
+            aria-keyshortcuts="/"
+            title="Press / to search"
             value={search}
             placeholder="Filter rows by name"
             onChange={(event) => setSearch(event.target.value)}

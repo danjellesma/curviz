@@ -5,8 +5,11 @@ import { defaultState } from "../state/url";
 import {
   buildCurrentSpec,
   buildResourceRows,
+  changeText,
+  costBars,
   detailSpecs,
   monthCount,
+  monthlyCosts,
   previousMonths,
   resourceFilters,
   resourceIds,
@@ -113,6 +116,16 @@ describe("specs", () => {
     expect(current.filters).toEqual([{ key: "resource_id", op: "in", values: ["i-1", "i-2"] }]);
   });
 
+  it("carries the global filters into every follow-up request", () => {
+    const kept = [{ key: "usage_type" as const, op: "in" as const, values: ["BoxUsage"] }];
+    const range = { from: "2026-09-01", to: "2026-10-31" };
+    const specs = detailSpecs("unblended", range, ["a"], kept);
+    for (const spec of Object.values(specs)) {
+      expect(spec?.filters).toContainEqual(kept[0]);
+      expect(spec?.filters).toContainEqual({ key: "resource_id", op: "in", values: ["a"] });
+    }
+  });
+
   it("builds the detail requests for the returned ids only", () => {
     const specs = detailSpecs("unblended", { from: "2026-09-01", to: "2026-10-31" }, ["a", "b"]);
     expect(specs.previous).toMatchObject({ start: "2026-07-01", end: "2026-08-31" });
@@ -159,6 +172,7 @@ describe("rows", () => {
       change: 5,
       changePercent: 1,
       trend: [2, 3],
+      trendMonths: ["2026-01-01", "2026-02-01"],
     });
     expect(rows[0]).toMatchObject({ change: 30, changePercent: null, trend: [] });
   });
@@ -166,6 +180,40 @@ describe("rows", () => {
   it("leaves the change empty until the previous range answers", () => {
     const [row] = buildResourceRows({ current });
     expect(row).toMatchObject({ previous: null, change: null, changePercent: null });
+  });
+});
+
+describe("resource details", () => {
+  it("names the months of the trend and shows a gap as unknown", () => {
+    expect(
+      monthlyCosts({ trend: [2, 3], trendMonths: ["2025-12-01", "2026-02-01"] }),
+    ).toEqual([
+      { month: "2025-12-01", cost: 2 },
+      { month: "2026-01-01", cost: null },
+      { month: "2026-02-01", cost: 3 },
+    ]);
+    expect(monthlyCosts({ trend: [], trendMonths: [] })).toEqual([]);
+  });
+
+  it("scales the bars from zero, with credits to its left", () => {
+    expect(costBars([5, 10, null])).toEqual([
+      { x: 0, width: 50 },
+      { x: 0, width: 100 },
+      { x: 0, width: 0 },
+    ]);
+    expect(costBars([-5, 15])).toEqual([
+      { x: 0, width: 25 },
+      { x: 25, width: 75 },
+    ]);
+    expect(costBars([0])).toEqual([{ x: 0, width: 0 }]);
+    expect(costBars([])).toEqual([]);
+  });
+
+  it("words the change against the previous months", () => {
+    expect(changeText({ change: 5, changePercent: 1 }, "USD")).toBe("▲ $5 (+100%)");
+    expect(changeText({ change: 30, changePercent: null }, "USD")).toBe("▲ $30 (new)");
+    expect(changeText({ change: 0, changePercent: null }, "USD")).toBe("No change");
+    expect(changeText({ change: null, changePercent: null }, "USD")).toBe("—");
   });
 });
 

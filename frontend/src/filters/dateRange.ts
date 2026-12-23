@@ -69,6 +69,23 @@ export function rangeLabel(
   return formatRangeLabel(from, to, locale);
 }
 
+/**
+ * The range a click on a charted month or day selects: `span` cut to the export's dates, or
+ * `null` when nothing is left of it or it is what `current` (the resolved range) shows already.
+ */
+export function clickedRange(
+  span: { from: string; to: string } | null,
+  current: { from: string; to: string },
+  dateMin?: string | null,
+  dateMax?: string | null,
+): { from: string; to: string } | null {
+  if (!span || !isIsoDate(span.from) || !isIsoDate(span.to)) return null;
+  const from = dateMin && isIsoDate(dateMin) && dateMin > span.from ? dateMin : span.from;
+  const to = dateMax && isIsoDate(dateMax) && dateMax < span.to ? dateMax : span.to;
+  if (from > to || (from === current.from && to === current.to)) return null;
+  return { from, to };
+}
+
 export type RangeCheck = { ok: true } | { ok: false; reason: string };
 
 /**

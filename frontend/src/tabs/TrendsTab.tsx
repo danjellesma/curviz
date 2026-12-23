@@ -11,7 +11,7 @@
 import { useMemo, useState, type ReactElement } from "react";
 
 import { cardState, useSpecQuery } from "../data/hooks";
-import { formatRangeLabel } from "../filters/dateRange";
+import { clickedRange, formatRangeLabel } from "../filters/dateRange";
 import { measureLabel } from "../lib/measure";
 import { useViewState } from "../state/context";
 import { CalendarCard } from "../trends/CalendarCard";
@@ -21,7 +21,7 @@ import { DEFAULT_DIMENSION, buildTrendsQueries, moversChoice } from "../trends/s
 import type { TabProps } from "./registry";
 
 export function TrendsTab({ meta }: TabProps): ReactElement {
-  const { state } = useViewState();
+  const { state, dispatch } = useViewState();
   const [chosenDimension, setDimension] = useState<string>(DEFAULT_DIMENSION);
   const [chosenComparison, setComparison] = useState<ComparisonKind>("previous");
 
@@ -38,6 +38,11 @@ export function TrendsTab({ meta }: TabProps): ReactElement {
   const offered = availableComparisons(queries.range, meta.date_min);
   const daily = useSpecQuery(queries.daily);
   const measure = measureLabel(state.measure);
+  const selectDay = (day: string) => {
+    const span = { from: day, to: day };
+    const range = clickedRange(span, queries.range, meta.date_min, meta.date_max);
+    if (range) dispatch({ type: "setRange", range });
+  };
 
   return (
     <>
@@ -76,7 +81,7 @@ export function TrendsTab({ meta }: TabProps): ReactElement {
         </label>
       </div>
 
-      <TrendMoversCard meta={meta} dimension={dimension} comparison={comparison} />
+      <TrendMoversCard meta={meta} dimension={dimension} comparison={comparison} interactive />
 
       <CalendarCard
         data={daily.data}
@@ -87,6 +92,7 @@ export function TrendsTab({ meta }: TabProps): ReactElement {
         currency={meta.currency}
         measure={measure}
         subtitle={`${measure} · per day · ${formatRangeLabel(queries.calendarSpan.from, queries.calendarSpan.to)}`}
+        onSelectDay={selectDay}
         emptyText="No daily spend for this selection."
         {...cardState(daily)}
       />

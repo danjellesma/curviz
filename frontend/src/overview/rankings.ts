@@ -54,6 +54,20 @@ export interface MoverSelection {
   decreases: Mover[];
 }
 
+/** Whether a filter can name this value: an empty one would clear the filter instead. */
+export function isFilterableValue(value: string): boolean {
+  return value !== "";
+}
+
+/** The raw value behind bar `index`, or `null` when there is none to filter by. */
+export function clickedValue(
+  bars: readonly { name: string }[],
+  index: number | undefined,
+): string | null {
+  const name = index === undefined ? undefined : bars[index]?.name;
+  return name !== undefined && isFilterableValue(name) ? name : null;
+}
+
 /** Union of both periods' names as `current - previous` changes. */
 export function toMovers(
   current: readonly RankingCost[],

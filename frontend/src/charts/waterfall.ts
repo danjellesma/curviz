@@ -10,11 +10,18 @@
  * Levels can be negative (credits larger than the bill), so a bar is split into a base, a
  * part above zero and a part below it; for any range only the parts it touches are non-zero.
  */
-import { formatMoneyCompact, formatMoneySmart, formatPercent, makeAxisMoneyFormatter } from "../lib/format";
+import {
+  formatMoneyCompact,
+  formatMoneyCompactSigned,
+  formatMoneySmart,
+  formatMoneySmartSigned,
+  formatPercent,
+  makeAxisMoneyFormatter,
+} from "../lib/format";
 import type { WaterfallRow } from "../discounts/waterfall";
 import { axisInterval, axisMax } from "./options";
 import { escapeHtml, truncateName } from "./tooltip";
-import { signedCompactMoney, type OverviewColors } from "./overview";
+import type { OverviewColors } from "./overview";
 
 export interface WaterfallBar {
   /** The invisible spacer from zero to the near end of the bar. */
@@ -44,17 +51,12 @@ export interface WaterfallInput {
 export function waterfallLabel(row: WaterfallRow, currency?: string): string {
   return row.kind === "total"
     ? formatMoneyCompact(row.value, currency)
-    : signedCompactMoney(row.value, currency);
+    : formatMoneyCompactSigned(row.value, currency);
 }
 
 export function waterfallColor(row: WaterfallRow, colors: OverviewColors): string {
   if (row.kind === "total") return colors.other;
   return row.value > 0 ? colors.up : colors.down;
-}
-
-function signedMoney(value: number, currency?: string): string {
-  const text = formatMoneySmart(value, currency);
-  return value > 0 ? `+${text}` : text;
 }
 
 /** The tooltip body for one row: class-only markup, every value escaped (§4.4). */
@@ -71,7 +73,7 @@ export function waterfallTooltipHtml(row: WaterfallRow, currency?: string): stri
       parts.push(line(formatPercent(row.share), "of public on-demand cost"));
     }
   } else {
-    parts.push(line(signedMoney(row.value, currency), "Change"));
+    parts.push(line(formatMoneySmartSigned(row.value, currency), "Change"));
     if (row.share !== null) parts.push(line(formatPercent(row.share), "of public on-demand cost"));
     parts.push(line(formatMoneySmart(row.to, currency), "Running total"));
   }

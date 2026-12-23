@@ -5,8 +5,11 @@ import {
   formatDelta,
   formatDeltaSpoken,
   formatMoneyCompact,
+  formatMoneyCompactSigned,
   formatMoneyExact,
+  formatMoneyExactSigned,
   formatMoneySmart,
+  formatMoneySmartSigned,
   formatPercent,
   formatPeriod,
   makeAxisMoneyFormatter,
@@ -45,6 +48,30 @@ describe("formatMoneyExact", () => {
   it("falls back to a plain number for an unknown currency", () => {
     expect(formatMoneyExact(1_234.5, "ZZZ")).toBe("1,234.50");
     expect(formatMoneyExact(0.004, "ZZZ")).toBe("<0.01");
+  });
+});
+
+describe("signed money", () => {
+  it("puts a plus on increases, Intl's minus on decreases and nothing on zero", () => {
+    expect(formatMoneyExactSigned(1_598.82)).toBe("+$1,598.82");
+    expect(formatMoneyExactSigned(-12)).toBe("-$12.00");
+    expect(formatMoneyExactSigned(0)).toBe("$0.00");
+    expect(formatMoneyExactSigned(-0)).toBe("$0.00");
+    expect(formatMoneySmartSigned(38_551)).toBe("+$38,551");
+    expect(formatMoneySmartSigned(-3.4)).toBe("-$3.40");
+    expect(formatMoneyCompactSigned(1_200)).toBe("+$1.2K");
+    expect(formatMoneyCompactSigned(-340)).toBe("-$340");
+    expect(formatMoneyCompactSigned(0)).toBe("$0");
+  });
+
+  it("signs amounts below a cent and leaves a non-finite value as a dash", () => {
+    expect(formatMoneyExactSigned(0.004)).toBe("+<$0.01");
+    expect(formatMoneyExactSigned(-0.004)).toBe("-<$0.01");
+    expect(formatMoneyExactSigned(Number.POSITIVE_INFINITY)).toBe("—");
+  });
+
+  it("takes the currency and locale", () => {
+    expect(formatMoneyExactSigned(1_234.5, "EUR", "de-DE")).toBe("+1.234,50\u00a0€");
   });
 });
 

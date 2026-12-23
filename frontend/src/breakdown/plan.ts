@@ -19,9 +19,11 @@
  *
  * **Query.** `group_by` the shown levels, no period (`granularity` stays `none`), no `top_n`:
  * every row comes back and `charts/treemap.ts` folds the tail, so the table behind the toggle
- * can list what the tiles fold. `rank_over` is the default `dataset`, so `QueryResult.ranking`
+ * can list what the tiles fold and "Other" can be opened without another query. How deep it is
+ * open is the tab's own state, never part of the path. `rank_over` is the default `dataset`, so `QueryResult.ranking`
  * is the shown top level over the whole export and tile colors do not change with a filter.
  */
+import { OTHER_TILE } from "../charts/treemap";
 import type { Meta, QueryResult, QuerySpec } from "../data/source";
 import { groupColumnLabel, groupOptions, NO_GROUP } from "../explorer/controls";
 import { dimensionValueLabel } from "../overview/labels";
@@ -165,14 +167,20 @@ export interface Crumb {
   label: string;
   /** The drill path that crumb returns to. */
   path: string[];
+  /** How many times "Other" is opened at that crumb; absent on a crumb of a real value. */
+  other?: number;
 }
 
-/** `All services › AmazonEC2`: one crumb per path step, the root first. */
+/**
+ * `All services › EC2 › Other`: one crumb per path step, the root first, then one per time
+ * "Other" has been opened. An "Other" crumb keeps the real path: it is never a path value.
+ */
 export function breadcrumbs(
   meta: Meta,
   dims: readonly string[],
   path: readonly string[],
   accountNames?: Record<string, string>,
+  otherDepth = 0,
 ): Crumb[] {
   const crumbs: Crumb[] = [{ label: allLabel(meta, dims[0] ?? ""), path: [] }];
   path.forEach((value, index) => {
@@ -181,7 +189,24 @@ export function breadcrumbs(
       path: path.slice(0, index + 1),
     });
   });
+  for (let other = 1; other <= otherDepth; other += 1) {
+    crumbs.push({ label: OTHER_TILE, path: [...path], other });
+  }
   return crumbs;
+}
+
+/** What identifies the view "Other" was opened in: when it changes, "Other" closes again. */
+export function otherScope(plan: BreakdownPlan): string {
+  return JSON.stringify([plan.dims, plan.path, plan.spec]);
+}
+
+/** The hint under the chart for what a click does, or `null` when it does nothing. */
+export function clickHint(canDrill: boolean, canOpenOther: boolean): string | null {
+  if (canDrill && canOpenOther) {
+    return "Click a tile to drill into it, or Other to see the values it holds.";
+  }
+  if (canDrill) return "Click a tile to drill into it.";
+  return canOpenOther ? "Click Other to see the values it holds." : null;
 }
 
 // ---------------------------------------------------------------------------

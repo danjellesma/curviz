@@ -88,7 +88,7 @@ describe("buildCalendarOption", () => {
     expect(option.series[0].type).toBe("heatmap");
     expect(option.series[0].data).toHaveLength(14);
     expect(option.series[0].data[1]).toEqual({ value: [0, 1, 3400], date: "2026-03-03" });
-    expect(option.xAxis.data).toEqual(["2026-03-02", "2026-03-09"]);
+    expect(option.xAxis.data.slice(0, 2)).toEqual(["2026-03-02", "2026-03-09"]);
     expect(option.yAxis.data[0]).toBe("Mon");
     expect(option.yAxis.inverse).toBe(true);
   });
@@ -105,6 +105,21 @@ describe("buildCalendarOption", () => {
     const flat = buildCalendarModel({ from: "2026-03-02", to: "2026-03-03" }, new Map([["2026-03-02", 5], ["2026-03-03", 5]]))!;
     const flatOption = buildCalendarOption({ model: flat, colors, ramp, measure: "Cost" }) as any;
     expect(flatOption.visualMap.max).toBeGreaterThan(flatOption.visualMap.min);
+  });
+
+  it("draws a single day at a month's cell width, on a ramp from zero", () => {
+    const day = buildCalendarModel({ from: "2026-03-04", to: "2026-03-04" }, new Map([["2026-03-04", 1200]]))!;
+    const dayOption = buildCalendarOption({ model: day, colors, ramp, currency: "USD", measure: "Cost" }) as any;
+    expect(dayOption.series[0].data).toEqual([{ value: [0, 2, 1200], date: "2026-03-04" }]);
+    expect(dayOption.xAxis.data).toEqual(["2026-03-02", "2026-03-09", "2026-03-16", "2026-03-23", "2026-03-30"]);
+    expect(dayOption.xAxis.axisLabel.formatter("2026-03-02", 0)).toBe("Mar");
+    expect(dayOption.visualMap.text).toEqual(["$1.2K", "$0"]);
+  });
+
+  it("adds no columns to a span that fills the grid", () => {
+    const long = buildCalendarModel({ from: "2026-01-01", to: "2026-03-31" }, new Map())!;
+    const longOption = buildCalendarOption({ model: long, colors, ramp, measure: "Cost" }) as any;
+    expect(longOption.xAxis.data).toEqual(long.weeks);
   });
 
   it("builds a tooltip with the date and smart money, escaped", () => {

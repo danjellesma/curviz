@@ -5,12 +5,15 @@
  * The same mechanism drives the keyboard — `nextTabIndex` decides where a key goes, and
  * this component focuses that button and selects it, so arrow keys move focus *and*
  * selection while Tab leaves the bar entirely (roving `tabindex`).
+ *
+ * Tab groups are separated by CSS alone (`.tab-group-start`), so the tablist holds only tabs.
  */
 import { useRef } from "react";
 import type { KeyboardEvent } from "react";
 
 import type { TabId } from "../state/url";
 import { nextTabIndex } from "./keyboard";
+import { groupStarts } from "./registry";
 import type { TabDefinition } from "./registry";
 
 export interface TabBarProps {
@@ -23,6 +26,7 @@ export interface TabBarProps {
 export function TabBar({ tabs, active, onSelect }: TabBarProps): React.JSX.Element {
   const buttons = useRef<(HTMLButtonElement | null)[]>([]);
   const activeIndex = tabs.findIndex((tab) => tab.id === active);
+  const starts = groupStarts(tabs.map((tab) => tab.id));
 
   function handleKeyDown(event: KeyboardEvent<HTMLButtonElement>, from: number): void {
     const next = nextTabIndex(event.key, from, tabs.length);
@@ -47,7 +51,7 @@ export function TabBar({ tabs, active, onSelect }: TabBarProps): React.JSX.Eleme
             type="button"
             role="tab"
             id={`tab-${tab.id}`}
-            className="tab"
+            className={starts[position] ? "tab tab-group-start" : "tab"}
             aria-selected={selected}
             aria-controls={`tabpanel-${tab.id}`}
             tabIndex={selected ? 0 : -1}

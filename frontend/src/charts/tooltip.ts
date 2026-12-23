@@ -1,18 +1,19 @@
 /**
  * Chart tooltips (docs/CONVENTIONS.md §4.4).
  *
- * Two pure functions, so everything that decides what a tooltip says and where it sits can be
+ * Pure functions, so everything that decides what a tooltip says and where it sits can be
  * unit-tested without a DOM:
  *
  * - `tooltipHtml(params, ctx)` builds the markup. Class-only, every piece of data escaped: the
  *   page's `default-src 'self'` CSP blocks ECharts' own tooltip markup, which is inline-styled.
  * - `tooltipPosition(point, params, el, rect, size)` is the ECharts `position` callback: 16 px
  *   right of and above the pointer, flipped and confined so the box never leaves the chart and
- *   never sits over the hovered column.
+ *   never sits over the hovered bar, whose pixels `hoveredMark` works out.
  */
 
 import {
   formatMoneySmart,
+  formatMoneySmartSigned,
   formatPercent,
   formatPeriod,
   type PeriodGranularity,
@@ -27,6 +28,12 @@ export const NAME_LIMIT = 40;
 
 /** Distance between the pointer and the box, in pixels. */
 export const POINTER_GAP = 16;
+
+/** Smallest distance between the hovered bar and the box, in pixels. */
+export const MARK_GAP = 8;
+
+/** Width kept clear around a hovered line point: its 6 px symbol and a little air. */
+const LINE_MARK_PX = 8;
 
 export interface TooltipContext {
   currency?: string;
@@ -52,11 +59,17 @@ interface TooltipParam {
   value?: unknown;
   axisValue?: unknown;
   axisValueLabel?: string;
+  /** The data item as the option gave it; `delta: true` marks its value as a change. */
+  data?: unknown;
+  dataIndex?: number;
+  seriesIndex?: number;
 }
 
 interface TooltipRow {
   name: string;
   value: number;
+  /** A change, not an amount: it reads with a sign and wears the diverging pair (§4.2). */
+  delta: boolean;
 }
 
 export function escapeHtml(value: string): string {
@@ -102,6 +115,10 @@ function toNumber(value: unknown): number {
   return 0;
 }
 
+function isDelta(data: unknown): boolean {
+  return typeof data === "object" && data !== null && (data as { delta?: unknown }).delta === true;
+}
+
 function titleFor(param: TooltipParam | undefined, ctx: TooltipContext): string {
   if (!param) return "";
   const raw = param.axisValue ?? param.axisValueLabel ?? param.name ?? "";
@@ -116,8 +133,13 @@ function titleFor(param: TooltipParam | undefined, ctx: TooltipContext): string 
 }
 
 function moneyRow(row: TooltipRow, ctx: TooltipContext, share: number | null): string {
-  const money = formatMoneySmart(row.value, ctx.currency, ctx.locale);
-  const slot = keySlot(row.name, ctx.ranking ?? []);
+  const format = row.delta ? formatMoneySmartSigned : formatMoneySmart;
+  const money = format(row.value, ctx.currency, ctx.locale);
+  const slot = row.delta
+    ? row.value < 0
+      ? "down"
+      : "up"
+    : keySlot(row.name, ctx.ranking ?? []);
   const label = ctx.labelFor ? ctx.labelFor(row.name) : row.name;
   const shareHtml =
     share === null
@@ -157,6 +179,7 @@ export function tooltipHtml(params: unknown, ctx: TooltipContext = {}): string {
     .map((item) => ({
       name: (itemTrigger ? (item.seriesName ?? "") : (item.seriesName ?? item.name ?? "")) || "",
       value: toNumber(item.value),
+      delta: isDelta(item.data),
     }))
     .filter((row) => row.value !== 0)
     .sort((a, b) => b.value - a.value);
@@ -211,18 +234,97 @@ export interface TooltipBoxSize {
   viewSize?: ArrayLike<number>;
 }
 
-function clamp(value: number, min: number, max: number): number {
-  return Math.min(Math.max(value, min), Math.max(min, max));
+/** The pixels the hovered bar or point covers along the category axis. */
+export interface HoveredMark {
+  /** "x" for columns and lines, "y" for horizontal bars. */
+  axis: "x" | "y";
+  from: number;
+  to: number;
+}
+
+/** The parts of an ECharts option `hoveredMark` reads. */
+interface MarkOption {
+  xAxis?: unknown;
+  yAxis?: unknown;
+  series?: unknown;
+}
+
+function isCategoryAxis(axis: unknown): boolean {
+  return (axis as { type?: unknown } | undefined)?.type === "category";
+}
+
+/**
+ * The pixel range of the hovered bar (or line point), or `undefined` for a chart without a
+ * category axis of bars or lines (treemap, heatmap).
+ *
+ * `toPixel` is `chart.convertToPixel` for one axis; it follows the inside zoom. A bar is
+ * `barMaxWidth` wide, or at most the distance to the next category when that is smaller: in a
+ * band much wider than its bar the box may use the empty part.
+ */
+export function hoveredMark(
+  option: object,
+  params: unknown,
+  toPixel: (axis: "x" | "y", index: number) => number,
+): HoveredMark | undefined {
+  const { xAxis, yAxis, series: allSeries } = option as MarkOption;
+  const items = (Array.isArray(params) ? params : [params]) as (TooltipParam | undefined)[];
+  const index = items[0]?.dataIndex;
+  if (typeof index !== "number" || index < 0 || !Array.isArray(allSeries)) return undefined;
+  const axis = isCategoryAxis(xAxis) ? "x" : isCategoryAxis(yAxis) ? "y" : null;
+  if (!axis) return undefined;
+
+  let size = 0;
+  for (const item of items) {
+    const series = allSeries[item?.seriesIndex ?? -1] as
+      | { type?: string; barMaxWidth?: unknown }
+      | undefined;
+    if (series?.type === "line") size = Math.max(size, LINE_MARK_PX);
+    if (series?.type === "bar") {
+      const cap = series.barMaxWidth;
+      size = Math.max(size, typeof cap === "number" ? cap : Number.POSITIVE_INFINITY);
+    }
+  }
+  if (size === 0) return undefined;
+
+  const center = toPixel(axis, index);
+  // One category alone has no neighbor to measure, and ECharts then answers the same pixel.
+  const band = Math.abs(toPixel(axis, index + 1) - center);
+  if (band > 0) size = Math.min(size, band);
+  if (!Number.isFinite(center) || !Number.isFinite(size)) return undefined;
+  return { axis, from: center - size / 2, to: center + size / 2 };
+}
+
+/**
+ * Where the box starts on one axis: past the pointer and the mark on the preferred side, else on
+ * the other side, else against the edge of the side with more room.
+ */
+function placeBeside(
+  pointer: number,
+  box: number,
+  view: number,
+  prefer: "before" | "after",
+  mark?: { from: number; to: number },
+): number {
+  const from = mark ? mark.from : pointer;
+  const to = mark ? mark.to : pointer;
+  const after = mark ? Math.max(pointer + POINTER_GAP, to + MARK_GAP) : pointer + POINTER_GAP;
+  const before =
+    (mark ? Math.min(pointer - POINTER_GAP, from - MARK_GAP) : pointer - POINTER_GAP) - box;
+  const fitsAfter = after + box <= view;
+  const fitsBefore = before >= 0;
+  if (prefer === "after" ? fitsAfter : fitsAfter && !fitsBefore) return after;
+  if (fitsBefore) return before;
+  return view - to >= from ? Math.max(0, view - box) : 0;
 }
 
 /**
  * Where to put the box (§4.4): 16 px right of and 16 px above the pointer, flipped to the left
  * when it would cross the right edge and below when it would cross the top, then confined to the
- * view. When it fits on neither side of the pointer, it is pushed to the far edge, which keeps
- * the hovered column visible whenever the box is narrower than half the view.
+ * view. `mark` is the hovered bar: a column is cleared sideways, a horizontal bar above or below.
+ * When neither side has room the box goes to the edge of the roomier side.
  *
- * Signature matches ECharts' `position` callback; `params`, `el` and `rect` are accepted and
- * ignored so it can be passed straight through.
+ * Signature matches ECharts' `position` callback plus `mark`; `params`, `el` and `rect` are
+ * accepted and ignored.
  */
 export function tooltipPosition(
   point: [number, number] | { x: number; y: number },
@@ -230,6 +332,7 @@ export function tooltipPosition(
   _el?: unknown,
   _rect?: unknown,
   size?: TooltipBoxSize,
+  mark?: HoveredMark,
 ): [number, number] {
   const px = Array.isArray(point) ? Number(point[0]) : point.x;
   const py = Array.isArray(point) ? Number(point[1]) : point.y;
@@ -246,18 +349,10 @@ export function tooltipPosition(
     return [originX + POINTER_GAP, originY - POINTER_GAP - height];
   }
 
-  let y = originY - POINTER_GAP - height;
-  if (y < 0) y = originY + POINTER_GAP;
-  y = clamp(y, 0, viewHeight - height);
-
-  const right = originX + POINTER_GAP;
-  const left = originX - POINTER_GAP - width;
-  let x: number;
-  if (right + width <= viewWidth) x = right;
-  else if (left >= 0) x = left;
-  // Neither side has room: put the box on the far side of the pointer.
-  else x = originX <= viewWidth / 2 ? viewWidth - width : 0;
-  x = clamp(x, 0, viewWidth - width);
-
-  return [x, y];
+  const column = mark?.axis === "x" ? mark : undefined;
+  const row = mark?.axis === "y" ? mark : undefined;
+  return [
+    placeBeside(originX, width, viewWidth, "after", column),
+    placeBeside(originY, height, viewHeight, "before", row),
+  ];
 }

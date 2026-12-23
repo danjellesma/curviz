@@ -7,7 +7,7 @@
  * Explorer's own:
  *
  * - stacked bar (default), line and stacked area; "Other" is always the last series;
- * - 32 px bars, a 1 px surface border per segment (the 2 px gap) and a 4 px radius on the
+ * - bars up to 32 px (wider for few periods, `seriesBarMaxWidth`), a 1 px surface border per segment (the 2 px gap) and a 4 px radius on the
  *   top non-zero segment of each period — decorations that switch off when the bars get
  *   too narrow to survive them (`decorateBars`, §4.3);
  * - lines are 2 px with symbols only where a series has fewer than three non-zero points,
@@ -22,7 +22,7 @@
 import { spansYears } from "../lib/dates";
 import { OTHER } from "../data/pivot";
 import { formatPeriod, makeAxisMoneyFormatter } from "../lib/format";
-import { axisInterval, axisMax, decorateBars } from "./options";
+import { axisInterval, axisMax, decorateBars, seriesBarMaxWidth } from "./options";
 import { colorFor, type Palette } from "./palette";
 
 export type TimeSeriesKind = "bar" | "line" | "area";
@@ -143,7 +143,7 @@ export function buildTimeSeriesOption(input: TimeSeriesInput): object {
         name: entry.name,
         type: "bar",
         stack: "spend",
-        barMaxWidth: 32,
+        barMaxWidth: seriesBarMaxWidth(input.periods.length),
         itemStyle: {
           color,
           borderColor: input.colors.surface,

@@ -7,7 +7,7 @@ import {
   type KeyboardEvent,
   type ReactElement,
 } from "react";
-import { CardActionsContext } from "./Card";
+import { CardActionsContext, CardExportContext } from "./Card";
 import { EmptyState } from "./EmptyState";
 import { TableActions } from "./TableActions";
 import { useExportPath } from "./exportPath";
@@ -15,6 +15,7 @@ import { middleTruncate } from "../lib/truncate";
 import {
   computeTotals,
   formatCell,
+  isSummable,
   limitRows,
   nextSort,
   sortRows,
@@ -23,6 +24,8 @@ import {
   type DataTableColumn,
   type DataTableSort,
 } from "./table";
+import { useDensityContribution } from "./useDensityContribution";
+import "./dataTable.css";
 
 export interface DataTableProps<T> {
   columns: readonly DataTableColumn<T>[];
@@ -31,7 +34,7 @@ export interface DataTableProps<T> {
   currency?: string;
   locale?: string;
   initialSort?: DataTableSort | null;
-  /** Optional totals row over the money and count columns. */
+  /** Optional totals row over the money, change and count columns. */
   totals?: boolean;
   onRowClick?: (row: T) => void;
   rowTitle?: (row: T) => string;
@@ -118,6 +121,16 @@ export function DataTable<T,>({
     return cardActions(actionsId, actions);
   }, [cardActions, actionsId, actions]);
 
+  // Without export actions of its own (a ChartCard's table view), the table still offers its
+  // row density in the card's menu for as long as it is on screen.
+  const cardMenu = useContext(CardExportContext);
+  const density = useDensityContribution();
+  const offersDensity = !exportActions && rows.length > 0;
+  useEffect(() => {
+    if (!cardMenu || !offersDensity) return undefined;
+    return cardMenu(actionsId, density);
+  }, [cardMenu, offersDensity, actionsId, density]);
+
   if (rows.length === 0) return <EmptyState message={emptyText} />;
 
   const hasMore = rowLimit !== undefined && rows.length > rowLimit && !expanded;
@@ -148,7 +161,7 @@ export function DataTable<T,>({
                       className="th-sort"
                       onClick={() => setSort((current) => nextSort(current, column.id, column.descFirst))}
                     >
-                      {column.header}
+                      <span className="th-label">{column.header}</span>
                       <span className="sort-indicator" aria-hidden="true">
                         {direction === null ? "" : direction === "ascending" ? "▲" : "▼"}
                       </span>
@@ -201,7 +214,7 @@ export function DataTable<T,>({
                     <td key={column.id}>Total</td>
                   ) : (
                     <td key={column.id} className={numericClass(column.kind)}>
-                      {column.kind === "money" || column.kind === "count"
+                      {isSummable(column.kind)
                         ? formatCell(column, totalsById[column.id] ?? 0, currency, locale)
                         : null}
                     </td>

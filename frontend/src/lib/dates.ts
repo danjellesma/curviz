@@ -73,6 +73,14 @@ export function monthStart(date: IsoDate): IsoDate {
   return { year: date.year, month: date.month, day: 1 };
 }
 
+/** The first and last day of the month `iso` falls in, or `null` when it is not a real day. */
+export function monthSpan(iso: string): { from: string; to: string } | null {
+  const date = parseIsoDate(iso);
+  if (!date) return null;
+  const last = daysInMonth(date.year, date.month);
+  return { from: formatIsoDate(monthStart(date)), to: formatIsoDate({ ...date, day: last }) };
+}
+
 /** True when both dates fall in the same calendar month. */
 export function sameMonth(a: IsoDate, b: IsoDate): boolean {
   return a.year === b.year && a.month === b.month;

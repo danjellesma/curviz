@@ -82,6 +82,24 @@ describe("buildCardMenuEntries", () => {
     ]);
   });
 
+  it("puts compact rows first among the toggles, only when a table is shown", () => {
+    const onChange = vi.fn();
+    const entries = buildCardMenuEntries(chartAll, tableAll, { compact: true, onChange });
+    expect(labels(entries).slice(-3)).toEqual([
+      "sep",
+      "Compact rows",
+      "Light background for images",
+    ]);
+    const item = entries.find((entry) => entry.id === "compact-rows");
+    if (item?.kind !== "checkbox") throw new Error("missing checkbox");
+    expect(item.checked).toBe(true);
+    item.onChange(false);
+    expect(onChange).toHaveBeenCalledWith(false);
+    expect(labels(buildCardMenuEntries(null, null, { compact: false, onChange }))).toEqual([
+      "Compact rows",
+    ]);
+  });
+
   it("returns no entries when nothing is available", () => {
     expect(buildCardMenuEntries(null, null)).toEqual([]);
     expect(buildCardMenuEntries({}, {})).toEqual([]);
@@ -135,6 +153,11 @@ describe("mergeCardContributions", () => {
   });
 
   it("returns null sections and an empty status when nothing is registered", () => {
-    expect(mergeCardContributions([])).toEqual({ chart: null, table: null, status: "" });
+    expect(mergeCardContributions([])).toEqual({
+      chart: null,
+      table: null,
+      density: null,
+      status: "",
+    });
   });
 });
