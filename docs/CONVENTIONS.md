@@ -69,6 +69,11 @@ Assignment rules:
   controls and chart marks on them use the `--nav-*` variables, never `--text`, `--surface` or a
   series color. Popovers opened from there keep the surface colors.
 
+- **Font:** Geist, one variable woff2 in `frontend/src/fonts/` (Latin only, system fonts for the
+  rest), served by curviz itself. `main.tsx` waits for it before the first render because charts
+  draw their text once. Numbers in columns need `font-variant-numeric: tabular-nums`: Geist's
+  default digits have different widths.
+
 ### 4.3 Chart rules (`frontend/src/charts/`)
 
 | Rule | Value |
