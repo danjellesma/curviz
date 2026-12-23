@@ -24,6 +24,12 @@ const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "
 /** Safety bound on a model: a year plus the partial weeks at both ends. */
 const MAX_DAYS = 371;
 
+/**
+ * Week columns the grid always has room for, as many as most months span: a single
+ * day or week keeps the cell width of a month instead of stretching across the card.
+ */
+const MIN_WEEKS = 5;
+
 export interface CalendarCell {
   /** `YYYY-MM-DD`. */
   date: string;
@@ -150,12 +156,32 @@ export function calendarTooltipHtml(
   );
 }
 
+/** `weeks` followed by the Mondays that fill the grid up to `MIN_WEEKS` columns. */
+function gridWeeks(weeks: readonly string[]): string[] {
+  const grid = [...weeks];
+  const first = parseIsoDate(weeks[0]);
+  while (first && grid.length < MIN_WEEKS) {
+    grid.push(formatIsoDate(addDays(first, grid.length * 7)));
+  }
+  return grid;
+}
+
+/**
+ * The ends of the color ramp. A flat span (a single day, say) has no range of its own, so it
+ * is measured against zero; one that is all zero still needs a width.
+ */
+function rampBounds(model: CalendarModel): { min: number; max: number } {
+  if (model.max > model.min) return { min: model.min, max: model.max };
+  const min = Math.min(model.min, 0);
+  const max = Math.max(model.max, 0);
+  return { min, max: max > min ? max : min + 1 };
+}
+
 /** The week-by-weekday heatmap. Height is the `chart-h-heatmap` class (18 px per row + 64). */
 export function buildCalendarOption(input: CalendarOptionInput): object {
   const { model, colors, ramp, currency } = input;
   const labels = monthLabels(model);
-  // A flat span still needs a range for the ramp.
-  const max = model.max > model.min ? model.max : model.min + 1;
+  const { min, max } = rampBounds(model);
 
   return {
     animation: false,
@@ -167,7 +193,7 @@ export function buildCalendarOption(input: CalendarOptionInput): object {
     xAxis: {
       type: "category",
       position: "top",
-      data: [...model.weeks],
+      data: gridWeeks(model.weeks),
       axisTick: { show: false },
       axisLine: { show: false },
       splitLine: { show: false },
@@ -191,7 +217,7 @@ export function buildCalendarOption(input: CalendarOptionInput): object {
     },
     visualMap: {
       type: "continuous",
-      min: model.min,
+      min,
       max,
       calculable: false,
       orient: "horizontal",
@@ -202,7 +228,7 @@ export function buildCalendarOption(input: CalendarOptionInput): object {
       textStyle: { color: colors.text, fontSize: 11 },
       // The end labels are set as text: a continuous map draws no bound labels of its own
       // unless it is calculable (draggable), and here it is a legend only.
-      text: [formatMoneyCompact(max, currency), formatMoneyCompact(model.min, currency)],
+      text: [formatMoneyCompact(max, currency), formatMoneyCompact(min, currency)],
       formatter: (value: number) => formatMoneyCompact(Number(value), currency),
       inRange: { color: [...ramp] },
     },

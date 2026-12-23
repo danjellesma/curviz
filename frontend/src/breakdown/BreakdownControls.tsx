@@ -4,7 +4,7 @@
  * Level 1 and level 2 are always offered; level 3 appears once a drill has made level 2 the
  * top level. The options are the group-by menu's (`levelOptions`), and picking a key a
  * neighbour already holds swaps them (`withLevel`), so the selects never show a repeat. The
- * breadcrumb is a row of buttons: every crumb but the last returns to its path.
+ * breadcrumb is a row of buttons: every crumb but the last returns to its view.
  */
 import type { ReactElement } from "react";
 
@@ -20,7 +20,7 @@ export interface BreakdownControlsProps {
   selects: number;
   crumbs: readonly Crumb[];
   onLevelChange: (index: number, key: string) => void;
-  onCrumb: (path: string[]) => void;
+  onCrumb: (crumb: Crumb) => void;
 }
 
 export function BreakdownControls({
@@ -62,7 +62,7 @@ export function BreakdownControls({
               {last ? (
                 <span aria-current="location">{crumb.label}</span>
               ) : (
-                <button type="button" className="breadcrumb-link" onClick={() => onCrumb(crumb.path)}>
+                <button type="button" className="breadcrumb-link" onClick={() => onCrumb(crumb)}>
                   {crumb.label}
                 </button>
               )}

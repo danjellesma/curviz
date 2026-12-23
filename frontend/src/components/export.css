@@ -183,7 +183,16 @@
   background: var(--hover);
 }
 
+/* Below the button rather than beside it, so progress text never moves the header. */
 .export-menu-status {
+  position: absolute;
+  z-index: 30;
+  top: calc(100% + 6px);
+  right: 0;
+  padding: 4px 10px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
   color: var(--muted);
   font-size: 0.8rem;
   white-space: nowrap;

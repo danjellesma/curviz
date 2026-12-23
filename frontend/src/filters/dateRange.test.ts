@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { RANGE_PRESETS } from "../state/url";
 import {
   PRESET_LABELS,
+  clickedRange,
   formatRangeLabel,
   presetLabel,
   rangeLabel,
@@ -178,5 +179,37 @@ describe("validateCustomRange", () => {
       ok: false,
       reason: "Choose a start and end date.",
     });
+  });
+});
+
+describe("clickedRange", () => {
+  const year = { from: "2026-01-10", to: "2026-11-17" };
+  const september = { from: "2026-09-01", to: "2026-09-30" };
+
+  it("keeps a span inside the export's dates", () => {
+    expect(clickedRange(september, year, year.from, year.to)).toEqual(september);
+    expect(clickedRange(september, year)).toEqual(september);
+  });
+
+  it("cuts the first and last month to the days the export has", () => {
+    expect(clickedRange({ from: "2026-01-01", to: "2026-01-31" }, year, year.from, year.to)).toEqual({
+      from: "2026-01-10",
+      to: "2026-01-31",
+    });
+    expect(clickedRange({ from: "2026-11-01", to: "2026-11-30" }, year, year.from, year.to)).toEqual({
+      from: "2026-11-01",
+      to: "2026-11-17",
+    });
+  });
+
+  it("is null when the span is the current range already, after the cut", () => {
+    const month = { from: "2026-11-01", to: "2026-11-30" };
+    expect(clickedRange(september, september, year.from, year.to)).toBeNull();
+    expect(clickedRange(month, { from: "2026-11-01", to: "2026-11-17" }, year.from, year.to)).toBeNull();
+  });
+
+  it("is null for no span and for one outside the export", () => {
+    expect(clickedRange(null, year)).toBeNull();
+    expect(clickedRange({ from: "2025-01-01", to: "2025-01-31" }, year, year.from, year.to)).toBeNull();
   });
 });

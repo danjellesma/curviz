@@ -32,6 +32,8 @@ export interface CalendarCardProps extends CardStateProps {
   measure: string;
   subtitle: string;
   emptyText: string;
+  /** Receives the clicked day (`YYYY-MM-DD`); without it nothing is clickable. */
+  onSelectDay?: (day: string) => void;
 }
 
 export function CalendarCard({
@@ -44,6 +46,7 @@ export function CalendarCard({
   measure,
   subtitle,
   emptyText,
+  onSelectDay,
   error,
   dimmed,
 }: CalendarCardProps): ReactElement {
@@ -82,6 +85,8 @@ export function CalendarCard({
     [measure],
   );
   const rows = useMemo(() => model?.cells ?? [], [model]);
+  // A single day is already the narrowest range, so there is nothing left to click for.
+  const select = rows.length > 1 ? onSelectDay : undefined;
 
   return (
     <ChartCard
@@ -99,14 +104,25 @@ export function CalendarCard({
         subject: `daily ${measure.toLowerCase()} by week and weekday`,
         range: `${formatRangeLabel(span.from, span.to)}${capped ? " (last 365 days)" : ""}`,
       }}
+      onItemClick={
+        select
+          ? ({ dataIndex }) => {
+              const cell = dataIndex === undefined ? undefined : rows[dataIndex];
+              if (cell) select(cell.date);
+            }
+          : undefined
+      }
       table={{
         columns,
         rows,
         rowId: (row) => row.date,
         initialSort: { id: "date", desc: false },
         rowLimit: 31,
+        onRowClick: select ? (row) => select(row.date) : undefined,
+        rowTitle: select ? (row) => `${row.date}: click to show only this day` : undefined,
       }}
     >
+      {select ? <p className="hint">Click a day to show only that day.</p> : null}
       {capped ? <p className="hint">The range is longer than a year: showing its last 365 days.</p> : null}
     </ChartCard>
   );

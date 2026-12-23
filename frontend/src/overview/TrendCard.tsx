@@ -6,17 +6,17 @@
  * and colors come from the server's dataset ranking (`toSeries` → `colorFor`), so adding a
  * filter does not repaint the remaining series.
  */
-import { useMemo, type ReactElement } from "react";
+import { useCallback, useMemo, type ReactElement } from "react";
 
-import type { ChartTooltipContext, EChartsOption } from "../charts/Chart";
+import type { ChartClick, ChartTooltipContext, EChartsOption } from "../charts/Chart";
 import { buildMonthlyTrendOption, overviewColors } from "../charts/overview";
 import { ChartCard } from "../components/ChartCard";
 import type { DataTableColumn } from "../components/table";
 import { cardState, useSpecQuery } from "../data/hooks";
 import { toSeries, pivotToCsvTable } from "../data/pivot";
 import type { Meta } from "../data/source";
-import { formatRangeLabel } from "../filters/dateRange";
-import { monthsOverlap } from "../lib/dates";
+import { clickedRange, formatRangeLabel } from "../filters/dateRange";
+import { monthSpan, monthsOverlap } from "../lib/dates";
 import { formatPeriod } from "../lib/format";
 import { measureLabel } from "../lib/measure";
 import { useViewState } from "../state/context";
@@ -39,10 +39,16 @@ interface TrendRow {
 export interface TrendCardProps {
   meta: Meta;
   title?: string;
+  /** Clicks change the page's view. Off by default: report blocks render this card too. */
+  interactive?: boolean;
 }
 
-export function TrendCard({ meta, title = "Monthly trend" }: TrendCardProps): ReactElement {
-  const { state } = useViewState();
+export function TrendCard({
+  meta,
+  title = "Monthly trend",
+  interactive = false,
+}: TrendCardProps): ReactElement {
+  const { state, dispatch } = useViewState();
   const queries = useMemo(() => buildOverviewQueries(state, meta), [state, meta]);
   const query = useSpecQuery(queries.trend);
   const { data } = query;
@@ -133,6 +139,16 @@ export function TrendCard({ meta, title = "Monthly trend" }: TrendCardProps): Re
     [periods, series],
   );
 
+  const selectMonth = useCallback(
+    ({ dataIndex }: ChartClick) => {
+      const period = dataIndex === undefined ? undefined : periods[dataIndex];
+      if (period === undefined) return;
+      const range = clickedRange(monthSpan(period), selected, meta.date_min, meta.date_max);
+      if (range) dispatch({ type: "setRange", range });
+    },
+    [periods, selected, meta, dispatch],
+  );
+
   return (
     <ChartCard
       title={title}
@@ -143,6 +159,7 @@ export function TrendCard({ meta, title = "Monthly trend" }: TrendCardProps): Re
       emptyText="No monthly spend to chart for this selection."
       height="series"
       tooltip={tooltip}
+      onItemClick={interactive ? selectMonth : undefined}
       aria={{
         kind: "stacked bar",
         subject: `${measure.toLowerCase()} by service, stacked, last 12 months`,
@@ -159,6 +176,8 @@ export function TrendCard({ meta, title = "Monthly trend" }: TrendCardProps): Re
         ariaLabel: `${title} by service`,
       }}
       exportTable={exportTable}
-    />
+    >
+      {interactive ? <p className="hint">Click a month to show only that month.</p> : null}
+    </ChartCard>
   );
 }

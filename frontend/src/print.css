@@ -102,7 +102,7 @@ html.is-printing .reports-layout {
 
   .header-actions,
   .tab-bar,
-  .filter-bar,
+  .filter-dock,
   .card-actions,
   .card-toggle,
   .card-export-menu,
@@ -126,8 +126,29 @@ html.is-printing .reports-layout {
     font-size: 0.9rem;
   }
 
+  /* Paper keeps the larger masthead; the compact one-row header is for the screen. */
   .page-header {
     padding-bottom: 10px;
+    border-bottom: 0;
+  }
+
+  .brand {
+    gap: 12px;
+  }
+
+  .logo-mark {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+  }
+
+  .page-header h1 {
+    font-size: 1.6rem;
+  }
+
+  .subtitle {
+    margin-top: 3px;
+    font-size: 0.88rem;
   }
 
   /* The report viewer brings its own title, scope and generation time, so the app shell's

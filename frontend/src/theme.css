@@ -215,60 +215,68 @@ p {
 }
 
 .page {
-  max-width: 1100px;
+  max-width: 1600px;
   margin: 0 auto;
-  padding: 28px 20px 64px;
+  padding: 10px 24px 64px;
 }
 
+/* One row: brand, tabs, actions. The tabs sit on the header's bottom rule. */
 .page-header {
   display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 12px 20px;
   align-items: center;
-  padding-bottom: 18px;
+  gap: 0 20px;
+  border-bottom: 1px solid var(--line);
 }
 
 /* Logo and name side by side; the subtitle sits under the name. */
 .brand {
   display: flex;
+  flex: none;
   align-items: center;
-  gap: 12px;
+  gap: 9px;
   min-width: 0;
 }
 
 .logo-mark {
   flex: none;
   display: block;
-  border-radius: 10px;
-  box-shadow: var(--shadow-md);
+  border-radius: 8px;
+  box-shadow: var(--shadow-sm);
 }
 
 .page-header h1 {
-  font-size: 1.6rem;
+  font-size: 1.1rem;
   font-weight: 700;
   line-height: 1.1;
   letter-spacing: -0.03em;
 }
 
 .subtitle {
-  margin-top: 3px;
+  margin-top: 1px;
   color: var(--muted);
-  font-size: 0.88rem;
+  font-size: 0.75rem;
+  white-space: nowrap;
 }
 
 .header-actions {
   display: flex;
+  flex: none;
   align-items: center;
-  flex-wrap: wrap;
-  gap: 8px 14px;
+  gap: 10px;
+  margin-left: auto;
 }
 
+/* A slot of fixed width, so "Updating…" comes and goes without moving anything. */
 .header-status {
-  min-height: 1.5em;
   display: flex;
-  align-items: center;
+  justify-content: flex-end;
+  width: 4.4rem;
+}
+
+.header-actions .button {
+  padding-top: 5px;
+  padding-bottom: 5px;
+  font-size: 0.92rem;
 }
 
 /* Segmented theme switch: three compact icon radios in one pill. */
@@ -313,27 +321,24 @@ p {
 
 .status {
   color: var(--muted);
-  font-size: 0.85rem;
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  padding: 3px 10px;
+  font-size: 0.8rem;
+  white-space: nowrap;
 }
 
-/* Tab bar (§3.2): a row of labels under the header rule, the active one underlined.
+/* Tab bar (§3.2): a row of labels on the header rule, the active one underlined.
    It wraps rather than scrolls, because the page itself never scrolls sideways. */
 .tab-bar {
   display: flex;
+  flex: 0 1 auto;
   flex-wrap: wrap;
-  gap: 0;
-  margin-top: 6px;
-  border-bottom: 1px solid var(--line);
+  align-self: flex-end;
+  min-width: 0;
 }
 
 .tab {
   /* Overlap the bar's rule so the active underline sits on it, not under it. */
   margin-bottom: -1px;
-  padding: 10px 12px 9px;
+  padding: 11px 10px 10px;
   border: 0;
   border-bottom: 2px solid transparent;
   border-radius: 8px 8px 0 0;
@@ -347,6 +352,40 @@ p {
     color 120ms ease,
     background-color 120ms ease,
     border-color 120ms ease;
+}
+
+/* The first tab of a group: a short rule in the gap before it. */
+.tab-group-start {
+  position: relative;
+  margin-left: 17px;
+}
+
+.tab-group-start::before {
+  content: "";
+  position: absolute;
+  top: 25%;
+  bottom: 25%;
+  left: -9px;
+  width: 1px;
+  background: var(--line);
+  pointer-events: none;
+}
+
+/* Not enough room for one row: the tabs take a row of their own under the brand. */
+@media (max-width: 1400px) {
+  .page-header {
+    flex-wrap: wrap;
+  }
+
+  .tab-bar {
+    order: 1;
+    flex-basis: 100%;
+  }
+
+  .tab {
+    padding-top: 9px;
+    padding-bottom: 8px;
+  }
 }
 
 .tab:hover {
@@ -415,27 +454,62 @@ p {
   overflow-wrap: anywhere;
 }
 
+/* The filter row stays reachable while the page scrolls. The dock is the pinned strip in the
+   page colour; the card inside it is the bar. Layers: charts (isolated, see `.chart`) and
+   sticky table headers (1) pass below the dock (20); popovers (30) and dialogs go above. */
+.filter-dock {
+  margin: 4px -4px -6px;
+  padding: 6px 4px;
+}
+
+@media screen and (min-width: 601px) and (min-height: 481px) {
+  .filter-dock {
+    position: sticky;
+    z-index: 20;
+    top: 0;
+    background: var(--page);
+  }
+
+  /* Many filters scroll inside the bar instead of covering the page. */
+  .filter-bar > .filter-chips {
+    max-height: 72px;
+    overflow-y: auto;
+  }
+
+  /* A pinned popover does not scroll with the page, so it has to fit the window. */
+  .filter-bar .date-range-popover {
+    max-height: calc(100vh - 150px);
+    overflow-y: auto;
+  }
+
+  /* Keeps focused content out from under the dock. Not `scroll-padding-top` on the page: that
+     also counts for the pinned controls themselves, so focusing one jumped to the top. */
+  .tab-panel :is(a, button, input, select, textarea, summary, [tabindex]) {
+    scroll-margin-top: calc(var(--filter-dock-height, 64px) + 8px);
+  }
+}
+
 .filter-bar {
   display: flex;
   flex-wrap: wrap;
-  align-items: flex-end;
-  gap: 16px;
+  align-items: center;
+  gap: 8px 12px;
+  margin-top: 0;
+  padding: 7px 12px;
 }
 
-/* Every control in the global row carries the same small label above it and the same
-   control height, so the row aligns on one baseline. */
+/* A label beside its control, or visually hidden where the value says what it is. */
 .filter {
   display: flex;
   flex: 0 0 auto;
   min-width: 0;
-  flex-direction: column;
-  gap: 4px;
+  align-items: center;
+  gap: 10px;
 }
 
 /* "Net amortized cost" is the longest measure label; keep the select wide enough to show it. */
 .filter-measure {
-  flex: 0 0 auto;
-  min-width: 215px;
+  width: 205px;
 }
 
 .filter-date .date-range,
@@ -446,21 +520,21 @@ p {
 .filter-bar select,
 .filter-bar .button {
   box-sizing: border-box;
-  height: 38px;
-  padding-top: 6px;
-  padding-bottom: 6px;
+  height: 34px;
+  padding-top: 4px;
+  padding-bottom: 4px;
+  font-size: 0.92rem;
 }
 
 .filter-checkboxes {
-  flex: 0 0 auto;
+  margin-left: auto;
 }
 
 .filter-checkbox-row {
   display: flex;
   flex-wrap: nowrap;
   align-items: center;
-  gap: 16px;
-  height: 38px;
+  gap: 14px;
   white-space: nowrap;
 }
 
@@ -469,9 +543,22 @@ p {
 .filter-bar > .filter-chips {
   flex: 1 1 0;
   min-width: 0;
-  min-height: 38px;
-  align-content: center;
-  align-self: flex-end;
+}
+
+/* Too little space between the controls: the chips get a row of their own. */
+@media (max-width: 1200px) {
+  .filter-bar > .filter-chips {
+    order: 1;
+    flex-basis: 60%;
+  }
+
+  .filter-bar > .filter-chips:empty {
+    display: none;
+  }
+
+  .filter-clear {
+    order: 1;
+  }
 }
 
 .checkbox {
@@ -630,8 +717,13 @@ button:disabled {
 }
 
 .chart {
+  /* The canvas has a fixed pixel width; without this it holds its card open when the window
+     narrows, and the chart never gets to shrink. */
+  contain: inline-size;
   width: 100%;
   height: 280px;
+  /* ECharts gives its tooltip a z-index of 9999999; keep that inside the chart. */
+  isolation: isolate;
 }
 
 /* Chart heights (§4.3) are classes, never inline styles: time series 320 px, treemap 420 px,
@@ -809,8 +901,25 @@ button:disabled {
   background-color: var(--series-8);
 }
 
+/* Changes (movers): the bar's own diverging color. */
+.curviz-key-up {
+  background-color: var(--div-up);
+}
+
+.curviz-key-down {
+  background-color: var(--div-down);
+}
+
 .curviz-key-other {
   background-color: var(--other);
+}
+
+/* The page is wide; running text is not. */
+.hint,
+.note,
+.card-subtitle,
+.report-notes p {
+  max-width: 100ch;
 }
 
 .hint {
@@ -871,11 +980,7 @@ button:disabled {
 
 @media (max-width: 600px) {
   .page {
-    padding: 20px 14px 48px;
-  }
-
-  .page-header h1 {
-    font-size: 1.6rem;
+    padding: 10px 14px 48px;
   }
 
   .card {
@@ -887,28 +992,25 @@ button:disabled {
     height: 240px;
   }
 
-  .filter {
-    flex-basis: 100%;
-    max-width: none;
+  .page-header {
+    gap: 0 8px;
   }
 
-  .filter-measure {
-    min-width: 0;
+  /* No room to reserve: the text overflows into the gap beside the logo. */
+  .header-status {
+    width: 0;
   }
 
-  .filter-bar > .filter-chips {
-    flex-basis: 100%;
-    min-height: 0;
+  .filter-bar {
+    padding: 10px 12px;
   }
 
-  .filter-bar > .filter-chips:empty {
-    display: none;
+  .filter-checkboxes {
+    margin-left: 0;
   }
 
   .filter-checkbox-row {
     flex-wrap: wrap;
-    height: auto;
-    min-height: 38px;
   }
 }
 
@@ -1127,6 +1229,7 @@ button:disabled {
 }
 
 .filter-search {
+  box-sizing: border-box;
   width: 100%;
   padding: 6px 8px;
   border: 1px solid var(--line);
@@ -1409,7 +1512,7 @@ button:disabled {
 }
 
 /* Overview tab (chunk 3.2): a row of KPI tiles above a card grid. Time series span the
-   whole grid; every other card takes one column of at least 420 px (§4.3). Tiles sit on
+   whole grid; every other card takes one of at most two columns of at least 420 px (§4.3). Tiles sit on
    the page rather than in a card, so each one gets the card surface itself. */
 .overview-kpis {
   display: grid;
@@ -1438,7 +1541,7 @@ button:disabled {
 
 .overview-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(420px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(max(420px, calc(50% - 8px)), 1fr));
   gap: 16px;
   align-items: stretch;
   margin-top: 16px;

@@ -86,6 +86,31 @@ describe("formatCell", () => {
   });
 });
 
+describe("change columns", () => {
+  const CHANGE: DataTableColumn<Row> = { ...COST, id: "change", header: "Change", kind: "change" };
+
+  it("shows a signed exact amount and leaves zero unsigned", () => {
+    expect(formatCell(CHANGE, 1598.82)).toBe("+$1,598.82");
+    expect(formatCell(CHANGE, -12)).toBe("-$12.00");
+    expect(formatCell(CHANGE, 0)).toBe("$0.00");
+    expect(formatCell(CHANGE, null)).toBe("—");
+  });
+
+  it("sorts, totals and exports like money", () => {
+    const rows = [row("a", -5), row("b", null), row("c", 2.505)];
+    expect(names(sortRows([NAME, CHANGE], rows, { id: "change", desc: true }))).toEqual([
+      "c",
+      "a",
+      "b",
+    ]);
+    expect(computeTotals([NAME, CHANGE], rows)).toEqual({ change: -2.495 });
+    expect(toCsvTable([NAME, CHANGE], rows)).toEqual({
+      header: ["name", "change_usd"],
+      rows: [["a", -5], ["b", null], ["c", 2.505]],
+    });
+  });
+});
+
 describe("compareCellValues", () => {
   it("orders text naturally and case-insensitively", () => {
     expect(compareCellValues("AmazonEC2", "AWSELB", "text", false)).toBeLessThan(0);

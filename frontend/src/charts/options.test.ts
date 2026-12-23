@@ -9,8 +9,11 @@ import {
   axisInterval,
   axisMax,
   decorateBars,
+  divergingAxis,
   estimatedBarWidth,
+  seriesBarMaxWidth,
 } from "./options";
+import { makeAxisMoneyFormatter } from "../lib/format";
 
 const themeCss = readFileSync(new URL("../theme.css", import.meta.url), "utf8");
 
@@ -29,14 +32,62 @@ describe("axisInterval", () => {
   });
 });
 
+describe("seriesBarMaxWidth", () => {
+  it("runs from 96 px at three periods to 32 px at twelve", () => {
+    expect([1, 3, 12, 395].map(seriesBarMaxWidth)).toEqual([96, 96, 32, 32]);
+  });
+
+  it("never grows with more periods", () => {
+    for (let count = 1; count < 20; count += 1) {
+      expect(seriesBarMaxWidth(count + 1)).toBeLessThanOrEqual(seriesBarMaxWidth(count));
+    }
+  });
+});
+
+describe("divergingAxis", () => {
+  it("leaves out the side without data", () => {
+    expect(divergingAxis([38_551, 120])).toEqual({ min: 0, max: 40_000, interval: 10_000 });
+    expect(divergingAxis([-1_200])).toEqual({ min: -1_200, max: 0, interval: 200 });
+  });
+
+  it("fits each side of a mixed axis on one tick grid", () => {
+    expect(divergingAxis([1_200, -340])).toEqual({ min: -500, max: 1_500, interval: 500 });
+    expect(divergingAxis([100_000, -50])).toEqual({ min: -20_000, max: 100_000, interval: 20_000 });
+  });
+
+  it("is undefined without a change", () => {
+    expect(divergingAxis([])).toBeUndefined();
+    expect(divergingAxis([0, Number.NaN])).toBeUndefined();
+  });
+
+  it("always covers the data with at most six intervals and distinct labels", () => {
+    for (const up of [0, 0.004, 0.7, 9, 11, 640, 999, 1_050, 24_800, 3.1e6, 2.2e9]) {
+      for (const share of [0, 0.001, 0.3, 1, 4]) {
+        const down = up === 0 ? share * 50 : up * share;
+        if (up === 0 && down === 0) continue;
+        const axis = divergingAxis([up, -down])!;
+        expect(axis.max).toBeGreaterThanOrEqual(up * (1 - 1e-9));
+        expect(-axis.min).toBeGreaterThanOrEqual(down * (1 - 1e-9));
+        const count = Math.round((axis.max - axis.min) / axis.interval);
+        expect(count).toBeLessThanOrEqual(6);
+        const format = makeAxisMoneyFormatter(Math.max(up, down), { interval: axis.interval });
+        const labels = Array.from({ length: count + 1 }, (_, tick) =>
+          format(Math.round((axis.min + tick * axis.interval) * 100) / 100),
+        );
+        expect(new Set(labels).size, labels.join(" ")).toBe(labels.length);
+      }
+    }
+  });
+});
+
 describe("estimatedBarWidth / decorateBars", () => {
   it("estimates the demo's 395 daily bars as under 2 px, so they go undecorated", () => {
     expect(estimatedBarWidth(395)).toBeCloseTo(1.46, 2);
     expect(decorateBars(395)).toBe(false);
   });
 
-  it("decorates a two-day chart, whose bars hit the 32 px cap", () => {
-    expect(estimatedBarWidth(2)).toBe(32);
+  it("decorates a two-day chart, whose bars hit the cap", () => {
+    expect(estimatedBarWidth(2)).toBe(96);
     expect(decorateBars(2)).toBe(true);
   });
 

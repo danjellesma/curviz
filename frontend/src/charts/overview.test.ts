@@ -1,13 +1,13 @@
 import { describe, expect, it } from "vitest";
 
 import type { Palette } from "./palette";
+import { tooltipHtml } from "./tooltip";
 import {
   buildMonthlyTrendOption,
   buildMoversBarOption,
   buildRankingBarOption,
   markAreaRange,
   overviewColors,
-  signedCompactMoney,
 } from "./overview";
 
 /** Slots are #000001… so a returned color names the slot it came from. */
@@ -186,7 +186,7 @@ describe("buildMonthlyTrendOption", () => {
     const option = trendShape();
 
     for (const series of option.series) {
-      expect(series.barMaxWidth).toBe(32);
+      expect(series.barMaxWidth).toBe(96); // three months
       expect(series.itemStyle.borderColor).toBe(COLORS.surface);
       expect(series.itemStyle.borderWidth).toBe(1);
     }
@@ -382,12 +382,50 @@ describe("buildMoversBarOption", () => {
     expect(option.series[0].data[1].itemStyle.borderRadius).toEqual([4, 0, 0, 4]);
   });
 
-  it("keeps zero in the middle of the axis", () => {
+  it("fits each side of the axis to its own extent", () => {
     const option = shape();
-    expect(option.xAxis.max).toBe(-(option.xAxis.min as number));
-    // A symmetric axis gets few ticks so the labels never touch (§4.3).
     expect(option.xAxis.interval).toBe(500);
-    expect(option.xAxis.min).toBe(-1_500);
+    expect(option.xAxis.min).toBe(-500);
+    expect(option.xAxis.max).toBe(1_500);
+  });
+
+  it("starts at zero when every change is an increase, and ends there for decreases", () => {
+    const only = (changes: number[]) =>
+      buildMoversBarOption({
+        ...input,
+        moves: changes.map((change, index) => ({ name: `S${index}`, change })),
+      }) as unknown as BarOptionShape;
+
+    expect(only([38_551, 200]).xAxis).toMatchObject({ min: 0, max: 40_000, interval: 10_000 });
+    expect(only([-38_551, -200]).xAxis).toMatchObject({ min: -40_000, max: 0 });
+  });
+
+  it("keeps the names clear of a decrease's label only when a bar comes close", () => {
+    const layout = (down: number) => {
+      const option = buildMoversBarOption({
+        ...input,
+        moves: [
+          { name: "Up", change: 100_000 },
+          { name: "Down", change: down },
+        ],
+      }) as unknown as { yAxis: { axisLabel: { margin: number } } };
+      return option.yAxis.axisLabel.margin;
+    };
+
+    // -20 000 reaches the axis end, so its label needs the whole room; -50 leaves it in the plot.
+    expect(layout(-20_000)).toBeGreaterThan(30);
+    expect(layout(-50)).toBeLessThan(20);
+  });
+
+  it("marks its values as changes for the shared tooltip", () => {
+    const [up, down] = shape().series[0].data;
+    const html = (data: object, value: number) =>
+      tooltipHtml([{ seriesName: "Change", axisValue: "EC2", value, data }]);
+
+    expect(html(up, 38_551)).toContain(">+$38,551<");
+    expect(html(up, 38_551)).toContain("curviz-key-up");
+    expect(html(down, -340)).toContain(">-$340<");
+    expect(html(down, -340)).toContain("curviz-key-down");
   });
 
   it("draws a hairline at zero so the two sides read as diverging", () => {
@@ -399,15 +437,7 @@ describe("buildMoversBarOption", () => {
   it("prints signed compact values", () => {
     const option = shape();
     expect(option.series[0].label.formatter({ value: 1_200 })).toBe("+$1.2K");
-    expect(option.series[0].label.formatter({ value: -340 })).toBe("\u2212$340");
-  });
-});
-
-describe("signedCompactMoney", () => {
-  it("signs increases and decreases and leaves zero bare", () => {
-    expect(signedCompactMoney(1_200, "USD")).toBe("+$1.2K");
-    expect(signedCompactMoney(-340, "USD")).toBe("\u2212$340");
-    expect(signedCompactMoney(0, "USD")).toBe("$0");
+    expect(option.series[0].label.formatter({ value: -340 })).toBe("-$340");
   });
 });
 

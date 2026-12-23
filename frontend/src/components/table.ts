@@ -7,11 +7,22 @@
 
 import type { ReactNode } from "react";
 
-import { formatCount, formatMoneyExact, formatPercent } from "../lib/format";
+import {
+  formatCount,
+  formatMoneyExact,
+  formatMoneyExactSigned,
+  formatPercent,
+} from "../lib/format";
 import { exportHeader, type CsvTable } from "../lib/csv";
 import { compareNames } from "../lib/sort";
 
-export type ColumnKind = "text" | "money" | "percent" | "count";
+/** "change" is money with a "+" before a rise; everything but the cell text treats it as "money". */
+export type ColumnKind = "text" | "money" | "change" | "percent" | "count";
+
+/** The kinds whose columns add up, so they get a figure in the totals row. */
+export function isSummable(kind: ColumnKind): boolean {
+  return kind === "money" || kind === "change" || kind === "count";
+}
 
 export interface DataTableColumn<T> {
   /** Stable id, also used as the sort id. */
@@ -54,7 +65,7 @@ function isMissing(value: string | number | null | undefined, kind: ColumnKind):
 
 /**
  * Cell text per kind: money is exact two-decimal money (tables always show the exact value,
- * §4.1), percent takes a fraction, count is grouped. Missing or non-finite values read "—".
+ * §4.1), change is the same with a "+" before a rise, percent takes a fraction, count is grouped. Missing or non-finite values read "—".
  */
 export function formatCell<T>(
   column: DataTableColumn<T>,
@@ -71,6 +82,8 @@ export function formatCell<T>(
   switch (column.kind) {
     case "money":
       return formatMoneyExact(value, currency, locale);
+    case "change":
+      return formatMoneyExactSigned(value, currency, locale);
     case "percent":
       return formatPercent(value, locale);
     case "count":
@@ -165,14 +178,14 @@ export function sortRows<T>(
   return decorated.map((entry) => entry.row);
 }
 
-/** Sum of the money and count columns; text and percent columns are omitted. */
+/** Sum of the money, change and count columns; text and percent columns are omitted. */
 export function computeTotals<T>(
   columns: readonly DataTableColumn<T>[],
   rows: readonly T[],
 ): Record<string, number> {
   const totals: Record<string, number> = {};
   for (const column of columns) {
-    if (column.kind !== "money" && column.kind !== "count") continue;
+    if (!isSummable(column.kind)) continue;
     let sum = 0;
     for (const row of rows) {
       const value = column.value(row);
@@ -231,7 +244,9 @@ export function toCsvTable<T>(
   currency = DEFAULT_CURRENCY,
 ): CsvTable {
   const exported = columns.filter((column) => column.exported !== false);
-  const header = exported.map((column) => exportHeader(column.header, column.kind, currency));
+  const header = exported.map((column) =>
+    exportHeader(column.header, column.kind === "change" ? "money" : column.kind, currency),
+  );
   const cells = rows.map((row) =>
     exported.map((column) => {
       const value = column.value(row);

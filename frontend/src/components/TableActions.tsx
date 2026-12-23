@@ -25,6 +25,7 @@ import { CardExportMenu } from "./CardExportMenu";
 import type { CardExportContribution } from "./cardMenu";
 import { useRegisterTable } from "./exportRegistry";
 import type { ExportPath } from "./exportPath";
+import { useDensityContribution } from "./useDensityContribution";
 import "./export.css";
 
 /** How long "Copied" / "Copy failed" stays visible. */
@@ -37,16 +38,20 @@ export interface TableActionsProps {
   target: ExportPath;
   /** Accessible name of the table, e.g. the card title. */
   label: string;
+  /** False while a chart is shown in the table's place: there are no rows to make compact. */
+  tableShown?: boolean;
 }
 
 export function TableActions({
   table,
   target,
   label,
+  tableShown = true,
 }: TableActionsProps): ReactElement | null {
   const [status, setStatus] = useState<"copied" | "failed" | null>(null);
   const timer = useRef<number | null>(null);
   const actionsId = useId();
+  const density = useDensityContribution();
   const cardMenu = useContext(CardExportContext);
   // The header menu's "Download all tables as CSV" collects from here.
   useRegisterTable(actionsId, { table, target });
@@ -86,6 +91,7 @@ export function TableActions({
   };
 
   const contribution: CardExportContribution = {
+    ...(tableShown ? density : {}),
     table: {
       downloadCsv,
       copyTable: () => copyTable(),

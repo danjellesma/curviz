@@ -25,7 +25,13 @@ import {
   type ExportColors,
 } from "./exportImage";
 import { seriesColors } from "./palette";
-import { tooltipHtml, tooltipPosition, type TooltipContext } from "./tooltip";
+import {
+  hoveredMark,
+  tooltipHtml,
+  tooltipPosition,
+  type TooltipBoxSize,
+  type TooltipContext,
+} from "./tooltip";
 
 // What the explorer draws: stacked and horizontal bars, time-series lines, treemaps and the
 // calendar heatmap, plus the markers, visual map and inside-only zoom long daily ranges need.
@@ -60,11 +66,19 @@ export type ChartHeight = "series" | "tree" | "heatmap" | number;
 /** What the tooltip needs beyond the option itself (§4.4). */
 export type ChartTooltipContext = Omit<TooltipContext, "currency" | "locale">;
 
+/** The parts of an ECharts click the cards read; `dataIndex` is the category or period position. */
+export interface ChartClick {
+  seriesName?: string;
+  name?: string;
+  data?: unknown;
+  dataIndex?: number;
+}
+
 export interface ChartProps {
   option: EChartsOption;
   ariaLabel?: string;
   currency?: string;
-  onItemClick?: (params: { seriesName?: string; name?: string; data?: unknown }) => void;
+  onItemClick?: (params: ChartClick) => void;
   height?: ChartHeight;
   /** Holds the last render at 50% opacity while the next one loads (§3.2). */
   dimmed?: boolean;
@@ -204,6 +218,8 @@ export const Chart = forwardRef<ChartHandle, ChartProps>(function Chart(
     if (!chart || chart.isDisposed()) return;
     // Re-read the palette on every run so a theme switch repaints the chart.
     const colors = seriesColors();
+    const toPixel = (axis: "x" | "y", index: number): number =>
+      Number(chart.convertToPixel(axis === "x" ? { xAxisIndex: 0 } : { yAxisIndex: 0 }, index));
     const tooltipDefaults = {
       trigger: "axis",
       confine: true,
@@ -215,7 +231,14 @@ export const Chart = forwardRef<ChartHandle, ChartProps>(function Chart(
       borderColor: colors.line,
       borderWidth: 1,
       textStyle: { color: colors.text, fontSize: 12 },
-      position: tooltipPosition,
+      position: (
+        point: [number, number],
+        params: unknown,
+        el: unknown,
+        rect: unknown,
+        size: TooltipBoxSize,
+      ) =>
+        tooltipPosition(point, params, el, rect, size, hoveredMark(option, params, toPixel)),
       formatter: (params: unknown) =>
         tooltipHtml(params, { ...tooltipRef.current, currency }),
     };
@@ -230,10 +253,14 @@ export const Chart = forwardRef<ChartHandle, ChartProps>(function Chart(
       ...option,
       tooltip: { ...tooltipDefaults, ...(option.tooltip as object | undefined) },
     };
+    // ECharts leaves the header labels of a treemap's old tiles on the canvas when its data
+    // changes, so a drill starts from an empty one. `on` handlers survive a clear.
+    if (height === "tree") chart.clear();
     chart.setOption(merged, { notMerge: true });
     // Re-run when the tooltip context changes without the option object changing.
   }, [
     option,
+    height,
     currency,
     theme,
     granularity,
@@ -246,7 +273,7 @@ export const Chart = forwardRef<ChartHandle, ChartProps>(function Chart(
   useEffect(() => {
     const chart = chartRef.current;
     if (!chart || !onItemClick) return;
-    const handler = (params: { seriesName?: string; name?: string; data?: unknown }) => {
+    const handler = (params: ChartClick) => {
       onItemClick(params);
     };
     chart.on("click", handler);

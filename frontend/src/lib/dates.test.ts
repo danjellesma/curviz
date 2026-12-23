@@ -7,6 +7,7 @@ import {
   daysInMonth,
   formatIsoDate,
   inclusiveDays,
+  monthSpan,
   monthStart,
   monthsOverlap,
   parseIsoDate,
@@ -157,5 +158,17 @@ describe("addMonths", () => {
   it("clamps to the target month's last day and crosses years", () => {
     expect(addMonths({ year: 2026, month: 3, day: 31 }, -1)).toEqual({ year: 2026, month: 2, day: 28 });
     expect(addMonths({ year: 2026, month: 1, day: 15 }, -2)).toEqual({ year: 2025, month: 11, day: 15 });
+  });
+});
+
+describe("monthSpan", () => {
+  it("covers the whole month, leap years included", () => {
+    expect(monthSpan("2026-09-01")).toEqual({ from: "2026-09-01", to: "2026-09-30" });
+    expect(monthSpan("2024-02-15")).toEqual({ from: "2024-02-01", to: "2024-02-29" });
+  });
+
+  it("is null for something that is not a day", () => {
+    expect(monthSpan("2026-09")).toBeNull();
+    expect(monthSpan("")).toBeNull();
   });
 });

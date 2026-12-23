@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  clickedValue,
   countSpenders,
   orderedMovers,
   selectMovers,
@@ -113,5 +114,21 @@ describe("orderedMovers", () => {
     });
 
     expect(ordered.map((mover) => mover.name)).toEqual(["Up2", "Down"]);
+  });
+});
+
+describe("clickedValue", () => {
+  const bars = [{ name: "AmazonEC2" }, { name: "" }, { name: "(untagged)" }];
+
+  it("maps a bar's position to its raw value", () => {
+    expect(clickedValue(bars, 0)).toBe("AmazonEC2");
+    // The server filters by this bucket like any other value.
+    expect(clickedValue(bars, 2)).toBe("(untagged)");
+  });
+
+  it("is null for an empty value and for a position without a bar", () => {
+    expect(clickedValue(bars, 1)).toBeNull();
+    expect(clickedValue(bars, 3)).toBeNull();
+    expect(clickedValue(bars, undefined)).toBeNull();
   });
 });

@@ -4,7 +4,7 @@
  * Pure: every color, label and number comes in through the input, so the Vitest suite
  * (node, no DOM) can assert the shape without ECharts. The rules they encode:
  *
- * - stacked time series: 32 px bars, a 1 px surface border on each segment (the 2 px gap),
+ * - stacked time series: bars up to 32 px (wider for few months), a 1 px surface border on each segment (the 2 px gap),
  *   a 4 px radius on the top segment only, legend `scroll` from ≥ 2 series, one axis unit;
  * - ranked horizontal bars: one compact value label at the end of each bar, item tooltip,
  *   colors from `colorFor` so they match the entity's slot in the trend chart;
@@ -12,8 +12,13 @@
  *
  * Heights are not set here: the card passes a `height` class to `Chart` (§4.3).
  */
-import { formatMoneyCompact, formatPeriod, makeAxisMoneyFormatter } from "../lib/format";
-import { axisInterval, axisMax } from "./options";
+import {
+  formatMoneyCompact,
+  formatMoneyCompactSigned,
+  formatPeriod,
+  makeAxisMoneyFormatter,
+} from "../lib/format";
+import { axisInterval, axisMax, divergingAxis, seriesBarMaxWidth } from "./options";
 import { colorFor, seriesColors, type Palette } from "./palette";
 
 /** The series palette plus the diverging colors and the shade behind a selected range. */
@@ -118,7 +123,7 @@ export function buildMonthlyTrendOption(input: MonthlyTrendInput): object {
     name: entry.name,
     type: "bar",
     stack: "spend",
-    barMaxWidth: 32,
+    barMaxWidth: seriesBarMaxWidth(input.periods.length),
     itemStyle: {
       color: colorFor(entry.name, input.ranking, input.colors),
       borderColor: input.colors.surface,
@@ -215,13 +220,14 @@ function numericValue(value: unknown): number {
   return 0;
 }
 
-/** "+$1.2K" for an increase, "−$340" for a decrease, "$0" for no change (§4.1). */
-export function signedCompactMoney(value: number, currency?: string): string {
-  const text = formatMoneyCompact(Math.abs(value), currency);
-  if (value > 0) return `+${text}`;
-  if (value < 0) return `\u2212${text}`;
-  return text;
+/** Room, in px, for the widest of `labels` drawn at 11 px past the end of a bar. */
+function endLabelRoom(labels: readonly string[]): number {
+  const longest = labels.reduce((max, label) => Math.max(max, label.length), 0);
+  return longest === 0 ? 0 : Math.ceil(longest * 6.5) + 8;
 }
+
+/** A narrow card's plot width: what the gap between a bar and its axis end is worth at least. */
+const NARROW_PLOT_PX = 120;
 
 /** The horizontal ranking bar: one compact value label at the end of each bar. */
 export function buildRankingBarOption(input: RankingBarInput): object {
@@ -295,24 +301,35 @@ export interface MoversBarInput {
 /** The diverging movers bar: red-orange for an increase, blue for a decrease. */
 export function buildMoversBarOption(input: MoversBarInput): object {
   const maxAbs = input.moves.reduce((max, move) => Math.max(max, Math.abs(move.change)), 0);
-  // A symmetric axis prints both halves of every interval, so it gets fewer ticks than a
-  // one-sided axis or the labels would touch (§4.3: no overlapping labels).
-  const interval = axisInterval(maxAbs, 3);
-  const max = axisMax(maxAbs, interval);
-  const axisMoney = makeAxisMoneyFormatter(maxAbs, { interval, currency: input.currency });
+  const changes = input.moves.map((move) => move.change);
+  const axis = divergingAxis(changes);
+  const axisMoney = makeAxisMoneyFormatter(maxAbs, {
+    interval: axis?.interval,
+    currency: input.currency,
+  });
+
+  // Labels sit past the end of a bar. What the axis end does not already leave free is added
+  // outside the plot: right of it for increases, between it and the names for decreases.
+  const span = axis ? axis.max - axis.min : 1;
+  const room = (side: number[], free: number): number =>
+    endLabelRoom(side.map((change) => formatMoneyCompactSigned(change, input.currency))) -
+    Math.floor((free / span) * NARROW_PLOT_PX);
+  const rises = changes.filter((change) => change > 0);
+  const falls = changes.filter((change) => change < 0);
+  const right = Math.max(24, room(rises, (axis?.max ?? 0) - Math.max(0, ...rises)));
+  const nameGap = Math.max(8, room(falls, Math.min(0, ...falls) - (axis?.min ?? 0)));
 
   return {
     animation: false,
-    grid: { left: 8, right: 56, top: 8, bottom: 8, containLabel: true },
+    grid: { left: 8, right, top: 8, bottom: 8, containLabel: true },
     tooltip: { trigger: "item" },
     xAxis: {
       type: "value",
-      // A diverging axis always shows the zero line in the middle.
+      // Zero is always on the axis; each side fits its own data.
       scale: false,
-      ...(interval > 0 ? { interval } : {}),
-      ...(max !== undefined ? { min: -max, max } : {}),
+      ...(axis ?? {}),
       axisLine: { lineStyle: { color: input.colors.line } },
-      axisLabel: { formatter: axisMoney, color: input.colors.muted },
+      axisLabel: { hideOverlap: true, formatter: axisMoney, color: input.colors.muted },
       splitLine: { lineStyle: { color: input.colors.line } },
     },
     yAxis: {
@@ -321,7 +338,7 @@ export function buildMoversBarOption(input: MoversBarInput): object {
       data: input.moves.map((move) => move.name),
       axisTick: { show: false },
       axisLine: { lineStyle: { color: input.colors.line } },
-      axisLabel: { hideOverlap: true, color: input.colors.muted },
+      axisLabel: { hideOverlap: true, margin: nameGap, color: input.colors.muted },
     },
     series: [
       {
@@ -330,6 +347,8 @@ export function buildMoversBarOption(input: MoversBarInput): object {
         barMaxWidth: 32,
         data: input.moves.map((move) => ({
           value: move.change,
+          // Read by the shared tooltip: a signed value and the diverging key color.
+          delta: true,
           itemStyle: {
             color: move.change < 0 ? input.downColor : input.upColor,
             borderRadius: move.change < 0 ? [4, 0, 0, 4] : [0, 4, 4, 0],
@@ -341,7 +360,7 @@ export function buildMoversBarOption(input: MoversBarInput): object {
           color: input.colors.text,
           fontSize: 11,
           formatter: (params: unknown) =>
-            signedCompactMoney(numericValue((params as { value?: unknown })?.value), input.currency),
+            formatMoneyCompactSigned(numericValue((params as { value?: unknown })?.value), input.currency),
         },
         markLine: {
           silent: true,

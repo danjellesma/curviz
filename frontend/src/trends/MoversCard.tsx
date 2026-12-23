@@ -22,7 +22,9 @@ import { formatRangeLabel } from "../filters/dateRange";
 import { formatDeltaSpoken, formatPercent } from "../lib/format";
 import { measureLabel } from "../lib/measure";
 import { dimensionValueLabel, dimensionValueTitle } from "../overview/labels";
+import { clickedValue, isFilterableValue } from "../overview/rankings";
 import { useViewState } from "../state/context";
+import { setDimensionFilter } from "../state/filters";
 import { useResolvedTheme } from "../theme";
 import {
   COMPARISON_OPTIONS,
@@ -40,15 +42,18 @@ export interface TrendMoversCardProps {
   dimension: string;
   comparison: ComparisonKind;
   title?: string;
+  /** Clicks change the page's view. Off by default: report blocks render this card too. */
+  interactive?: boolean;
 }
 
 export function TrendMoversCard({
   meta,
   title = "Biggest movers",
+  interactive = false,
   ...picked
 }: TrendMoversCardProps): ReactElement {
   const theme = useResolvedTheme();
-  const { state } = useViewState();
+  const { state, dispatch } = useViewState();
   const { dimension, dimensionLabel, comparison } = moversChoice(
     state,
     meta,
@@ -123,7 +128,7 @@ export function TrendMoversCard({
       },
       { id: "previous", header: "Previous", kind: "money", value: (row) => row.previous },
       { id: "current", header: "Current", kind: "money", value: (row) => row.current },
-      { id: "change", header: "Change", kind: "money", value: (row) => row.change },
+      { id: "change", header: "Change", kind: "change", value: (row) => row.change },
       {
         id: "pct",
         header: "Change %",
@@ -149,6 +154,20 @@ export function TrendMoversCard({
     [dimension, dimensionLabel, labelFor, accountNames],
   );
 
+  // Right after a dimension switch the bars are still the old dimension's values, which must
+  // not become a filter on the new one.
+  const stale = current.isPlaceholderData || previous.isPlaceholderData;
+  const select = useCallback(
+    (value: string | null) => {
+      if (stale || value === null || !isFilterableValue(value)) return;
+      dispatch({
+        type: "replaceFilters",
+        filters: setDimensionFilter(state.filters, dimension, value),
+      });
+    },
+    [dispatch, state.filters, dimension, stale],
+  );
+
   return (
     <ChartCard
       title={title}
@@ -163,7 +182,24 @@ export function TrendMoversCard({
         kind: "diverging bar",
         subject: `changes in ${measure.toLowerCase()} by ${dimensionLabel.toLowerCase()} against the comparison period`,
       }}
-      table={{ columns, rows: movers, rowId: (row) => row.name, rowLimit: 15 }}
-    />
+      onItemClick={
+        interactive ? ({ dataIndex }) => select(clickedValue(bars, dataIndex)) : undefined
+      }
+      table={{
+        columns,
+        rows: movers,
+        rowId: (row) => row.name,
+        rowLimit: 15,
+        onRowClick: interactive ? (row) => select(row.name) : undefined,
+        rowTitle: interactive
+          ? (row) =>
+              isFilterableValue(row.name)
+                ? `${labelFor(row.name)}: click to filter`
+                : labelFor(row.name)
+          : undefined,
+      }}
+    >
+      {interactive ? <p className="hint">Click a bar to filter by that value.</p> : null}
+    </ChartCard>
   );
 }

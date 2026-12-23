@@ -1,0 +1,50 @@
+/*
+ * Data table details on top of theme.css: header alignment and the compact density. theme.css
+ * loads after the component stylesheets, so every rule here needs the higher specificity.
+ */
+
+/* The sort arrow has a fixed box whether or not it is drawn, so sorting never moves a header. */
+.data-table .th-sort .sort-indicator {
+  flex: none;
+  width: 1.2em;
+  min-width: 0;
+  letter-spacing: 0;
+}
+
+/* Numbers are right-aligned, so their arrow goes before the label and the label ends where the
+   values do. */
+.data-table th.num .sort-indicator {
+  order: -1;
+  margin: 0 4px 0 0;
+  text-align: right;
+}
+
+/* Letter spacing also follows the last letter; take that back so the edges line up. */
+.data-table th.num .th-label {
+  margin-right: -0.05em;
+}
+
+/* Compact rows, chosen in a table's "⋯" menu (tableDensity.ts). */
+:root[data-table-density="compact"] .data-table {
+  font-size: 0.86rem;
+}
+
+:root[data-table-density="compact"] .data-table th,
+:root[data-table-density="compact"] .data-table td {
+  padding-top: 3px;
+  padding-bottom: 3px;
+}
+
+:root[data-table-density="compact"] .data-table th {
+  font-size: 0.74rem;
+}
+
+:root[data-table-density="compact"] .data-table .resource-id,
+:root[data-table-density="compact"] .data-table td.cell-mono {
+  font-size: 0.8rem;
+}
+
+/* The sparkline would otherwise set the height of a compact row. */
+:root[data-table-density="compact"] .data-table .row-spark {
+  height: 18px;
+}

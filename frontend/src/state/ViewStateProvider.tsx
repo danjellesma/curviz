@@ -1,8 +1,8 @@
 /**
  * Owns the view state and keeps the query string in step (plan chunk 2.2, §3.3).
  *
- * The provider is deliberately thin: `url.ts` decides what a query string means and
- * `reducer.ts` decides what an action changes. Here are only the three impure edges a
+ * The provider is deliberately thin: `url.ts` decides what a query string means,
+ * `reducer.ts` what an action changes and `history.ts` whether Back should undo it. Here are only the three impure edges a
  * browser app cannot avoid — decoding `location` on mount, writing it back after a
  * change, and listening for `popstate`. The hash is copied through untouched on every
  * write, because it carries the access token.
@@ -18,6 +18,8 @@ import { useMeta } from "../data/hooks";
 import type { Meta } from "../data/source";
 import { ViewStateContext } from "./context";
 import type { ViewStateContextValue } from "./context";
+import { changeKind, decideHistory } from "./history";
+import type { LastEntry } from "./history";
 import { viewStateReducer } from "./reducer";
 import { decodeState, encodeState } from "./url";
 import type { ViewState } from "./url";
@@ -50,39 +52,47 @@ export function ViewStateProvider({ children }: { children: ReactNode }): ReactE
   // export) exactly once, when `Meta` first arrives. Later `Meta` objects are ignored:
   // a refetch must not wipe the user's edits.
   const hydratedRef = useRef(false);
-  const tabRef = useRef(state.tab);
+  /** The last state decoded from the URL: writing that one back must never add an entry. */
+  const fromUrlRef = useRef<ViewState | null>(null);
+  /** The state the URL shows, and the entry later changes may fold into. */
+  const writtenRef = useRef(state);
+  const lastRef = useRef<LastEntry | null>(null);
 
   useEffect(() => {
     if (!meta || hydratedRef.current) return;
     hydratedRef.current = true;
 
     const decoded = readLocation(meta);
-    tabRef.current = decoded.tab;
+    fromUrlRef.current = decoded;
     dispatch({ type: "hydrate", state: decoded });
     setReady(true);
   }, [meta]);
 
-  // After hydration, every state change is mirrored into the query string. A tab change
-  // pushes a history entry (Back returns to the previous tab); everything else replaces
-  // the current one, so dragging a filter does not fill the history. Writing nothing when
-  // the string already matches keeps this quiet for no-op dispatches.
+  // After hydration, every state change is mirrored into the query string; `history.ts`
+  // decides between a new entry, the current one and no write at all.
   useEffect(() => {
     if (!ready) return;
 
     const encoded = encodeState(state);
     const next = encoded ? `?${encoded}` : "";
-    if (next === window.location.search) {
-      tabRef.current = state.tab;
-      return;
-    }
+    const { write, last } = decideHistory({
+      current: window.location.search,
+      next,
+      fromUrl: state === fromUrlRef.current,
+      kind: changeKind(writtenRef.current, state),
+      last: lastRef.current,
+      now: Date.now(),
+    });
+    writtenRef.current = state;
+    lastRef.current = last;
+    if (write === "none") return;
 
     // The path must be written too: a URL of only `#hash` is resolved against the current
     // one and inherits its query string, so an entry for Overview would still say
     // `?tab=explorer` — the wrong view on reload.
     const url = `${window.location.pathname}${next}${window.location.hash}`;
-    if (state.tab !== tabRef.current) history.pushState(null, "", url);
+    if (write === "push") history.pushState(null, "", url);
     else history.replaceState(null, "", url);
-    tabRef.current = state.tab;
   }, [ready, state]);
 
   // Back and Forward re-decode the URL the browser restored. Registered only once `Meta`
@@ -92,7 +102,7 @@ export function ViewStateProvider({ children }: { children: ReactNode }): ReactE
 
     const onPopState = (): void => {
       const decoded = readLocation(meta);
-      tabRef.current = decoded.tab;
+      fromUrlRef.current = decoded;
       dispatch({ type: "hydrate", state: decoded });
     };
     window.addEventListener("popstate", onPopState);

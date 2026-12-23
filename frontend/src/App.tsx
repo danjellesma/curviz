@@ -1,5 +1,6 @@
 /**
- * The page shell (plan chunk 2.3, §3.2): header, tab bar, global filter row, then the
+ * The page shell (plan chunk 2.3, §3.2): one header row (brand, tabs,
+ * actions), the global filter row, then the
  * active tab's content. Only the active tab is rendered.
  *
  * The shell owns what several tabs share — the export's metadata and its loading/error
@@ -8,7 +9,7 @@
  * registry yet, falls back to Overview instead of blanking the page.
  */
 import { useIsFetching } from "@tanstack/react-query";
-import { useMemo } from "react";
+import { useEffect, useMemo } from "react";
 
 import { ExportMenu } from "./components/ExportMenu";
 import { ExportRegistryProvider } from "./components/exportRegistry";
@@ -18,6 +19,7 @@ import { useMeta } from "./data/hooks";
 import { FilterBar } from "./filters/FilterBar";
 import { formatCount } from "./lib/format";
 import { printSummary } from "./lib/print";
+import { handleShortcut } from "./lib/shortcuts";
 import { useViewState } from "./state/context";
 import { activeTabId, partitionTabs } from "./tabs/availability";
 import { tabs } from "./tabs/registry";
@@ -45,12 +47,17 @@ export default function App() {
   const active = activeTabId(state.tab, available);
   const ActiveTab = visible.find((tab) => tab.id === active)?.component ?? null;
 
+  useEffect(() => {
+    document.addEventListener("keydown", handleShortcut);
+    return () => document.removeEventListener("keydown", handleShortcut);
+  }, []);
+
   return (
     <ExportRegistryProvider>
       <div className="page">
         <header className="page-header">
           <div className="brand">
-            <Logo size={40} />
+            <Logo size={30} />
             <div className="brand-text">
               <h1>curviz</h1>
               <p className="subtitle">
@@ -60,6 +67,11 @@ export default function App() {
               </p>
             </div>
           </div>
+          <TabBar
+            tabs={visible}
+            active={active}
+            onSelect={(tab) => dispatch({ type: "setTab", tab })}
+          />
           <div className="header-actions">
             <div className="header-status" aria-live="polite">
               {updating ? <span className="status">Updating…</span> : null}
@@ -71,12 +83,6 @@ export default function App() {
 
         {/* Replaces the filter row on paper (print.css); hidden on screen. */}
         <p className="print-summary">{printSummary({ ...state, meta })}</p>
-
-        <TabBar
-          tabs={visible}
-          active={active}
-          onSelect={(tab) => dispatch({ type: "setTab", tab })}
-        />
 
         {error ? (
           <div className="error" role="alert">

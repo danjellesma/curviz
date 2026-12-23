@@ -9,10 +9,13 @@
  *   refunds are left out of the tree and returned in `excluded`; the card words them in a note
  *   and keeps them in the table.
  * - **At most 8 top-level tiles and 12 children per parent.** The rest fold into one gray
- *   "Other" tile (§4.2). The folded tile has no children and cannot be drilled.
+ *   "Other" tile (§4.2). The folded top-level tile has no children and no value to drill into;
+ *   the tab opens it instead, by drawing `leavesInOther` with this same builder.
  * - **Color follows the entity.** A top-level tile wears `colorFor(value, ranking)`, the slot of
  *   its value in the dataset ranking; its children wear lighter tints of that color, so a
- *   filter that removes entities does not repaint the rest.
+ *   filter that removes entities does not repaint the rest. A named value past the slots wears
+ *   one of `neutralShades`, chosen by its place in the same ranking, so only "Other" is
+ *   Other's gray.
  * - **Text never wears a series color.** Each label is the better-contrasting of two fixed
  *   text colors on its tile (`labelColorFor`).
  * - **Drilling is ours.** ECharts' own zoom-on-click, roam and breadcrumb are all off; every
@@ -65,11 +68,11 @@ export interface TreemapNode {
   value: number;
   /** Labels from the top-level tile down to this one. */
   path: string[];
-  /** Raw value of the top-level ancestor, or `null` for "Other" (which cannot be drilled). */
+  /** Raw value of the top-level ancestor, or `null` for the folded "Other" (no real value). */
   drill: string | null;
   /** The `curviz-key-N` suffix of the top-level entity: `1`..`8` or `other`. */
   slot: string;
-  itemStyle: { color: string };
+  itemStyle: { color: string; borderColor?: string; borderWidth?: number };
   label: { color: string; show: boolean };
   /** The header over a tile's children sits on the page, not on a tile: page text color. */
   upperLabel: { color: string; show: boolean };
@@ -134,13 +137,22 @@ export function labelColorFor(background: string): string {
     : LABEL_DARK;
 }
 
+function toHex(channels: readonly number[]): string {
+  return `#${channels.map((channel) => channel.toString(16).padStart(2, "0")).join("")}`;
+}
+
+/** `color` moved `amount` (0..1) of the way to `target`; unchanged when either is not hex. */
+export function mix(color: string, target: string, amount: number): string {
+  const from = parseHex(color);
+  const to = parseHex(target);
+  if (!from || !to) return color;
+  const t = Math.min(Math.max(amount, 0), 1);
+  return toHex(from.map((channel, index) => Math.round(channel + (to[index] - channel) * t)));
+}
+
 /** `color` moved `amount` (0..1) of the way to white; unchanged when it is not a hex color. */
 export function tint(color: string, amount: number): string {
-  const rgb = parseHex(color);
-  if (!rgb) return color;
-  const t = Math.min(Math.max(amount, 0), 1);
-  const channels = rgb.map((channel) => Math.round(channel + (255 - channel) * t));
-  return `#${channels.map((channel) => channel.toString(16).padStart(2, "0")).join("")}`;
+  return mix(color, "#ffffff", amount);
 }
 
 /** Each further child is a step lighter than the one before it, up to this much. */
@@ -156,6 +168,33 @@ export function childTint(index: number): number {
 export function slotFor(raw: string, ranking: readonly string[]): string {
   const index = ranking.indexOf(raw);
   return index < 0 || index >= SERIES_SLOTS ? "other" : String(index + 1);
+}
+
+/** How far each neutral sits from Other's gray toward the surface; neighbours differ most. */
+const NEUTRAL_STEPS = [0.42, 0.72, 0.57, 0.84];
+
+/**
+ * The fills of named values without a color slot: Other's gray moved toward the surface, in a
+ * cool and a warm version (red and blue swapped), so none is Other's gray or a series color.
+ * They stay on the surface's side of the gray, which keeps every label at 4.5:1 or better.
+ */
+export function neutralShades(colors: Palette): string[] {
+  const rgb = parseHex(colors.other);
+  const warm = rgb ? toHex([...rgb].reverse()) : colors.other;
+  return [colors.other, warm].flatMap((gray) =>
+    NEUTRAL_STEPS.map((step) => mix(gray, colors.surface, step)),
+  );
+}
+
+/** The neutral of `raw`: by its place in the dataset ranking, or by its name when unranked. */
+export function neutralFor(raw: string, ranking: readonly string[], colors: Palette): string {
+  const shades = neutralShades(colors);
+  const index = ranking.indexOf(raw);
+  const key =
+    index >= 0
+      ? Math.max(index - SERIES_SLOTS, 0)
+      : Array.from(raw).reduce((sum, char) => (sum * 31 + (char.codePointAt(0) ?? 0)) % 65521, 7);
+  return shades[key % shades.length];
 }
 
 // ---------------------------------------------------------------------------
@@ -197,21 +236,14 @@ function node(
   };
 }
 
-/**
- * The tile tree of `leaves`: positive spend grouped by the first key, then by the second.
- * A leaf with one key gives a flat list of tiles. Rows with the same keys add up.
- */
-export function buildTreemapTree(input: TreemapInput): TreemapTree {
-  const { colors, ranking, labelFor } = input;
-  const excluded: ExcludedLeaf[] = [];
+/** Positive spend grouped by the first key and then the second, largest first, unfolded. */
+function rankedBuckets(
+  leaves: readonly TreemapLeaf[],
+  labelFor: TreemapInput["labelFor"],
+): (Bucket & { name: string })[] {
   const buckets = new Map<string, Bucket>();
-  let total = 0;
-
-  for (const leaf of input.leaves) {
-    if (!(leaf.cost > 0) || !Number.isFinite(leaf.cost)) {
-      excluded.push({ path: leaf.keys.map((raw, level) => labelFor(level, raw)), cost: leaf.cost });
-      continue;
-    }
+  for (const leaf of leaves) {
+    if (!isTile(leaf)) continue;
     const [first, second] = leaf.keys;
     let bucket = buckets.get(first);
     if (!bucket) {
@@ -219,22 +251,74 @@ export function buildTreemapTree(input: TreemapInput): TreemapTree {
       buckets.set(first, bucket);
     }
     bucket.value += leaf.cost;
-    total += leaf.cost;
     if (second !== undefined) {
       bucket.children.set(second, (bucket.children.get(second) ?? 0) + leaf.cost);
     }
   }
-  excluded.sort((a, b) => a.cost - b.cost);
-
-  const ordered = [...buckets.values()]
+  return [...buckets.values()]
     .map((bucket) => ({ ...bucket, name: labelFor(0, bucket.raw) }))
     .sort(byValueDesc);
+}
+
+function isTile(leaf: TreemapLeaf): boolean {
+  return leaf.cost > 0 && Number.isFinite(leaf.cost);
+}
+
+/**
+ * The leaves behind the top-level "Other" once it has been opened `depth` times: every row,
+ * credits included, of the values past the first `depth * TOP_TILES`. A value with no positive
+ * spend was never part of the tile, so it is not here either. `depth` 0 is all of `leaves`.
+ */
+export function leavesInOther<T extends TreemapLeaf>(
+  leaves: readonly T[],
+  labelFor: TreemapInput["labelFor"],
+  depth: number,
+): T[] {
+  if (depth <= 0) return [...leaves];
+  const inside = new Set(
+    rankedBuckets(leaves, labelFor)
+      .slice(depth * TOP_TILES)
+      .map((bucket) => bucket.raw),
+  );
+  return leaves.filter((leaf) => inside.has(leaf.keys[0]));
+}
+
+/** Whether the tree has a folded top-level "Other" (a value really named that is not one). */
+export function hasFoldedOther(nodes: readonly TreemapNode[]): boolean {
+  return nodes.some((tile) => tile.drill === null);
+}
+
+/**
+ * The tile tree of `leaves`: positive spend grouped by the first key, then by the second.
+ * A leaf with one key gives a flat list of tiles. Rows with the same keys add up.
+ */
+export function buildTreemapTree(input: TreemapInput): TreemapTree {
+  const { colors, ranking, labelFor } = input;
+  const excluded: ExcludedLeaf[] = input.leaves
+    .filter((leaf) => !isTile(leaf))
+    .map((leaf) => ({
+      path: leaf.keys.map((raw, level) => labelFor(level, raw)),
+      cost: leaf.cost,
+    }))
+    .sort((a, b) => a.cost - b.cost);
+
+  const ordered = rankedBuckets(input.leaves, labelFor);
+  const total = ordered.reduce((sum, bucket) => sum + bucket.value, 0);
   const kept = ordered.slice(0, TOP_TILES);
   const folded = ordered.slice(TOP_TILES);
 
   const nodes: TreemapNode[] = kept.map((bucket) => {
-    const color = colorFor(bucket.raw, [...ranking], colors);
     const slot = slotFor(bucket.raw, ranking);
+    const neutral = slot === "other";
+    const color = neutral
+      ? neutralFor(bucket.raw, ranking, colors)
+      : colorFor(bucket.raw, [...ranking], colors);
+    // A neutral is close to the surface, so its tiles get an outline. Only leaf tiles: on a
+    // parent, ECharts would paint the header and the gaps in the border color.
+    const outlined = (tile: TreemapNode): TreemapNode =>
+      neutral
+        ? { ...tile, itemStyle: { ...tile.itemStyle, borderColor: colors.other, borderWidth: 1 } }
+        : tile;
     const top = node(
       colors.text,
       bucket.name,
@@ -245,7 +329,7 @@ export function buildTreemapTree(input: TreemapInput): TreemapTree {
       color,
       total,
     );
-    if (bucket.children.size === 0) return top;
+    if (bucket.children.size === 0) return outlined(top);
 
     const children = [...bucket.children]
       .map(([raw, value]) => ({ raw, value, name: labelFor(1, raw) }))
@@ -253,15 +337,18 @@ export function buildTreemapTree(input: TreemapInput): TreemapTree {
     const shown = children.slice(0, CHILD_TILES);
     const rest = children.slice(CHILD_TILES);
     top.children = shown.map((child, index) =>
-      node(
-        colors.text,
-        child.name,
-        child.value,
-        [bucket.name, child.name],
-        bucket.raw,
-        slot,
-        tint(color, childTint(index)),
-        total,
+      outlined(
+        node(
+          colors.text,
+          child.name,
+          child.value,
+          [bucket.name, child.name],
+          bucket.raw,
+          slot,
+          // Toward the surface for a neutral, so in dark mode it never nears Other's gray.
+          mix(color, neutral ? colors.surface : "#ffffff", childTint(index)),
+          total,
+        ),
       ),
     );
     if (rest.length > 0) {

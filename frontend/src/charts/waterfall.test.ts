@@ -63,7 +63,7 @@ describe("waterfallColor and waterfallLabel", () => {
 
   it("signs changes and leaves levels plain", () => {
     expect(waterfallLabel(rows[0], "USD")).toBe("$1K");
-    expect(waterfallLabel(rows[1], "USD")).toBe("−$200");
+    expect(waterfallLabel(rows[1], "USD")).toBe("-$200");
     expect(waterfallLabel(rows[2], "USD")).toBe("+$50");
   });
 });

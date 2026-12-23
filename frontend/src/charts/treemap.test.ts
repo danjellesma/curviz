@@ -12,8 +12,13 @@ import {
   childTint,
   contrastRatio,
   excludedNote,
+  hasFoldedOther,
   labelColorFor,
+  leavesInOther,
   luminance,
+  mix,
+  neutralFor,
+  neutralShades,
   parseHex,
   slotFor,
   tint,
@@ -208,8 +213,27 @@ describe("buildTreemapTree", () => {
     expect(result.nodes[0].slot).toBe("2");
   });
 
-  it("gives an entity outside the ranking the other color", () => {
-    expect(tree([{ keys: ["Unranked"], cost: 5 }]).nodes[0].itemStyle.color).toBe(COLORS.other);
+  it("gives a named entity past the slots an outlined neutral, not Other's gray", () => {
+    const [flat] = tree([{ keys: ["Unranked"], cost: 5 }]).nodes;
+    expect(flat.itemStyle.color).toBe(neutralFor("Unranked", RANKING, COLORS));
+    expect(flat.itemStyle.color).not.toBe(COLORS.other);
+    expect(flat.itemStyle).toMatchObject({ borderColor: COLORS.other, borderWidth: 1 });
+
+    // With children, the outline goes on them: a parent's border would paint its header.
+    const [parent] = tree([{ keys: ["Unranked", "a"], cost: 5 }]).nodes;
+    expect(parent.itemStyle.borderWidth).toBeUndefined();
+    expect(parent.children?.[0].itemStyle.borderWidth).toBe(1);
+  });
+
+  it("keeps an unslotted entity's color when the view around it changes", () => {
+    const ranking = Array.from({ length: 20 }, (_, index) => `v${index}`);
+    const alone = tree([{ keys: ["v13"], cost: 1 }], ranking).nodes[0];
+    const among = tree(
+      ranking.slice(9, 15).map((raw, index) => ({ keys: [raw], cost: 10 - index })),
+      ranking,
+    ).nodes.find((tile) => tile.drill === "v13");
+
+    expect(among?.itemStyle.color).toBe(alone.itemStyle.color);
   });
 
   it("tints children toward white, the biggest keeping the parent color", () => {
@@ -258,6 +282,89 @@ describe("buildTreemapTree", () => {
     expect(result.nodes[0].name).toBe("Prod (123)");
     expect(result.nodes[0].drill).toBe("123");
     expect(result.nodes[0].children?.[0].path).toEqual(["Prod (123)", "us-east-1"]);
+  });
+});
+
+describe("neutralShades", () => {
+  const LIGHT: Palette = {
+    series: ["#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac", "#008a17", "#6a4ce2", "#ec4647"],
+    other: "#8a8f98",
+    text: "#1d232b",
+    muted: "#68717d",
+    line: "#dfe3e8",
+    surface: "#ffffff",
+  };
+  const DARK: Palette = {
+    series: ["#338ced", "#e76624", "#00a888", "#d28e05", "#e24d8b", "#0aac23", "#9887ef", "#eb6263"],
+    other: "#96a1ae",
+    text: "#e6ecf2",
+    muted: "#9aa5b2",
+    line: "#2d3641",
+    surface: "#1a2027",
+  };
+
+  it.each([["light", LIGHT], ["dark", DARK]])("are distinct and readable in %s mode", (_, colors) => {
+    const shades = neutralShades(colors);
+    expect(new Set([...shades, colors.other, ...colors.series]).size).toBe(shades.length + 9);
+    expect(contrastRatio(colors.other, labelColorFor(colors.other))).toBeGreaterThanOrEqual(4.5);
+    for (const shade of shades) {
+      expect(contrastRatio(shade, colors.other)).toBeGreaterThanOrEqual(1.4);
+      for (let child = 0; child < CHILD_TILES; child += 1) {
+        const fill = mix(shade, colors.surface, childTint(child));
+        expect(contrastRatio(fill, labelColorFor(fill))).toBeGreaterThanOrEqual(4.5);
+      }
+    }
+  });
+
+  it("gives eight consecutive ranks eight different neutrals", () => {
+    const ranking = Array.from({ length: 30 }, (_, index) => `v${index}`);
+    const fills = ranking.slice(8, 16).map((raw) => neutralFor(raw, ranking, LIGHT));
+
+    expect(new Set(fills).size).toBe(8);
+  });
+});
+
+describe("leavesInOther", () => {
+  // 20 values worth 100, 99, … with a credit on the last, and one value that is only a credit.
+  const leaves = [
+    ...Array.from({ length: 20 }, (_, index) => ({
+      keys: [`v${String(index).padStart(2, "0")}`, "a"],
+      cost: 100 - index,
+    })),
+    { keys: ["v19", "credit"], cost: -5 },
+    { keys: ["Credit", "x"], cost: -50 },
+  ];
+
+  it("opens to the next eight values and a further Other that adds up to the tile", () => {
+    const top = tree(leaves, []);
+    const first = tree(leavesInOther(leaves, label, 1), []);
+    const second = tree(leavesInOther(leaves, label, 2), []);
+
+    expect(first.nodes.map((tile) => tile.name)).toEqual([
+      "v08", "v09", "v10", "v11", "v12", "v13", "v14", "v15", "Other",
+    ]);
+    expect(first.total).toBe(top.nodes[TOP_TILES].value);
+    expect(second.nodes.map((tile) => tile.name)).toEqual(["v16", "v17", "v18", "v19"]);
+    expect(second.total).toBe(first.nodes[TOP_TILES].value);
+    expect(second.nodes[0].drill).toBe("v16");
+    expect([top, first, second].map((step) => hasFoldedOther(step.nodes))).toEqual([true, true, false]);
+  });
+
+  it("keeps the credits of the values inside and drops values that are only credits", () => {
+    expect(leavesInOther(leaves, label, 2).filter((leaf) => leaf.cost < 0)).toEqual([
+      { keys: ["v19", "credit"], cost: -5 },
+    ]);
+  });
+
+  it("is every leaf while Other is closed", () => {
+    expect(leavesInOther(leaves, label, 0)).toEqual(leaves);
+  });
+
+  it("does not take a value really named Other for the folded tile", () => {
+    const { nodes } = tree([{ keys: ["Other"], cost: 5 }]);
+
+    expect(nodes[0].drill).toBe("Other");
+    expect(hasFoldedOther(nodes)).toBe(false);
   });
 });
 

@@ -7,6 +7,36 @@ line or the cache format.
 
 ## [Unreleased]
 
+### Added
+
+- Click a month in the Overview trend or a day in the Trends calendar to show only that
+  period, and click a bar or table row in the movers cards to filter by it.
+- Click a resource to see its full ID, account, change and monthly costs. Filtering by its
+  service is now a button there.
+- The Breakdown "Other" tile opens to show the values it holds.
+- "Compact rows", in a table's ⋯ menu, makes every table denser.
+- Keyboard shortcuts: `/` focuses the tab's search field, `f` opens "+ Filter".
+
+### Changed
+
+- The browser's Back button undoes filter, date range, measure and view changes, not only tab
+  changes.
+- The filter bar stays visible while scrolling, the header is more compact, the page uses wide
+  screens, and tabs are grouped.
+- Charts with few periods draw wider bars, and the movers charts no longer leave half the plot
+  empty when every change goes the same way.
+- Named Breakdown tiles without a series color no longer look like "Other".
+
+### Fixed
+
+- Changes show a plus sign for increases in the Resources and movers tables and tooltips.
+- With a filter on, the Resources "Change" column and monthly trend ignored the filter for
+  earlier months.
+- Tooltips no longer cover the bar they describe.
+- Drilling into the Breakdown treemap no longer leaves old labels on the chart.
+- Charts shrink with the window instead of overflowing it.
+- Numeric column headers line up with their values.
+
 ## [0.1.0] - 2026-12-20
 
 The first release.

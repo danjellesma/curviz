@@ -1,6 +1,12 @@
 import { describe, expect, it } from "vitest";
 
+import * as echarts from "echarts";
+
+import { buildMoversBarOption } from "./overview";
+import { buildTimeSeriesOption } from "./timeSeries";
 import {
+  hoveredMark,
+  MARK_GAP,
   MAX_ROWS,
   NAME_LIMIT,
   POINTER_GAP,
@@ -287,5 +293,131 @@ describe("tooltipPosition", () => {
       10 + POINTER_GAP,
       20 - POINTER_GAP,
     ]);
+  });
+
+  it("clears a hovered column wider than the pointer gap on either side", () => {
+    const mark = { axis: "x" as const, from: 60, to: 156 };
+
+    // The pointer is on the bar's left part: 16 px would still be over the bar.
+    expect(tooltipPosition([70, 300], [], null, null, size, mark)[0]).toBe(156 + MARK_GAP);
+    const right = { axis: "x" as const, from: 640, to: 736 };
+    expect(tooltipPosition([730, 300], [], null, null, size, right)[0]).toBe(640 - MARK_GAP - 200);
+  });
+
+  it("stays by the pointer in a band much wider than its bar", () => {
+    const mark = { axis: "x" as const, from: 60, to: 156 };
+    expect(tooltipPosition([250, 300], [], null, null, size, mark)[0]).toBe(250 + POINTER_GAP);
+  });
+
+  it("goes to the roomier side when a column leaves no room on either", () => {
+    const narrow = { viewSize: [340, 300], contentSize: [200, 80] };
+    const at = (from: number, to: number, px: number) =>
+      tooltipPosition([px, 200], [], null, null, narrow, { axis: "x", from, to })[0];
+    expect(at(110, 170, 140)).toBe(140);
+    expect(at(170, 230, 200)).toBe(0);
+  });
+
+  it("clears a hovered row above, or below near the top", () => {
+    const low = { axis: "y" as const, from: 280, to: 312 };
+    expect(tooltipPosition([100, 310], [], null, null, size, low)).toEqual([
+      100 + POINTER_GAP,
+      280 - MARK_GAP - 120,
+    ]);
+    const high = { axis: "y" as const, from: 10, to: 42 };
+    expect(tooltipPosition([100, 12], [], null, null, size, high)[1]).toBe(42 + MARK_GAP);
+  });
+});
+
+describe("hoveredMark", () => {
+  const colors = {
+    series: ["#000001", "#000002"],
+    other: "#999999",
+    text: "#eeeeee",
+    muted: "#cccccc",
+    line: "#dddddd",
+    surface: "#ffffff",
+  };
+  const axisHover = (dataIndex: number) => [{ dataIndex, seriesIndex: 0 }];
+
+  /** A real ECharts layout, so the test covers how `convertToPixel` answers. */
+  function markIn(option: object, params: unknown, zoom?: { startValue: number; endValue: number }) {
+    const chart = echarts.init(null, null, { renderer: "svg", ssr: true, width: 1_000, height: 320 });
+    try {
+      chart.setOption(option as echarts.EChartsCoreOption);
+      if (zoom) chart.dispatchAction({ type: "dataZoom", ...zoom });
+      const toPixel = (axis: "x" | "y", index: number) =>
+        Number(chart.convertToPixel(axis === "x" ? { xAxisIndex: 0 } : { yAxisIndex: 0 }, index));
+      return { mark: hoveredMark(option, params, toPixel), center: toPixel };
+    } finally {
+      chart.dispose();
+    }
+  }
+
+  const series = (count: number, kind: "bar" | "line", dataZoom = false) =>
+    buildTimeSeriesOption({
+      periods: Array.from({ length: count }, (_, i) =>
+        new Date(Date.UTC(2026, 0, 1 + i)).toISOString().slice(0, 10),
+      ),
+      series: [{ name: "A", values: Array.from({ length: count }, () => 10) }],
+      ranking: ["A"],
+      colors,
+      granularity: "day",
+      kind,
+      dataZoom,
+    });
+
+  it("is the bar, not the band, when few periods leave wide bands", () => {
+    const { mark } = markIn(series(3, "bar"), axisHover(1));
+    expect(mark?.axis).toBe("x");
+    expect(mark!.to - mark!.from).toBeCloseTo(96);
+  });
+
+  it("is the bar cap for a single period, which has no neighbor", () => {
+    const { mark } = markIn(series(1, "bar"), axisHover(0));
+    expect(mark!.to - mark!.from).toBeCloseTo(96);
+    expect(mark!.from).toBeGreaterThan(400);
+  });
+
+  it("is at most the band for dense bars, and follows the inside zoom", () => {
+    const option = series(200, "bar", true);
+    const dense = markIn(option, axisHover(100)).mark!;
+    expect(dense.to - dense.from).toBeLessThan(6);
+    const zoomed = markIn(option, axisHover(100), { startValue: 96, endValue: 104 }).mark!;
+    expect(zoomed.to - zoomed.from).toBeCloseTo(32);
+    // Index 100 is the middle of 96..104.
+    expect((zoomed.from + zoomed.to) / 2).toBeGreaterThan(450);
+    expect((zoomed.from + zoomed.to) / 2).toBeLessThan(600);
+  });
+
+  it("is a thin strip around a line point", () => {
+    const { mark } = markIn(series(3, "line"), axisHover(1));
+    expect(mark!.to - mark!.from).toBeCloseTo(8);
+  });
+
+  it("is a row for horizontal bars, on an axis or an item trigger", () => {
+    const option = buildMoversBarOption({
+      moves: ["A", "B", "C", "D"].map((name, i) => ({ name, change: 100 - 60 * i })),
+      colors,
+      upColor: "#up",
+      downColor: "#down",
+    });
+    const { mark } = markIn(option, axisHover(2));
+    expect(mark?.axis).toBe("y");
+    expect(mark!.to - mark!.from).toBeCloseTo(32);
+    expect(markIn(option, { dataIndex: 2, seriesIndex: 0 }).mark).toEqual(mark);
+  });
+
+  it("is undefined for charts without a category axis of bars or lines", () => {
+    const toPixel = () => 0;
+    const item = { dataIndex: 0, seriesIndex: 0 };
+    expect(hoveredMark({ series: [{ type: "treemap" }] }, item, toPixel)).toBeUndefined();
+    expect(
+      hoveredMark(
+        { xAxis: { type: "category" }, series: [{ type: "heatmap" }] },
+        item,
+        toPixel,
+      ),
+    ).toBeUndefined();
+    expect(hoveredMark({ xAxis: { type: "category" } }, undefined, toPixel)).toBeUndefined();
   });
 });
