@@ -46,6 +46,8 @@ export interface CardProps {
   dimmed?: boolean;
   /** Why the card could not load; shown instead of its content, actions and table. */
   error?: string | null;
+  /** "nav" sits directly on the navy header instead of on a surface of its own. */
+  tone?: "surface" | "nav";
   children?: ReactNode;
 }
 
@@ -60,6 +62,7 @@ export function Card({
   table,
   dimmed = false,
   error,
+  tone = "surface",
   children,
 }: CardProps): ReactElement {
   const [showTable, setShowTable] = useState(false);
@@ -106,7 +109,7 @@ export function Card({
   return (
     <CardActionsContext.Provider value={register}>
       <CardExportContext.Provider value={registerExport}>
-        <section className={dimmed ? "card is-dimmed" : "card"}>
+        <section className={`card${tone === "nav" ? " card-nav" : ""}${dimmed ? " is-dimmed" : ""}`}>
           <header className="card-head">
             <div className="card-titles">
               <h2>{title}</h2>
@@ -131,7 +134,7 @@ export function Card({
               ) : null}
             </div>
           </header>
-          <div className="card-body" id={bodyId}>
+          <div className={table && showTable && !error ? "card-body has-table" : "card-body"} id={bodyId}>
             {error ? (
               <EmptyState message="Could not load this card." hint={error} />
             ) : table && showTable ? (

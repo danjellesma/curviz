@@ -7,6 +7,7 @@ import {
   selectMovers,
   toMovers,
   topRanking,
+  withChanges,
 } from "./rankings";
 
 const entries = (...pairs: Array<[string, number]>) =>
@@ -130,5 +131,26 @@ describe("clickedValue", () => {
     expect(clickedValue(bars, 1)).toBeNull();
     expect(clickedValue(bars, 3)).toBeNull();
     expect(clickedValue(bars, undefined)).toBeNull();
+  });
+});
+
+describe("withChanges", () => {
+  it("adds the amount and the ratio to the previous cost, null for a new value", () => {
+    const rows = withChanges(
+      [
+        { name: "A", cost: 110 },
+        { name: "B", cost: 5 },
+        { name: "C", cost: 10 },
+      ],
+      [
+        { name: "A", cost: 100 },
+        { name: "C", cost: -10 },
+      ],
+    );
+    expect(rows[0]).toMatchObject({ name: "A", cost: 110, change: 10 });
+    expect(rows[0].changeRatio).toBeCloseTo(0.1);
+    expect(rows[1]).toMatchObject({ change: 5, changeRatio: null });
+    // A rise from a credit is still a rise.
+    expect(rows[2]).toMatchObject({ change: 20, changeRatio: 2 });
   });
 });

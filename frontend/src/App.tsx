@@ -91,15 +91,17 @@ export default function App() {
           </div>
         ) : null}
 
-        {meta && meta.warnings.length > 0 ? (
-          <ul className="warnings" aria-label="Warnings">
-            {meta.warnings.map((warning, index) => (
-              <li key={index}>{warning}</li>
-            ))}
-          </ul>
-        ) : null}
-
         {meta ? <FilterBar meta={meta} /> : null}
+
+        {meta && meta.warnings.length > 0 ? (
+          <div className="notices">
+            <ul className="warnings" aria-label="Warnings">
+              {meta.warnings.map((warning, index) => (
+                <li key={index}>{warning}</li>
+              ))}
+            </ul>
+          </div>
+        ) : null}
 
         <section
           className="tab-panel"

@@ -59,7 +59,10 @@ interface TooltipParam {
   value?: unknown;
   axisValue?: unknown;
   axisValueLabel?: string;
-  /** The data item as the option gave it; `delta: true` marks its value as a change. */
+  /**
+   * The data item as the option gave it: `delta: true` marks its value as a change, `amount`
+   * replaces its value, `parts` lists the rows behind one bar that is drawn as their sum.
+   */
   data?: unknown;
   dataIndex?: number;
   seriesIndex?: number;
@@ -119,6 +122,29 @@ function isDelta(data: unknown): boolean {
   return typeof data === "object" && data !== null && (data as { delta?: unknown }).delta === true;
 }
 
+/** The amount behind an item whose bar is only a hover target, else its plotted value. */
+function amountOf(item: TooltipParam): number {
+  const data = item.data;
+  if (typeof data === "object" && data !== null && "amount" in data) {
+    return toNumber((data as { amount: unknown }).amount);
+  }
+  return toNumber(item.value);
+}
+
+/** One item per part for a bar that carries `parts`; every other item unchanged. */
+function expandParts(items: TooltipParam[]): TooltipParam[] {
+  return items.flatMap((item) => {
+    const parts = (item.data as { parts?: unknown } | null | undefined)?.parts;
+    if (!Array.isArray(parts)) return [item];
+    return (parts as { name: string; value: number }[]).map((part) => ({
+      ...item,
+      seriesName: part.name,
+      value: part.value,
+      data: undefined,
+    }));
+  });
+}
+
 function titleFor(param: TooltipParam | undefined, ctx: TooltipContext): string {
   if (!param) return "";
   const raw = param.axisValue ?? param.axisValueLabel ?? param.name ?? "";
@@ -175,10 +201,10 @@ export function tooltipHtml(params: unknown, ctx: TooltipContext = {}): string {
     itemTrigger ? String(items[0].name ?? "") : titleFor(items[0], ctx),
   );
 
-  const rows: TooltipRow[] = items
+  const rows: TooltipRow[] = expandParts(items)
     .map((item) => ({
       name: (itemTrigger ? (item.seriesName ?? "") : (item.seriesName ?? item.name ?? "")) || "",
-      value: toNumber(item.value),
+      value: amountOf(item),
       delta: isDelta(item.data),
     }))
     .filter((row) => row.value !== 0)
@@ -249,7 +275,8 @@ interface MarkOption {
   series?: unknown;
 }
 
-function isCategoryAxis(axis: unknown): boolean {
+function isCategoryAxis(axes: unknown): boolean {
+  const axis: unknown = Array.isArray(axes) ? axes[0] : axes;
   return (axis as { type?: unknown } | undefined)?.type === "category";
 }
 

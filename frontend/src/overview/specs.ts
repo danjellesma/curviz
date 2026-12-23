@@ -9,6 +9,7 @@
  * | `previousServices` | previous equal-length | `service` | KPI delta and movers (previous) |
  * | `trend` | last 12 months of data | `service`, month, top 8 | monthly trend |
  * | `accounts` | selected | `account` | Top accounts |
+ * | `previousAccounts` | previous equal-length | `account` | the Top accounts change column |
  * | `forecast` | month to date | none | run-rate forecast, only when the month is incomplete |
  *
  * The short cards reuse the same request where they show the same numbers (the services
@@ -40,6 +41,7 @@ export interface OverviewQueries {
   previousServices: QuerySpec;
   trend: QuerySpec;
   accounts: QuerySpec;
+  previousAccounts: QuerySpec;
   forecast: QuerySpec | null;
   /** The resolved selected range, for the KPI math and the trend's shaded area. */
   range: DateRange;
@@ -63,13 +65,15 @@ export function buildOverviewQueries(state: ViewState, meta: Meta): OverviewQuer
 
   const services = buildSpec(state, meta, { group_by: ["service"] });
   const previous = previousRange(range.from, range.to);
-  const previousServices = previous ? withRange(services, previous) : withoutRange(services);
+  const before = (spec: QuerySpec): QuerySpec =>
+    previous ? withRange(spec, previous) : withoutRange(spec);
+  const accounts = buildSpec(state, meta, { group_by: ["account"] });
 
   const window = forecastWindow(range, meta.date_max);
 
   return {
     services,
-    previousServices,
+    previousServices: before(services),
     trend: withRange(
       buildSpec(state, meta, {
         group_by: ["service"],
@@ -79,7 +83,8 @@ export function buildOverviewQueries(state: ViewState, meta: Meta): OverviewQuer
       }),
       trendRange,
     ),
-    accounts: buildSpec(state, meta, { group_by: ["account"] }),
+    accounts,
+    previousAccounts: before(accounts),
     forecast: window
       ? withRange(buildSpec(state, meta, { granularity: "none" }), window)
       : null,

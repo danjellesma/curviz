@@ -48,7 +48,7 @@ after any change, and adjust a slot rather than reorder:
 | Other | `#8a8f98` | `#96a1ae` |
 
 Validate with the dataviz skill's `scripts/validate_palette.js "<hex,...>" --mode light` and
-`--mode dark` (the dark surface is today's `--surface`, `#1a2027`). A FAIL blocks the change.
+`--mode dark` (the dark surface is today's `--surface`, `#141b28`). A FAIL blocks the change.
 
 Assignment rules:
 
@@ -65,17 +65,21 @@ Assignment rules:
 - **Status** colors (good, warning, serious, critical) are reserved for warnings, always paired with an icon and a word.
 - Text never wears a series color. Labels, values and legend text use `--text` / `--muted`.
 
+- **Navy header:** the header row, filter row and Overview hero are navy in both themes. Text,
+  controls and chart marks on them use the `--nav-*` variables, never `--text`, `--surface` or a
+  series color. Popovers opened from there keep the surface colors.
+
 ### 4.3 Chart rules (`frontend/src/charts/`)
 
 | Rule | Value |
 |---|---|
-| Forms | Time series: stacked bar (default) or line/area. Ranked categories: horizontal bar. Composition: treemap. Calendar: heatmap. Change: diverging horizontal bar. **No pie or donut. No dual y-axes.** |
-| Heights | Time series 320 px (240 px below 600 px wide). Horizontal bar: 28 px per row + 48 px, max 12 rows, remainder in the table. Treemap 420 px. Heatmap: 18 px per row + 64 px. Set by the option builder, applied as a CSS class, never as inline style |
+| Forms | Time series: stacked bar (default) or line/area. Overview trend: one total bar per month, selected months highlighted, services in the tooltip and table. Ranked categories: ranked list (10 px bar on a `--track` track, value and optional change columns on the right, the full row clickable). Composition: treemap. Calendar: heatmap. Change: diverging horizontal bar. **No pie or donut. No dual y-axes.** |
+| Heights | Time series 320 px (240 px below 600 px wide). Horizontal bar: 28 px per row + 48 px, max 12 rows, remainder in the table. Ranked list: 38 px per row, max 12. Treemap 420 px. Heatmap: 18 px per row + 64 px. Set by the option builder, applied as a CSS class, never as inline style |
 | Width | Fill the card; cards sit in a CSS grid of at most two columns (`repeat(auto-fit, minmax(max(420px, calc(50% - 8px)), 1fr))`), full-width for time series. The page is at most 1600 px wide |
 | Marks | Bar max width 32 px; time series widen it for few periods, evenly from 32 px at 12 to 96 px at 3 or fewer (`seriesBarMaxWidth`); 2 px gap between stacked segments (`itemStyle.borderColor = surface, borderWidth: 1` on each side), 4 px radius on the top of the top segment only. Lines 2 px, symbols hidden except on hover; show symbols when a series has fewer than 3 points |
 | Axes | Value axis via `makeAxisMoneyFormatter`. Category axis `hideOverlap: true`, no rotation; let ECharts skip labels. Gridlines hairline `--line`. Baseline at 0 always included (`scale: false`). Movers: each side of zero fits its own data on one 1-2-5 tick grid (`divergingAxis`) |
 | Legend | Shown for ≥ 2 series, `type: "scroll"`, top, text `--text`. Not shown for one series |
-| Labels | No number on every bar. Horizontal bars: one compact value label at the end of each bar. Treemap: name + compact value when the tile fits |
+| Labels | No number on every bar. Horizontal bars: one compact value label at the end of each bar. Overview trend: the total over each selected month, up to 6 of them. Treemap: name + compact value when the tile fits |
 | Empty | Fewer than one data point: an `EmptyState` with the reason, not an empty axis |
 | Treemap Other | On the Breakdown tab the top-level Other opens to the next 8 values plus a further Other. The breadcrumb gains an "Other" step; the URL path never does. Chart, table and CSV show the same rows. Not interactive in reports |
 | Calendar | At least 5 week columns; when all values are equal the color scale starts from 0 |
@@ -134,7 +138,7 @@ tooltip: {
 | Export | How | Filename |
 |---|---|---|
 | CSV (table or chart data) | Build text in memory, `Blob` → `URL.createObjectURL` → `<a download>` click → revoke | `curviz-<tab>-<card>-<from>_<to>.csv` |
-| PNG (one chart) | `chart.renderToCanvas({ pixelRatio: 2, backgroundColor: surface })` (not the deprecated `getRenderedCanvas`), composite onto a new canvas with a 56 px header band drawn with canvas 2D (card title, then a subtitle line: measure, date range, active filters), then `canvas.toBlob` | `curviz-<tab>-<card>-<from>_<to>.png` |
+| PNG (one chart) | A chart drawn on the navy header or flush with its card passes an `exportOption` in surface colors with a margin. `chart.renderToCanvas({ pixelRatio: 2, backgroundColor: surface })` (not the deprecated `getRenderedCanvas`), composite onto a new canvas with a 56 px header band drawn with canvas 2D (card title, then a subtitle line: measure, date range, active filters), then `canvas.toBlob` | `curviz-<tab>-<card>-<from>_<to>.png` |
 | Copy image | Same canvas → `navigator.clipboard.write([new ClipboardItem({"image/png": blob})])`; show a short "Copied" status; hide the button when `ClipboardItem` is missing | |
 | Copy table | TSV to `navigator.clipboard.writeText`, pastes into spreadsheets | |
 | Print / PDF | `window.print()` with a print stylesheet; charts are resized to page width before printing and the light palette is forced | |

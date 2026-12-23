@@ -1,5 +1,5 @@
 /**
- * The Overview KPI row (plan chunk 3.2): total for the range with its delta, average per
+ * The KPI row of a report (plan chunk 3.2; `OverviewLead` shows the same numbers on the Overview tab): total for the range with its delta, average per
  * day, the conditional run-rate forecast and the count of services with spend.
  *
  * The numbers are computed by `overview/kpi.ts`; this component only formats them. The
@@ -15,18 +15,22 @@ import { toBreakdown } from "../data/pivot";
 import type { Meta } from "../data/source";
 import { formatCount, formatMoneyExact } from "../lib/format";
 import { useViewState } from "../state/context";
-import { computeKpis } from "./kpi";
+import { computeKpis, type DateRange, type Kpis } from "./kpi";
 import { countSpenders } from "./rankings";
 import { buildOverviewQueries } from "./specs";
 
-export function KpiRow({ meta }: { meta: Meta }): ReactElement {
+/** The headline numbers for the current view, once both periods have answered. */
+export function useKpis(meta: Meta): {
+  kpis: Kpis | null;
+  range: DateRange;
+  error: string | null;
+  dimmed: boolean;
+} {
   const { state } = useViewState();
   const queries = useMemo(() => buildOverviewQueries(state, meta), [state, meta]);
   const current = useSpecQuery(queries.services);
   const previous = useSpecQuery(queries.previousServices);
   const forecast = useSpecQuery(queries.forecast);
-  const { currency } = meta;
-
   const kpis = useMemo(() => {
     if (!current.data || !previous.data) return null;
     return computeKpis({
@@ -40,7 +44,12 @@ export function KpiRow({ meta }: { meta: Meta }): ReactElement {
     });
   }, [current.data, previous.data, forecast.data, queries.range, meta]);
 
-  const { error } = cardState(current, previous);
+  return { kpis, range: queries.range, ...cardState(current, previous) };
+}
+
+export function KpiRow({ meta }: { meta: Meta }): ReactElement {
+  const { kpis, error } = useKpis(meta);
+  const { currency } = meta;
   if (error) {
     return (
       <EmptyState message="Could not load the headline numbers." hint={error} />

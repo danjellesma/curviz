@@ -10,6 +10,7 @@ import {
   TooltipComponent,
   VisualMapComponent,
 } from "echarts/components";
+import { LabelLayout } from "echarts/features";
 import { CanvasRenderer } from "echarts/renderers";
 import { forwardRef, useEffect, useImperativeHandle, useRef } from "react";
 import type { EChartsCoreOption } from "echarts/core";
@@ -53,6 +54,7 @@ export const ECHARTS_INSTALLERS = [
   MarkPointComponent,
   VisualMapComponent,
   DataZoomInsideComponent,
+  LabelLayout,
   CanvasRenderer,
 ];
 
@@ -60,8 +62,11 @@ echarts.use([...ECHARTS_INSTALLERS]);
 
 export type EChartsOption = EChartsCoreOption;
 
-/** A §4.3 height: a time-series or treemap class, or a row count for horizontal bars. */
-export type ChartHeight = "series" | "tree" | "heatmap" | number;
+/**
+ * A §4.3 height: a time-series or treemap class, a row count for horizontal bars, or the row
+ * count of a ranked list, whose rows are taller.
+ */
+export type ChartHeight = "series" | "tree" | "heatmap" | number | { list: number };
 
 /** What the tooltip needs beyond the option itself (§4.4). */
 export type ChartTooltipContext = Omit<TooltipContext, "currency" | "locale">;
@@ -76,6 +81,8 @@ export interface ChartClick {
 
 export interface ChartProps {
   option: EChartsOption;
+  /** Drawn for image exports instead of `option`, for a chart whose backdrop is not a surface. */
+  exportOption?: EChartsOption;
   ariaLabel?: string;
   currency?: string;
   onItemClick?: (params: ChartClick) => void;
@@ -107,9 +114,10 @@ export function heightClass(height?: ChartHeight): string | undefined {
   if (height === "series") return "chart-h-series";
   if (height === "tree") return "chart-h-tree";
   if (height === "heatmap") return "chart-h-heatmap";
-  if (typeof height === "number" && Number.isFinite(height)) {
-    const rows = Math.min(Math.max(Math.round(height), 1), MAX_HEIGHT_ROWS);
-    return `chart-rows-${rows}`;
+  const rows = typeof height === "object" ? height.list : height;
+  if (typeof rows === "number" && Number.isFinite(rows)) {
+    const count = Math.min(Math.max(Math.round(rows), 1), MAX_HEIGHT_ROWS);
+    return `${typeof height === "object" ? "chart-list" : "chart-rows"}-${count}`;
   }
   return undefined;
 }
@@ -120,7 +128,7 @@ function pageFontFamily(): string {
 }
 
 export const Chart = forwardRef<ChartHandle, ChartProps>(function Chart(
-  { option, ariaLabel, currency = "USD", onItemClick, height, dimmed = false, tooltip },
+  { option, exportOption, ariaLabel, currency = "USD", onItemClick, height, dimmed = false, tooltip },
   ref,
 ) {
   const containerRef = useRef<HTMLDivElement | null>(null);
@@ -139,6 +147,11 @@ export const Chart = forwardRef<ChartHandle, ChartProps>(function Chart(
   const shares = tooltip?.shares ?? false;
   const rankingKey = tooltip?.ranking?.join("\u0000") ?? "";
 
+  const exportRef = useRef<EChartsOption | undefined>(exportOption);
+  useEffect(() => {
+    exportRef.current = exportOption;
+  }, [exportOption]);
+
   useImperativeHandle(
     ref,
     () => ({
@@ -147,7 +160,8 @@ export const Chart = forwardRef<ChartHandle, ChartProps>(function Chart(
         if (!chart || chart.isDisposed()) return null;
         const current = readColorSnapshot();
         const currentColors = exportColorsFrom(current);
-        if (!lightBackground || document.documentElement.dataset.theme !== "dark") {
+        const toLight = lightBackground && document.documentElement.dataset.theme === "dark";
+        if (!toLight && !exportRef.current) {
           const canvas = chart.renderToCanvas({
             pixelRatio,
             backgroundColor: currentColors.surface,
@@ -155,10 +169,18 @@ export const Chart = forwardRef<ChartHandle, ChartProps>(function Chart(
           return { canvas, colors: currentColors };
         }
 
-        // A light copy of a dark chart: the same option with every theme color swapped for
-        // its light twin, drawn on a detached instance so the live chart never changes.
-        const light = readColorSnapshotIn("light");
-        const lightColors = exportColorsFrom(light);
+        // Drawn on a detached instance so the live chart never changes: the export option
+        // when there is one, and for a light copy of a dark chart every theme color swapped
+        // for its light twin.
+        const target = toLight ? readColorSnapshotIn("light") : current;
+        const targetColors = exportColorsFrom(target);
+        const source: EChartsOption = exportRef.current
+          ? {
+              animation: false,
+              textStyle: { fontFamily: pageFontFamily(), color: current["--text"] },
+              ...exportRef.current,
+            }
+          : (chart.getOption() as EChartsOption);
         const copy = echarts.init(document.createElement("div"), undefined, {
           renderer: "canvas",
           width: chart.getWidth(),
@@ -166,14 +188,14 @@ export const Chart = forwardRef<ChartHandle, ChartProps>(function Chart(
         });
         try {
           copy.setOption(
-            recolorChartOption(chart.getOption() as EChartsOption, current, light),
+            toLight ? recolorChartOption(source, current, target) : source,
             { notMerge: true },
           );
           const canvas = copy.renderToCanvas({
             pixelRatio,
-            backgroundColor: lightColors.surface,
+            backgroundColor: targetColors.surface,
           });
-          return { canvas, colors: lightColors };
+          return { canvas, colors: targetColors };
         } finally {
           copy.dispose();
         }
@@ -260,7 +282,7 @@ export const Chart = forwardRef<ChartHandle, ChartProps>(function Chart(
     // Re-run when the tooltip context changes without the option object changing.
   }, [
     option,
-    height,
+    height === "tree",
     currency,
     theme,
     granularity,

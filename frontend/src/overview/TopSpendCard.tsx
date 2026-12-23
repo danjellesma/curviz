@@ -12,11 +12,12 @@ import { measureLabel } from "../lib/measure";
 import { useViewState } from "../state/context";
 import { setDimensionFilter } from "../state/filters";
 import { RankingCard } from "./RankingCard";
+import { previousPeriodLabel } from "./kpi";
 import { buildOverviewQueries } from "./specs";
 
 const CARDS = {
-  service: { query: "services", title: "Top services", nameHeader: "Service" },
-  account: { query: "accounts", title: "Top accounts", nameHeader: "Account" },
+  service: { query: "services", previous: "previousServices", title: "Top services", nameHeader: "Service" },
+  account: { query: "accounts", previous: "previousAccounts", title: "Top accounts", nameHeader: "Account" },
 } as const;
 
 export interface TopSpendCardProps {
@@ -25,6 +26,8 @@ export interface TopSpendCardProps {
   title?: string;
   /** False for a printable report block: no click-to-filter. */
   interactive?: boolean;
+  /** Adds the change against the previous equal-length period. */
+  showChange?: boolean;
 }
 
 export function TopSpendCard({
@@ -32,13 +35,23 @@ export function TopSpendCard({
   dimension,
   title,
   interactive = true,
+  showChange = false,
 }: TopSpendCardProps): ReactElement {
   const { state, dispatch } = useViewState();
   const card = CARDS[dimension];
   const queries = useMemo(() => buildOverviewQueries(state, meta), [state, meta]);
   const query = useSpecQuery(queries[card.query]);
   const entries = useMemo(() => toBreakdown(query.data), [query.data]);
+  const previousQuery = useSpecQuery(showChange ? queries[card.previous] : null);
+  const previousData = showChange ? previousQuery.data : undefined;
+  const previous = useMemo(
+    () => (previousData ? toBreakdown(previousData) : undefined),
+    [previousData],
+  );
   const measure = measureLabel(state.measure);
+  const changeNote = showChange
+    ? ` · change against ${previousPeriodLabel(queries.range)}`
+    : "";
 
   const select = useCallback(
     (value: string) =>
@@ -52,7 +65,7 @@ export function TopSpendCard({
   return (
     <RankingCard
       title={title ?? card.title}
-      subtitle={`${measure} · ${formatRangeLabel(queries.range.from, queries.range.to)}`}
+      subtitle={`${measure} · ${formatRangeLabel(queries.range.from, queries.range.to)}${changeNote}`}
       nameHeader={card.nameHeader}
       entries={entries}
       dimension={dimension}
@@ -62,7 +75,8 @@ export function TopSpendCard({
       measure={measure}
       emptyText={`No ${dimension} spend for this selection.`}
       onSelect={interactive ? select : undefined}
-      {...cardState(query)}
+      previous={previous}
+      {...(showChange ? cardState(query, previousQuery) : cardState(query))}
     />
   );
 }

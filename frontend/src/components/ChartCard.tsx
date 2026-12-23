@@ -9,7 +9,7 @@ import { chartAriaLabel } from "../charts/aria";
 import { Chart, type ChartHandle, type ChartProps } from "../charts/Chart";
 import { formatRangeLabel } from "../filters/dateRange";
 import type { CsvTable } from "../lib/csv";
-import { Card } from "./Card";
+import { Card, type CardProps } from "./Card";
 import { ChartActions } from "./ChartActions";
 import { DataTable, type DataTableProps } from "./DataTable";
 import { EmptyState } from "./EmptyState";
@@ -27,7 +27,8 @@ export interface CardStateProps {
 
 export interface ChartCardProps<T>
   extends CardStateProps,
-    Pick<ChartProps, "height" | "tooltip" | "onItemClick"> {
+    Pick<ChartProps, "height" | "tooltip" | "onItemClick" | "exportOption">,
+    Pick<CardProps, "tone"> {
   title: string;
   subtitle: string;
   /** Card name in download filenames; defaults to `title`. */
@@ -54,6 +55,8 @@ export function ChartCard<T>({
   exportCard = title,
   currency,
   option,
+  exportOption,
+  tone,
   emptyText,
   emptyHint,
   aria,
@@ -82,6 +85,7 @@ export function ChartCard<T>({
       subtitle={subtitle}
       error={error}
       dimmed={dimmed}
+      tone={tone}
       actions={
         hasTable ? (
           <TableActions table={csv} target={target} label={title} tableShown={false} />
@@ -110,6 +114,7 @@ export function ChartCard<T>({
           <Chart
             ref={chartRef}
             option={option}
+            exportOption={exportOption}
             currency={currency}
             height={height}
             tooltip={tooltip}
