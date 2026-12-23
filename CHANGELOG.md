@@ -19,6 +19,13 @@ line or the cache format.
 
 ### Changed
 
+- New look: a navy header on every tab, and an Overview that opens with the total and its
+  monthly trend. The trend now shows one bar per month with the selected months highlighted; the
+  split by service is in the tooltip and the table.
+- Ranked lists (top services, accounts and tag values) have thinner bars with values lined up in
+  a column, and the full row is clickable. On Overview they also show the change against the
+  previous period.
+- Darker, bluer dark theme.
 - The browser's Back button undoes filter, date range, measure and view changes, not only tab
   changes.
 - The filter bar stays visible while scrolling, the header is more compact, the page uses wide

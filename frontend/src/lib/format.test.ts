@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  formatChangePercent,
   formatCount,
   formatDelta,
   formatDeltaSpoken,
@@ -305,5 +306,14 @@ describe("formatPeriod", () => {
   it("stays in UTC and rejects a bad date", () => {
     expect(formatPeriod("2026-10-04T01:00:00+02:00", "day")).toBe("Oct 3");
     expect(formatPeriod("not-a-date", "day")).toBe("—");
+  });
+});
+
+describe("formatChangePercent", () => {
+  it("signs the percent and names a change from nothing", () => {
+    expect(formatChangePercent(0.053)).toBe("+5.3%");
+    expect(formatChangePercent(-0.14)).toBe("−14%");
+    expect(formatChangePercent(0)).toBe("0.0%");
+    expect(formatChangePercent(null)).toBe("new");
   });
 });

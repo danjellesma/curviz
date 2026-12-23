@@ -6,6 +6,7 @@ import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 
 import {
+  insetForExport,
   axisInterval,
   axisMax,
   decorateBars,
@@ -136,5 +137,19 @@ describe("chart height classes (§4.3)", () => {
   it("sizes a row at 28 px plus 48 px of padding", () => {
     expect(themeCss).toContain(".chart-rows-1 {\n  height: 76px;");
     expect(themeCss).toContain(".chart-rows-12 {\n  height: 384px;");
+  });
+});
+
+describe("insetForExport", () => {
+  it("moves the grid in from every edge and leaves the input alone", () => {
+    const option = { grid: { left: 0, right: 130, containLabel: true }, series: [] };
+    expect(insetForExport(option).grid).toEqual({
+      left: 24,
+      right: 154,
+      top: 12,
+      bottom: 12,
+      containLabel: true,
+    });
+    expect(option.grid.left).toBe(0);
   });
 });

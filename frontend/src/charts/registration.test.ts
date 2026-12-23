@@ -7,6 +7,7 @@ import {
   MarkLineComponent,
   MarkPointComponent,
 } from "echarts/components";
+import { LabelLayout } from "echarts/features";
 
 import { ECHARTS_INSTALLERS } from "./Chart";
 
@@ -27,6 +28,10 @@ describe("chart registration", () => {
 
   it("registers the grid every option builder lays its axes out on", () => {
     expect(ECHARTS_INSTALLERS).toContain(GridComponent);
+  });
+
+  it("registers label layout, which hides bar labels that would overlap", () => {
+    expect(ECHARTS_INSTALLERS).toContain(LabelLayout);
   });
 
   it("registers inside dataZoom for the Explorer's long daily ranges", () => {

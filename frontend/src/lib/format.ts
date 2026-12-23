@@ -255,6 +255,13 @@ export function formatPercent(p: number, locale = DEFAULT_LOCALE): string {
   })(v);
 }
 
+/** "+5.3%" or "−5.3%" for a relative change; "new" when there was nothing to compare with. */
+export function formatChangePercent(percent: number | null, locale = DEFAULT_LOCALE): string {
+  if (percent === null || !Number.isFinite(percent)) return "new";
+  const sign = percent > 0 ? "+" : percent < 0 ? MINUS : "";
+  return `${sign}${formatPercent(Math.abs(percent), locale)}`;
+}
+
 /** "▲ $1,204 (+12%)": the glyph follows the value, the sign and true minus follow the percent. */
 export function formatDelta(
   value: number,
@@ -265,10 +272,7 @@ export function formatDelta(
   if (!Number.isFinite(value)) return EM_DASH;
   const glyph = value >= 0 ? "▲" : "▼";
   const money = formatMoneySmart(Math.abs(value), currency, locale);
-  if (percent === null || !Number.isFinite(percent)) return `${glyph} ${money} (new)`;
-  const magnitude = formatPercent(Math.abs(percent), locale);
-  const sign = percent > 0 ? "+" : percent < 0 ? MINUS : "";
-  return `${glyph} ${money} (${sign}${magnitude})`;
+  return `${glyph} ${money} (${formatChangePercent(percent, locale)})`;
 }
 
 /**

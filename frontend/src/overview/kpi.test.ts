@@ -7,6 +7,7 @@ import {
   coveredDays,
   forecastValue,
   forecastWindow,
+  previousPeriodLabel,
 } from "./kpi";
 
 describe("forecastWindow", () => {
@@ -150,5 +151,13 @@ describe("computeKpis", () => {
 
     expect(kpis.delta.percent).toBeNull();
     expect(kpis.forecast).toBeNull();
+  });
+});
+
+describe("previousPeriodLabel", () => {
+  it("counts the days of the selected range", () => {
+    expect(previousPeriodLabel({ from: "2026-09-01", to: "2026-11-30" })).toBe("the previous 91 days");
+    expect(previousPeriodLabel({ from: "2026-09-01", to: "2026-09-01" })).toBe("the previous day");
+    expect(previousPeriodLabel({ from: "", to: "" })).toBe("the previous period");
   });
 });

@@ -17,6 +17,26 @@
   display: none;
 }
 
+/* Paper has no navy: the header's text takes the light palette and its strips are gone. */
+html.is-printing {
+  --nav-text: #1d232b;
+  --nav-muted: #68717d;
+  --nav-up: #b45309;
+  --nav-down: #1a68c7;
+}
+
+html.is-printing :is(.page-header, .filter-dock, .notices, .hero)::before {
+  display: none;
+}
+
+html.is-printing .hero {
+  padding: 12px 0 0;
+}
+
+html.is-printing .hero-cards {
+  margin-top: 16px;
+}
+
 html.is-printing .page {
   box-sizing: content-box;
   width: 186mm;
@@ -41,8 +61,7 @@ html.is-printing .reports-layout {
 @media print {
   :root:root[data-theme] {
     color-scheme: light;
-  color-scheme: light;
-    --page: #f3f5f7;
+    --page: #f4f6fa;
     --surface: #ffffff;
     --text: #1d232b;
     --muted: #68717d;
@@ -83,13 +102,43 @@ html.is-printing .reports-layout {
     --shade: rgba(37, 125, 224, 0.1);
     --accent: #257de0;
     --accent-soft: rgba(37, 125, 224, 0.1);
+    --track: #edf1f7;
     --shadow-sm: none;
     --shadow-md: none;
   }
 
+  html,
   body {
     background: #ffffff;
     color: #1d232b;
+  }
+
+  /* The same for a print path that never sets `is-printing`. */
+  .page-header,
+  .notices,
+  .hero {
+    --nav-text: #1d232b;
+    --nav-muted: #68717d;
+    --nav-up: #b45309;
+    --nav-down: #1a68c7;
+  }
+
+  .page-header::before,
+  .notices::before,
+  .hero::before {
+    display: none;
+  }
+
+  .hero {
+    padding: 12px 0 0;
+  }
+
+  .hero-cards {
+    margin-top: 16px;
+  }
+
+  .card-nav {
+    padding: 0;
   }
 
   .page {

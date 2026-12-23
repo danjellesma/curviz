@@ -1,6 +1,6 @@
 :root {
   color-scheme: light;
-  --page: #f3f5f7;
+  --page: #f4f6fa;
   --surface: #ffffff;
   --text: #1d232b;
   --muted: #68717d;
@@ -49,14 +49,27 @@
      as "this range is selected" rather than as the grey axis-pointer shadow that follows
      the pointer (chunk 3.2). Read by `charts/overview.ts` through `--shade`. */
   --shade: rgba(37, 125, 224, 0.1);
-  /* Look and feel: the brand accent (the logo's blue) for selection marks and the active tab,
-     a faint glow at the top of the page, and two elevation steps. Never used for data. */
+  /* Look and feel: the brand accent (the logo's blue) for selection marks and the active tab, and two elevation steps. Never used for data. */
   --accent: #257de0;
   --accent-soft: rgba(37, 125, 224, 0.1);
-  --glow: rgba(37, 125, 224, 0.08);
-  --shadow-sm: 0 1px 2px rgba(16, 24, 40, 0.05), 0 1px 3px rgba(16, 24, 40, 0.04);
+  /* The empty part of a list bar. */
+  --track: #edf1f7;
+  /* The navy header (from the logo): the bar itself, where its gradient ends, and what sits on
+     it. Navy in both themes, so everything but the first two is shared. */
+  --nav: #1b2b48;
+  --nav-deep: #0c1422;
+  --nav-text: #ffffff;
+  --nav-muted: #a9b7cf;
+  --nav-line: rgba(255, 255, 255, 0.12);
+  --nav-control: rgba(255, 255, 255, 0.09);
+  --nav-hover: rgba(255, 255, 255, 0.16);
+  --nav-accent: #5aa7f7;
+  --nav-bar: #5a76a6;
+  --nav-up: #ffb38f;
+  --nav-down: #8cc4ff;
+  --shadow-sm: 0 1px 2px rgba(12, 20, 34, 0.06), 0 12px 32px -20px rgba(12, 20, 34, 0.2);
   --shadow-md: 0 4px 12px rgba(16, 24, 40, 0.08), 0 1px 3px rgba(16, 24, 40, 0.05);
-  --radius: 12px;
+  --radius: 16px;
 
   /* Named system fonts before the generic keywords: on some Linux setups `system-ui` and
      `sans-serif` resolve to a monospace face. */
@@ -75,11 +88,11 @@
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     color-scheme: dark;
-    --page: #11151a;
-    --surface: #1a2027;
+    --page: #0a0e16;
+    --surface: #141b28;
     --text: #e6ecf2;
     --muted: #9aa5b2;
-    --line: #2d3641;
+    --line: #263146;
     --series-1: #338ced;
     --series-2: #e76624;
     --series-3: #00a888;
@@ -100,8 +113,8 @@
     --div-up: #f18a59;
     --div-down: #338ced;
     --div-mid: #96a1ae;
-    --delta-up: #f18a59;
-    --delta-down: #338ced;
+    --delta-up: #f28c5c;
+    --delta-down: #4c9cf0;
     --focus: #5aa2f2;
     --status-good: #0aac23;
     --status-warning: #fbb315;
@@ -117,7 +130,9 @@
     --shade: rgba(51, 140, 237, 0.18);
     --accent: #338ced;
     --accent-soft: rgba(51, 140, 237, 0.16);
-    --glow: rgba(51, 140, 237, 0.1);
+    --track: #212b3c;
+    --nav: #1f3155;
+    --nav-deep: #0f1829;
     --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
     --shadow-md: 0 6px 18px rgba(0, 0, 0, 0.35), 0 1px 3px rgba(0, 0, 0, 0.3);
   }
@@ -127,11 +142,11 @@
    query (an explicit Light choice is handled by the exclusion above). */
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --page: #11151a;
-  --surface: #1a2027;
+  --page: #0a0e16;
+  --surface: #141b28;
   --text: #e6ecf2;
   --muted: #9aa5b2;
-  --line: #2d3641;
+  --line: #263146;
   --series-1: #338ced;
   --series-2: #e76624;
   --series-3: #00a888;
@@ -152,8 +167,8 @@
   --div-up: #f18a59;
   --div-down: #338ced;
   --div-mid: #96a1ae;
-  --delta-up: #f18a59;
-  --delta-down: #338ced;
+  --delta-up: #f28c5c;
+  --delta-down: #4c9cf0;
   --focus: #5aa2f2;
   --status-good: #0aac23;
   --status-warning: #fbb315;
@@ -169,25 +184,29 @@
   --shade: rgba(51, 140, 237, 0.18);
   --accent: #338ced;
   --accent-soft: rgba(51, 140, 237, 0.16);
-  --glow: rgba(51, 140, 237, 0.1);
+  --track: #212b3c;
+  --nav: #1f3155;
+  --nav-deep: #0f1829;
   --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
   --shadow-md: 0 6px 18px rgba(0, 0, 0, 0.35), 0 1px 3px rgba(0, 0, 0, 0.3);
+}
+
+/* Only `html` has a background: the navy strips below are negative layers, which a background
+   on `body` would cover. */
+html {
+  background: var(--page);
 }
 
 html,
 body {
   margin: 0;
   padding: 0;
-  background: var(--page);
   color: var(--text);
 }
 
 body {
   min-height: 100vh;
   overflow-x: hidden;
-  background:
-    radial-gradient(1100px 360px at 50% -160px, var(--glow), transparent 70%) no-repeat,
-    var(--page);
 }
 
 :focus-visible {
@@ -217,15 +236,49 @@ p {
 .page {
   max-width: 1600px;
   margin: 0 auto;
-  padding: 10px 24px 64px;
+  padding: 0 32px 64px;
+}
+
+/* The navy header is a run of sections that touch: header row, filter row, notices and, on
+   Overview, the hero. Each paints its own strip across the whole window. */
+.page-header,
+.filter-dock,
+.notices,
+.hero {
+  position: relative;
+  color: var(--nav-text);
+}
+
+.page-header::before,
+.filter-dock::before,
+.notices::before,
+.hero::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  /* 1 px of overlap, so fractional heights leave no seam between two strips. */
+  inset: 0 auto -1px 50%;
+  width: 100vw;
+  margin-left: -50vw;
+  background: var(--nav);
+}
+
+.hero::before {
+  background: linear-gradient(180deg, var(--nav) 0%, var(--nav-deep) 100%);
+}
+
+.page-header :focus-visible,
+.filter-dock :focus-visible,
+.card-nav .card-head :focus-visible {
+  outline-color: var(--nav-down);
 }
 
 /* One row: brand, tabs, actions. The tabs sit on the header's bottom rule. */
 .page-header {
   display: flex;
   align-items: center;
-  gap: 0 20px;
-  border-bottom: 1px solid var(--line);
+  gap: 0 14px;
+  padding-top: 12px;
 }
 
 /* Logo and name side by side; the subtitle sits under the name. */
@@ -253,7 +306,7 @@ p {
 
 .subtitle {
   margin-top: 1px;
-  color: var(--muted);
+  color: var(--nav-muted);
   font-size: 0.75rem;
   white-space: nowrap;
 }
@@ -285,10 +338,8 @@ p {
   align-items: center;
   gap: 2px;
   padding: 2px;
-  border: 1px solid var(--line);
   border-radius: 999px;
-  background: var(--surface);
-  box-shadow: var(--shadow-sm);
+  background: var(--nav-control);
 }
 
 .theme-switch-option {
@@ -301,18 +352,32 @@ p {
   border: 0;
   border-radius: 999px;
   background: transparent;
-  color: var(--muted);
+  color: var(--nav-muted);
   cursor: pointer;
 }
 
 .theme-switch-option:hover {
-  background: var(--hover);
-  color: var(--text);
+  background: var(--nav-hover);
+  color: var(--nav-text);
 }
 
 .theme-switch-option[aria-checked="true"] {
-  background: var(--accent-soft);
-  color: var(--accent);
+  background: var(--nav-hover);
+  color: var(--nav-text);
+}
+
+/* The one solid button in the header. */
+.export-menu > .export-menu-trigger {
+  padding: 5px 16px;
+  border-color: transparent;
+  border-radius: 999px;
+  background: #ffffff;
+  color: #101c33;
+  box-shadow: none;
+}
+
+.export-menu > .export-menu-trigger:hover {
+  background: #e4ecf8;
 }
 
 .theme-icon {
@@ -320,12 +385,12 @@ p {
 }
 
 .status {
-  color: var(--muted);
+  color: var(--nav-muted);
   font-size: 0.8rem;
   white-space: nowrap;
 }
 
-/* Tab bar (§3.2): a row of labels on the header rule, the active one underlined.
+/* Tab bar (§3.2): a row of labels, the active one underlined.
    It wraps rather than scrolls, because the page itself never scrolls sideways. */
 .tab-bar {
   display: flex;
@@ -336,14 +401,12 @@ p {
 }
 
 .tab {
-  /* Overlap the bar's rule so the active underline sits on it, not under it. */
-  margin-bottom: -1px;
-  padding: 11px 10px 10px;
+  padding: 11px 9px 10px;
   border: 0;
   border-bottom: 2px solid transparent;
   border-radius: 8px 8px 0 0;
   background: none;
-  color: var(--muted);
+  color: var(--nav-muted);
   font-size: 0.92rem;
   font-weight: 600;
   white-space: nowrap;
@@ -367,7 +430,7 @@ p {
   bottom: 25%;
   left: -9px;
   width: 1px;
-  background: var(--line);
+  background: var(--nav-line);
   pointer-events: none;
 }
 
@@ -389,18 +452,17 @@ p {
 }
 
 .tab:hover {
-  background: var(--hover);
-  color: var(--text);
-  border-bottom-color: var(--line);
+  color: var(--nav-text);
+  border-bottom-color: var(--nav-line);
 }
 
 .tab[aria-selected="true"] {
-  color: var(--text);
-  border-bottom-color: var(--accent);
+  color: var(--nav-text);
+  border-bottom-color: var(--nav-accent);
 }
 
 .tab:focus-visible {
-  outline: 2px solid var(--focus);
+  outline: 2px solid var(--nav-down);
   outline-offset: -2px;
 }
 
@@ -421,7 +483,7 @@ p {
 
 .card {
   margin-top: 16px;
-  padding: 18px 20px;
+  padding: 22px 26px;
   border: 1px solid var(--line);
   border-radius: var(--radius);
   background: var(--surface);
@@ -430,9 +492,9 @@ p {
 
 .card h2 {
   margin: 0 0 14px;
-  font-size: 1rem;
+  font-size: 1.1rem;
   font-weight: 650;
-  letter-spacing: -0.005em;
+  letter-spacing: -0.012em;
 }
 
 .stat {
@@ -454,12 +516,11 @@ p {
   overflow-wrap: anywhere;
 }
 
-/* The filter row stays reachable while the page scrolls. The dock is the pinned strip in the
-   page colour; the card inside it is the bar. Layers: charts (isolated, see `.chart`) and
+/* The filter row stays reachable while the page scrolls. The dock is the pinned
+   navy strip; the controls sit straight on it. Layers: charts (isolated, see `.chart`) and
    sticky table headers (1) pass below the dock (20); popovers (30) and dialogs go above. */
 .filter-dock {
-  margin: 4px -4px -6px;
-  padding: 6px 4px;
+  padding: 12px 0;
 }
 
 @media screen and (min-width: 601px) and (min-height: 481px) {
@@ -467,7 +528,6 @@ p {
     position: sticky;
     z-index: 20;
     top: 0;
-    background: var(--page);
   }
 
   /* Many filters scroll inside the bar instead of covering the page. */
@@ -495,7 +555,53 @@ p {
   align-items: center;
   gap: 8px 12px;
   margin-top: 0;
-  padding: 7px 12px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+
+/* Controls on the navy strip. Their popovers keep the page's own surface colors. */
+.filter-measure > select,
+.filter-bar .date-range > .date-range-button,
+.filter-bar .add-filter > .button,
+.filter-bar > .filter-clear {
+  border-color: transparent;
+  border-radius: 999px;
+  background-color: var(--nav-control);
+  color: var(--nav-text);
+  box-shadow: none;
+}
+
+.filter-measure > select:hover,
+.filter-bar .date-range > .date-range-button:hover,
+.filter-bar .add-filter > .button:hover,
+.filter-bar > .filter-clear:hover {
+  border-color: transparent;
+  background-color: var(--nav-hover);
+}
+
+.filter-measure option {
+  background: var(--surface);
+  color: var(--text);
+}
+
+.date-range-button > .date-range-caret {
+  color: var(--nav-muted);
+}
+
+.filter-bar > .filter-chips .chip {
+  border-color: transparent;
+  background: var(--nav-control);
+}
+
+.filter-bar > .filter-chips :is(.chip-label, .chip-remove) {
+  color: var(--nav-text);
+}
+
+.filter-bar > .filter-chips :is(.chip-label, .chip-remove):hover {
+  background: var(--nav-hover);
 }
 
 /* A label beside its control, or visually hidden where the value says what it is. */
@@ -574,7 +680,7 @@ p {
   width: 15px;
   height: 15px;
   margin: 0;
-  accent-color: var(--accent);
+  accent-color: var(--nav-accent);
   cursor: pointer;
 }
 
@@ -584,7 +690,7 @@ p {
 }
 
 .filter > span {
-  color: var(--muted);
+  color: var(--nav-muted);
   font-size: 0.8rem;
   font-weight: 600;
 }
@@ -613,9 +719,9 @@ button:hover {
   border-color: var(--muted);
 }
 
-select:not(:disabled),
-.button:not(:disabled) {
-  box-shadow: var(--shadow-sm);
+select,
+.button {
+  box-shadow: 0 1px 2px rgba(12, 20, 34, 0.06);
 }
 
 select:focus-visible,
@@ -739,6 +845,55 @@ button:disabled {
 /* Calendar heatmap: 18 px per weekday row + 64 px for the month labels and the ramp. */
 .chart-h-heatmap {
   height: 190px;
+}
+
+/* Ranked lists: 38 px per row, no axis. */
+.chart-list-1 {
+  height: 38px;
+}
+
+.chart-list-2 {
+  height: 76px;
+}
+
+.chart-list-3 {
+  height: 114px;
+}
+
+.chart-list-4 {
+  height: 152px;
+}
+
+.chart-list-5 {
+  height: 190px;
+}
+
+.chart-list-6 {
+  height: 228px;
+}
+
+.chart-list-7 {
+  height: 266px;
+}
+
+.chart-list-8 {
+  height: 304px;
+}
+
+.chart-list-9 {
+  height: 342px;
+}
+
+.chart-list-10 {
+  height: 380px;
+}
+
+.chart-list-11 {
+  height: 418px;
+}
+
+.chart-list-12 {
+  height: 456px;
 }
 
 .chart-rows-1 {
@@ -938,8 +1093,12 @@ button:disabled {
   font-size: 0.9rem;
 }
 
+.notices {
+  padding-bottom: 14px;
+}
+
 .warnings {
-  margin: 16px 0 0;
+  margin: 0;
   padding: 10px 12px 10px 30px;
   border: 1px solid var(--warning-line);
   border-radius: 8px;
@@ -980,11 +1139,11 @@ button:disabled {
 
 @media (max-width: 600px) {
   .page {
-    padding: 10px 14px 48px;
+    padding: 0 14px 48px;
   }
 
-  .card {
-    padding: 14px;
+  .card:not(.filter-bar) {
+    padding: 16px;
   }
 
   /* Time series shrink to 240 px on a narrow screen (§4.3). */
@@ -999,10 +1158,6 @@ button:disabled {
   /* No room to reserve: the text overflows into the gap beside the logo. */
   .header-status {
     width: 0;
-  }
-
-  .filter-bar {
-    padding: 10px 12px;
   }
 
   .filter-checkboxes {
@@ -1514,6 +1669,129 @@ button:disabled {
 /* Overview tab (chunk 3.2): a row of KPI tiles above a card grid. Time series span the
    whole grid; every other card takes one of at most two columns of at least 420 px (§4.3). Tiles sit on
    the page rather than in a card, so each one gets the card surface itself. */
+.hero {
+  padding: 22px 0 88px;
+}
+
+.hero :is(.loading, .empty-state-message, .empty-state-hint) {
+  color: var(--nav-muted);
+}
+
+.lead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20px 48px;
+  transition: opacity 120ms ease;
+}
+
+.lead.is-dimmed {
+  opacity: 0.55;
+}
+
+.lead-label {
+  color: var(--nav-muted);
+  font-size: 1rem;
+  font-weight: 500;
+}
+
+.lead-total {
+  margin-left: -0.03em;
+  font-size: clamp(3rem, 5.4vw, 4.75rem);
+  font-weight: 650;
+  line-height: 1.08;
+  letter-spacing: -0.045em;
+}
+
+.lead-note {
+  margin-top: 6px;
+  color: var(--nav-muted);
+}
+
+.lead-note .stat-delta {
+  font-size: inherit;
+  font-weight: 600;
+}
+
+.lead-note .stat-delta-up {
+  color: var(--nav-up);
+}
+
+.lead-note .stat-delta-down {
+  color: var(--nav-down);
+}
+
+.lead-note .stat-delta-flat {
+  color: var(--nav-text);
+}
+
+.lead-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px 44px;
+  margin: 0;
+}
+
+.lead-stats dt {
+  color: var(--nav-muted);
+  font-size: 0.9rem;
+}
+
+.lead-stats dd {
+  margin: 2px 0 0;
+  font-size: 1.5rem;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.025em;
+}
+
+.lead-stats .lead-stat-note {
+  color: var(--nav-muted);
+  font-size: 0.8rem;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+
+/* A card drawn straight on the navy header. Its menu keeps the page's surface colors, and its
+   table view gets a surface to sit on. */
+.card.card-nav {
+  margin-top: 26px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+
+.card-nav .card-head h2 {
+  font-size: 1rem;
+}
+
+.card-nav :is(.card-subtitle, .hint, .card-export-status) {
+  color: var(--nav-muted);
+}
+
+.card-nav .card-actions :is(.card-toggle, .card-export-trigger) {
+  border-color: transparent;
+  background: var(--nav-control);
+  color: var(--nav-text);
+}
+
+.card-nav .card-actions :is(.card-toggle, .card-export-trigger):hover,
+.card-nav .card-actions .card-toggle[aria-pressed="true"] {
+  border-color: transparent;
+  background: var(--nav-hover);
+  color: var(--nav-text);
+}
+
+.card-nav .card-body.has-table {
+  padding: 12px;
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--text);
+}
+
 .overview-kpis {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
@@ -1545,6 +1823,11 @@ button:disabled {
   gap: 16px;
   align-items: stretch;
   margin-top: 16px;
+}
+
+/* The first cards overlap the hero's lower edge. */
+.hero-cards {
+  margin-top: -64px;
 }
 
 /* The grid's gap spaces the cards, so the card's own top margin would double it. */

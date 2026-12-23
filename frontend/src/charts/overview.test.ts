@@ -1,17 +1,19 @@
 import { describe, expect, it } from "vitest";
 
-import type { Palette } from "./palette";
 import { tooltipHtml } from "./tooltip";
 import {
+  buildMonthlyTotalsOption,
   buildMonthlyTrendOption,
   buildMoversBarOption,
   buildRankingBarOption,
   markAreaRange,
+  MAX_LABELLED_MONTHS,
   overviewColors,
+  type OverviewColors,
 } from "./overview";
 
 /** Slots are #000001… so a returned color names the slot it came from. */
-const COLORS: Palette = {
+const COLORS: OverviewColors = {
   series: [
     "#000001",
     "#000002",
@@ -27,6 +29,14 @@ const COLORS: Palette = {
   muted: "#cccccc",
   line: "#dddddd",
   surface: "#ffffff",
+  up: "#aa0001",
+  down: "#aa0002",
+  shade: "#aa0003",
+  deltaUp: "#aa0004",
+  deltaDown: "#aa0005",
+  track: "#aa0006",
+  hover: "#aa0007",
+  rest: "#aa0008",
 };
 
 interface AxisShape {
@@ -291,66 +301,168 @@ describe("buildMonthlyTrendOption", () => {
   });
 });
 
-describe("buildRankingBarOption", () => {
-  const input = {
-    entries: [
-      { name: "Acme Production (111111111111)", value: 12_345, colorKey: "111111111111" },
-      { name: "Beta Analytics (333333333333)", value: 900, colorKey: "333333333333" },
-    ],
-    ranking: ["111111111111", "333333333333"],
-    colors: COLORS,
-    currency: "USD",
-    seriesName: "Net amortized cost",
-  };
+interface TotalsShape {
+  xAxis: Array<{ axisLabel: { formatter: (value: string) => string } }>;
+  yAxis: { max: number };
+  series: Array<{
+    data: Array<{
+      value: number;
+      parts: Array<{ name: string; value: number }>;
+      itemStyle: { color: string };
+      label: { show: boolean };
+    }>;
+    label: { formatter: (params: unknown) => string };
+  }>;
+}
 
-  function shape(): BarOptionShape {
-    return buildRankingBarOption(input) as unknown as BarOptionShape;
-  }
+describe("buildMonthlyTotalsOption", () => {
+  const colors = {
+    text: "#1",
+    muted: "#2",
+    line: "#3",
+    selected: "#4",
+    rest: "#5",
+    hover: "#6",
+  };
+  const build = (overrides = {}): TotalsShape =>
+    buildMonthlyTotalsOption({ ...trendInput(), colors, ...overrides }) as unknown as TotalsShape;
+
+  it("draws one bar per month at the sum of its services", () => {
+    expect(build().series[0].data.map((item) => item.value)).toEqual([16, 22, 3]);
+    expect(build().yAxis.max).toBe(25);
+  });
+
+  it("highlights and labels only the months of the selected range", () => {
+    const { data, label } = build().series[0];
+    expect(data.map((item) => item.itemStyle.color)).toEqual(["#4", "#4", "#5"]);
+    expect(data.map((item) => item.label.show)).toEqual([true, true, false]);
+    expect(label.formatter({ value: 4_480_000 })).toBe("$4.48M");
+    const format = build().xAxis[0].axisLabel.formatter;
+    expect(format("2026-09-01")).toBe("{on|Sep 2026}");
+    expect(format("2026-11-01")).toBe("Nov 2026");
+  });
+
+  it("drops the labels when many months are selected, and highlights none outside the window", () => {
+    const series = [{ name: "A", values: MONTHS.map(() => 1) }];
+    const all = build({
+      periods: MONTHS,
+      series,
+      selected: { from: MONTHS[0], to: "2026-11-30" },
+    }).series[0].data;
+    expect(all.length).toBeGreaterThan(MAX_LABELLED_MONTHS);
+    expect(all.every((item) => item.itemStyle.color === "#4" && !item.label.show)).toBe(true);
+
+    const none = build({ selected: { from: "2020-01-01", to: "2020-02-01" } }).series[0].data;
+    expect(none.every((item) => item.itemStyle.color === "#5")).toBe(true);
+  });
+
+  it("takes clicks over the whole month, without a row of its own in the tooltip", () => {
+    const [bars, target] = build().series;
+    expect(target.data.map((item) => item.value)).toEqual([25, 25, 25]);
+    const params = [bars, target].map((series) => ({
+      axisValue: "2026-11-01",
+      value: series.data[2].value,
+      data: series.data[2],
+    }));
+    const html = tooltipHtml(params, { granularity: "month", total: true });
+    expect(html).toContain(">$3<");
+    expect(html).not.toContain("$25");
+    expect(html).not.toContain("$28");
+  });
+
+  it("lists the services behind a bar in the shared tooltip", () => {
+    const item = build().series[0].data[0];
+    const html = tooltipHtml(
+      [{ seriesName: "Total", axisValue: "2026-09-01", value: item.value, data: item }],
+      { granularity: "month", ranking: ["A", "B"], total: true, shares: true },
+    );
+    expect(html).toContain("curviz-key-1");
+    expect(html).toContain("curviz-key-2");
+    expect(html).toContain("curviz-key-other");
+    expect(html).toContain(">$16<");
+    expect(html).toContain("63%");
+    expect(html.match(/>Total</g)).toHaveLength(1);
+  });
+});
+
+interface ListShape {
+  tooltip: { trigger: string };
+  xAxis: { show: boolean; max: number };
+  yAxis: Array<{ data: string[]; inverse: boolean; axisLabel?: { hideOverlap: boolean } }>;
+  series: Array<{
+    name: string;
+    silent?: boolean;
+    showBackground?: boolean;
+    backgroundStyle?: { color: string };
+    data: Array<{ value: number; amount?: number; itemStyle?: { color: string } }>;
+    label?: {
+      formatter: (params: unknown) => string;
+      rich: Record<string, { color: string }>;
+    };
+  }>;
+}
+
+describe("buildRankingBarOption", () => {
+  const entries = [
+    { name: "Acme Production (111111111111)", value: 12_345, colorKey: "111111111111" },
+    { name: "Beta Analytics (333333333333)", value: 900, colorKey: "333333333333" },
+  ];
+  const build = (changes?: Array<number | null | undefined>): ListShape =>
+    buildRankingBarOption({
+      entries: entries.map((entry, index) => ({ ...entry, change: changes?.[index] })),
+      ranking: ["111111111111", "333333333333"],
+      colors: COLORS,
+      currency: "USD",
+      seriesName: "Net amortized cost",
+    }) as unknown as ListShape;
+  const row = (option: ListShape, dataIndex: number): string =>
+    option.series[1].label!.formatter({ dataIndex });
 
   it("lists the labels top down on an inverse category axis", () => {
-    const option = shape();
-
-    expect(option.yAxis.data).toEqual([
-      "Acme Production (111111111111)",
-      "Beta Analytics (333333333333)",
-    ]);
-    expect(option.yAxis.inverse).toBe(true);
-    expect(option.yAxis.axisLabel.hideOverlap).toBe(true);
+    const [axis] = build().yAxis;
+    expect(axis.data).toEqual(entries.map((entry) => entry.name));
+    expect(axis.inverse).toBe(true);
+    expect(axis.axisLabel?.hideOverlap).toBe(true);
   });
 
-  it("colors each bar from the entity's slot, not from the visible label", () => {
-    const option = shape();
-    expect(option.series[0].data.map((item) => item.itemStyle.color)).toEqual([
-      "#000001",
-      "#000002",
-    ]);
+  it("colors each bar from the entity's slot, on a track", () => {
+    const [bars] = build().series;
+    expect(bars.data.map((item) => item.itemStyle?.color)).toEqual(["#000001", "#000002"]);
+    expect(bars.showBackground).toBe(true);
+    expect(bars.backgroundStyle?.color).toBe(COLORS.track);
   });
 
-  it("printed one compact value label at the end of each bar", () => {
-    const option = shape();
-    const labels = option.series[0].data.map((item) => item.label.position);
-
-    expect(labels).toEqual(["right", "right"]);
-    expect(option.series[0].label.formatter({ value: 12_345 })).toBe("$12.3K");
-    expect(option.series[0].label.color).toBe(COLORS.text);
+  it("prints every value in a column, so the value axis is hidden", () => {
+    const option = build();
+    expect(option.xAxis).toMatchObject({ show: false, max: 12_345 });
+    expect(row(option, 0)).toBe("{value|$12.3K}");
+    expect(row(option, 1)).toBe("{value|$900}");
   });
 
-  it("is an item-tooltip bar with a 32 px cap and rounded ends", () => {
-    const option = shape();
+  it("adds a change column in the text-safe change colors", () => {
+    const option = build([0.053, -0.14]);
+    expect(row(option, 0)).toBe("{value|$12.3K}{up|+5.3%}");
+    expect(row(option, 1)).toBe("{value|$900}{down|−14%}");
+    expect(option.series[1].label?.rich.up.color).toBe(COLORS.deltaUp);
+    expect(option.series[1].label?.rich.down.color).toBe(COLORS.deltaDown);
+    expect(row(build([null, 0]), 0)).toContain("{up|new}");
+    expect(row(build([null, 0]), 1)).toContain("{flat|");
+  });
 
+  it("takes hover and clicks on the full row while the tooltip reads the row's own amount", () => {
+    const option = build();
+    const [bars, target] = option.series;
+    expect(bars.silent).toBe(true);
+    expect(target.data.map((item) => item.value)).toEqual([12_345, 12_345]);
     expect(option.tooltip.trigger).toBe("item");
-    expect(option.series[0].type).toBe("bar");
-    expect(option.series[0].barMaxWidth).toBe(32);
-    expect(option.series[0].data[0].itemStyle.borderRadius).toEqual([0, 4, 4, 0]);
-  });
-
-  it("keeps the value axis on one unit and on the interval grid", () => {
-    const option = shape();
-    const formatter = option.xAxis.axisLabel.formatter as (value: number) => string;
-
-    expect(option.xAxis.interval).toBe(2_500);
-    expect(option.xAxis.max).toBe(12_500);
-    expect(formatter(10_000)).toBe("$10K");
+    const html = tooltipHtml({
+      name: entries[1].name,
+      seriesName: target.name,
+      value: target.data[1].value,
+      data: target.data[1],
+    });
+    expect(html).toContain("$900");
+    expect(html).not.toContain("12,345");
   });
 });
 

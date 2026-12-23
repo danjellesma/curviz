@@ -17,7 +17,22 @@ export interface RankingCost {
   cost: number;
 }
 
-/** Codepoint order, so equal costs always tie-break the same way. */
+/**
+ * Each entry with its change against `previous`: the amount, and the ratio to the previous cost
+ * (`null` when there was none, which reads "new"). A ratio follows the sign of the change.
+ */
+export function withChanges<T extends RankingCost>(
+  entries: readonly T[],
+  previous: readonly RankingCost[],
+): (T & { change: number; changeRatio: number | null })[] {
+  const before = new Map(previous.map((entry) => [entry.name, entry.cost]));
+  return entries.map((entry) => {
+    const base = before.get(entry.name) ?? 0;
+    const change = entry.cost - base;
+    return { ...entry, change, changeRatio: base === 0 ? null : change / Math.abs(base) };
+  });
+}
+
 /**
  * The `limit` costliest entries, re-sorted by cost descending and ties by name. Entries
  * with a zero (or non-finite) cost are not ranked: a service a filter removed from the

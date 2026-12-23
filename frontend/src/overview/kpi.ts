@@ -134,6 +134,13 @@ export interface Kpis {
   forecast: (ForecastWindow & { value: number }) | null;
 }
 
+/** "the previous 91 days": what a change over `range` is measured against. */
+export function previousPeriodLabel(range: DateRange): string {
+  const days = inclusiveDays(range.from, range.to);
+  if (days <= 0) return "the previous period";
+  return days === 1 ? "the previous day" : `the previous ${days} days`;
+}
+
 /** Every headline number for the KPI row, from the two range totals. */
 export function computeKpis(input: KpiInput): Kpis {
   const window = forecastWindow(input.range, input.dateMax);

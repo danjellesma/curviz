@@ -1,22 +1,25 @@
 /**
  * A ranked horizontal-bar card (plan chunk 3.2, §4.3): Top services and Top accounts.
  *
- * The card shows the `limit` costliest entries of the current view, one compact value
- * label on each bar, and a table with the same numbers behind the Card's "Table" toggle.
+ * The card shows the `limit` costliest entries of the current view as a list of bars with the
+ * value (and, given `previous`, the change) in a column beside them, and a table with the same numbers behind the Card's "Table" toggle.
  * Clicking a bar adds an include filter for that value; the card only reports the raw
  * group value, so an account filters by id while its bar and row read "name (id)".
  */
 import { useCallback, useMemo, type ReactElement } from "react";
 
 import type { EChartsOption } from "../charts/Chart";
+import { insetForExport } from "../charts/options";
 import { buildRankingBarOption, overviewColors } from "../charts/overview";
 import { ChartCard, type CardStateProps } from "../components/ChartCard";
 import { rankingNameValue, type DataTableColumn } from "../components/table";
 import type { BreakdownEntry } from "../data/pivot";
 import { useResolvedTheme } from "../theme";
 import { dimensionValueLabel, dimensionValueTitle } from "./labels";
-import { topRanking } from "./rankings";
+import { topRanking, withChanges } from "./rankings";
 import { RANKING_ROWS } from "./specs";
+
+type RankingRow = BreakdownEntry & { change?: number; changeRatio?: number | null };
 
 export interface RankingCardProps extends CardStateProps {
   title: string;
@@ -35,6 +38,8 @@ export interface RankingCardProps extends CardStateProps {
   emptyText: string;
   /** Receives the raw group value behind the clicked bar; without it nothing is clickable. */
   onSelect?: (value: string) => void;
+  /** The previous period's entries; adds the change column to the chart and the table. */
+  previous?: readonly BreakdownEntry[];
   /** Bars shown; defaults to `RANKING_ROWS`. §4.3 caps a horizontal bar at 12. */
   limit?: number;
   /** The table (and its export) lists every entry instead of only the bars (Tags tab). */
@@ -55,6 +60,7 @@ export function RankingCard({
   error,
   dimmed,
   onSelect,
+  previous,
   limit = RANKING_ROWS,
   fullTable = false,
 }: RankingCardProps): ReactElement {
@@ -63,10 +69,14 @@ export function RankingCard({
     (value: string) => dimensionValueLabel(dimension, value, accountNames),
     [dimension, accountNames],
   );
-  const rows = useMemo(() => topRanking([...entries], limit), [entries, limit]);
+  const all = useMemo<readonly RankingRow[]>(
+    () => (previous ? withChanges(entries, previous) : entries),
+    [entries, previous],
+  );
+  const rows = useMemo(() => topRanking(all, limit), [all, limit]);
   const tableRows = useMemo(
-    () => (fullTable ? topRanking([...entries], Number.MAX_SAFE_INTEGER) : rows),
-    [entries, rows, fullTable],
+    () => (fullTable ? topRanking(all, Number.MAX_SAFE_INTEGER) : rows),
+    [all, rows, fullTable],
   );
   const theme = useResolvedTheme();
 
@@ -76,17 +86,20 @@ export function RankingCard({
       entries: rows.map((row) => ({
         name: labelFor(row.name),
         value: row.cost,
+        change: row.changeRatio,
         colorKey: row.name,
       })),
       ranking: [...ranking],
-      colors: { ...overviewColors() },
+      colors: overviewColors(),
       currency,
       seriesName: measure,
     }) as EChartsOption;
     // `theme` is a dependency so a light/dark switch repaints with the new palette.
   }, [rows, labelFor, ranking, currency, measure, theme]);
 
-  const columns = useMemo<DataTableColumn<BreakdownEntry>[]>(
+  const exportOption = useMemo(() => (option ? insetForExport(option) : undefined), [option]);
+
+  const columns = useMemo<DataTableColumn<RankingRow>[]>(
     () => [
       {
         id: "name",
@@ -102,8 +115,18 @@ export function RankingCard({
       },
       { id: "cost", header: "Cost", kind: "money", value: (row) => row.cost },
       { id: "share", header: "Share", kind: "percent", value: (row) => row.share },
+      ...(previous
+        ? [
+            {
+              id: "change",
+              header: "Change",
+              kind: "change",
+              value: (row) => row.change ?? 0,
+            } satisfies DataTableColumn<RankingRow>,
+          ]
+        : []),
     ],
-    [labelFor, nameHeader, dimension, accountNames],
+    [labelFor, nameHeader, dimension, accountNames, previous],
   );
 
   // The chart's y-axis carries the label already, so the tooltip title (the category)
@@ -122,8 +145,9 @@ export function RankingCard({
       dimmed={dimmed}
       currency={currency}
       option={option}
+      exportOption={exportOption}
       emptyText={emptyText}
-      height={rows.length}
+      height={{ list: rows.length }}
       aria={{
         kind: "horizontal bar",
         subject: `top ${rows.length} ${nameHeader.toLowerCase()} by ${measure.toLowerCase()}`,
@@ -145,7 +169,7 @@ export function RankingCard({
         rowTitle: clickable ? (row) => `${labelFor(row.name)}: click to filter` : undefined,
       }}
     >
-      {clickable ? <p className="hint">Click a bar to filter by that value.</p> : null}
+      {clickable ? <p className="hint">Click a row to filter by that value.</p> : null}
     </ChartCard>
   );
 }

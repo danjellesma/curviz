@@ -50,6 +50,24 @@ export function printSummary(input: PrintSummaryInput): string {
 
 let saved: ResolvedTheme | null = null;
 let printing = false;
+const printListeners = new Set<() => void>();
+
+/** Whether the page is laid out for paper right now. */
+export function isPrinting(): boolean {
+  return printing;
+}
+
+/** Runs `listener` when printing begins or ends; returns the unsubscribe function. */
+export function subscribePrinting(listener: () => void): () => void {
+  printListeners.add(listener);
+  return () => {
+    printListeners.delete(listener);
+  };
+}
+
+function notifyPrinting(): void {
+  for (const listener of Array.from(printListeners)) listener();
+}
 
 function resizeCharts(): void {
   window.dispatchEvent(new Event(PRINT_RESIZE_EVENT));
@@ -62,6 +80,7 @@ export function beginPrint(): void {
   saved = getResolvedTheme();
   document.documentElement.classList.add(PRINTING_CLASS);
   if (saved !== "light") setThemeOverride("light");
+  notifyPrinting();
   resizeCharts();
 }
 
@@ -72,6 +91,7 @@ export function endPrint(): void {
   document.documentElement.classList.remove(PRINTING_CLASS);
   if (saved !== "light") setThemeOverride(null);
   saved = null;
+  notifyPrinting();
   resizeCharts();
 }
 

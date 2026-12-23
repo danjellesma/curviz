@@ -94,3 +94,18 @@ export function divergingAxis(
     }
   }
 }
+
+/** Room an image needs around a chart whose card, on screen, already provides it. */
+const EXPORT_INSET = { left: 24, right: 24, top: 12, bottom: 12 };
+
+/** `option` with its grid moved in from the edges, for charts drawn flush with their card. */
+export function insetForExport<T extends object>(option: T): T {
+  const grid = (option as { grid?: Record<string, unknown> }).grid ?? {};
+  const inset = Object.fromEntries(
+    Object.entries(EXPORT_INSET).map(([side, px]) => [
+      side,
+      (typeof grid[side] === "number" ? grid[side] : 0) + px,
+    ]),
+  );
+  return { ...option, grid: { ...grid, ...inset } };
+}

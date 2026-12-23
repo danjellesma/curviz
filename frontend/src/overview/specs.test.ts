@@ -176,3 +176,14 @@ describe("row constants", () => {
     expect(TREND_SERIES).toBe(8);
   });
 });
+
+describe("previous accounts", () => {
+  it("covers the same earlier period as the services", () => {
+    const queries = buildOverviewQueries(view(), meta());
+    expect(queries.previousAccounts).toMatchObject({
+      start: queries.previousServices.start,
+      end: queries.previousServices.end,
+      group_by: ["account"],
+    });
+  });
+});
