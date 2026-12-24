@@ -52,7 +52,7 @@ export function cacheFact(meta: Meta): CacheFact | null {
   return { status, ...CACHE_FACTS[status] };
 }
 
-export type ExportFactId = "files" | "dates" | "currency" | "cache";
+export type ExportFactId = "source" | "files" | "dates" | "currency" | "cache";
 
 export interface ExportFact {
   id: ExportFactId;
@@ -75,9 +75,18 @@ export function formatDateSpan(
   return formatRangeLabel(dateMin, dateMax, locale);
 }
 
-/** The "Export" card's facts, in reading order: files, date span, currency, cache. */
+/** The "Export" card's facts, in reading order: source (S3 only), files, date span, currency, cache. */
 export function exportFacts(meta: Meta, locale = DEFAULT_LOCALE): ExportFact[] {
-  const facts: ExportFact[] = [
+  const facts: ExportFact[] = [];
+  if (meta.source) {
+    facts.push({
+      id: "source",
+      label: "Source",
+      value: meta.source,
+      hint: "Read from S3. This page works from the summary on this computer.",
+    });
+  }
+  facts.push(
     {
       id: "files",
       label: "Files read",
@@ -89,7 +98,7 @@ export function exportFacts(meta: Meta, locale = DEFAULT_LOCALE): ExportFact[] {
       value: formatDateSpan(meta.date_min, meta.date_max, locale),
     },
     { id: "currency", label: "Currency", value: meta.currency },
-  ];
+  );
   const cache = cacheFact(meta);
   if (cache) {
     facts.push({ id: "cache", label: "Cache", value: cache.label, hint: cache.hint });

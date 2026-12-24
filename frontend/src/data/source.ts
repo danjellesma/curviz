@@ -17,6 +17,8 @@ export interface MetaDimension {
 export interface Meta {
   currency: string;
   files: number;
+  /** The `s3://` URL the files were read from; null or absent when they are local. */
+  source?: string | null;
   warnings: string[];
   tag_keys: string[];
   measures: string[];

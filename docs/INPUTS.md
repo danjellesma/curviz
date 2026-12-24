@@ -1,7 +1,7 @@
 # Supported inputs
 
 This page lists the files and folder layouts that `curviz <path>` accepts, and the messages
-it prints when it cannot use them. curviz reads local files only.
+it prints when it cannot use them. `<path>` is on your machine or an `s3://` URL.
 
 ## Formats
 
@@ -12,7 +12,8 @@ it prints when it cannot use them. curviz reads local files only.
 | Legacy CUR Parquet | Partly | Costs and the other dimensions load. Tags are hidden, because legacy CUR keeps them in separate `resource_tags_*` columns, which curviz does not read. A warning says so. |
 | CSV or CSV.gz exports | No | curviz stops with a message that asks for Parquet. |
 | Legacy CUR CSV headers in Parquet (`lineItem/UsageStartDate`) | No | Some converters keep these column names. curviz stops with a message. |
-| S3 or other remote URLs (`s3://`, `gs://`, `https://`, …) | No | curviz stops and, for S3, prints an `aws s3 sync` command. See [Getting an export from S3](#getting-an-export-from-s3). |
+| `s3://` URLs | Yes | Needs the `s3` extra. See [Reading from S3](#reading-from-s3). |
+| Other remote URLs (`gs://`, `https://`, …) | No | curviz stops with a message that asks you to download the files. |
 
 ## What `<path>` can be
 
@@ -174,10 +175,49 @@ all-exports/
 The same applies to a folder that holds two or more CURGen runs, or two legacy CUR reports.
 Point curviz at one export instead (`all-exports/export-a`).
 
-## Getting an export from S3
+## Reading from S3
 
-curviz does not read from S3. Copy the export to a local folder first, keeping the Parquet
-files and the manifests:
+`<path>` can be an `s3://` URL. This needs the `s3` extra, which adds boto3:
+
+```bash
+uvx "curviz[s3]" s3://my-bucket/cur/my-export
+# or install it: uv tool install "curviz[s3]", pipx install "curviz[s3]", pip install "curviz[s3]"
+curviz s3://my-bucket/cur/my-export --profile prod --region eu-west-1
+```
+
+The URL can name anything `<path>` can: an export folder (the one that holds `data/` and
+`metadata/`), a folder of Parquet files, or a single Parquet file. The layouts and rules above
+apply unchanged, including the one that picks the newest manifest of each billing period.
+
+**Credentials.** boto3 looks for them where the AWS CLI does: environment variables, the shared
+config and credentials files, SSO, and container or instance roles. `--profile` and `--region`
+override the defaults. Run `aws sso login` first if your profile uses SSO. curviz stores no
+credentials. They need two permissions, plus `kms:Decrypt` on the key if the bucket uses SSE-KMS
+with your own key:
+
+```json
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    { "Effect": "Allow", "Action": "s3:ListBucket", "Resource": "arn:aws:s3:::my-bucket" },
+    { "Effect": "Allow", "Action": "s3:GetObject", "Resource": "arn:aws:s3:::my-bucket/cur/my-export/*" }
+  ]
+}
+```
+
+**What is downloaded.** curviz lists the folder, reads the newest manifests, and downloads the
+data files they name to a temporary folder inside the cache folder. The files are deleted once
+they are summarized, so the disk needs room for one copy of them while curviz loads. Set
+`CURVIZ_CACHE_DIR` to use another disk. AWS charges for the requests and the data transferred.
+
+**The cache.** The summary is saved under the bucket, key, size and ETag of each data file. If
+none of them changed, the next run lists the folder and reads the manifests, but downloads no
+data files. If any of them changed, or with `--no-cache`, it downloads all of them again.
+
+### Copying an export to disk
+
+To keep a local copy, or to open an export repeatedly while it changes, sync it with the AWS CLI,
+which downloads only what is new. Keep the Parquet files and the manifests:
 
 ```bash
 aws s3 sync s3://my-bucket/cur/my-export ./cur-export \
@@ -185,9 +225,8 @@ aws s3 sync s3://my-bucket/cur/my-export ./cur-export \
 curviz ./cur-export
 ```
 
-`s3://my-bucket/cur/my-export` is the export's own folder, the one that holds `data/` and
-`metadata/`. Syncing the manifests matters: without them, curviz cannot tell which files belong to the
-latest refresh of each billing period.
+Syncing the manifests matters: without them, curviz cannot tell which files belong to the latest
+refresh of each billing period.
 
 ## Required columns and types
 
@@ -240,8 +279,13 @@ Errors print as `curviz: <message>` and exit with status 1. Warnings print as
 
 | Situation | Message |
 | --- | --- |
-| S3 URL | `s3://my-bucket/cur/my-export is a remote location; curviz reads local files only. Download the export first, for example: aws s3 sync s3://my-bucket/cur/my-export ./cur-export --exclude '*' --include '*.parquet' --include '*Manifest.json', then run curviz on ./cur-export` |
-| Other remote URL | `https://example.com/cur.parquet is a remote location; curviz reads local files only. Download it first.` |
+| Remote URL other than `s3://` | `https://example.com/cur.parquet is a remote location; curviz reads local files and s3:// URLs only. Download it first.` |
+| `s3://` URL without the `s3` extra | `reading from S3 needs the s3 extra, which is not installed. Run uvx "curviz[s3]" s3://…, or install it with: pip install "curviz[s3]"` |
+| No AWS credentials | `could not read s3://my-bucket/cur/my-export: no AWS credentials found. Sign in with the AWS CLI, or name a profile with --profile` |
+| AWS refuses a request | `could not read s3://my-bucket/cur/my-export: An error occurred (AccessDenied) when calling the ListObjectsV2 operation: Access Denied` |
+| Nothing under the S3 URL | `nothing found at s3://my-bucket/cur/my-exprot; check the bucket and path` |
+| AWS refreshed the export while curviz read it | `could not read s3://my-bucket/cur/my-export: the export was refreshed during the download. Run curviz again` |
+| Not enough disk space for the download | `the export is 41.3 GB, but only 12.0 GB is free in /home/me/.cache/curviz; set CURVIZ_CACHE_DIR to a folder on a larger disk` |
 | Path does not exist | `/home/me/cur-exprot does not exist` |
 | A single CSV file | `cur-00001.csv.gz is a CSV file; curviz reads Parquet only. Set the export's file format to Parquet (Data Exports: "Parquet"; legacy CUR: "Parquet" compression), or convert the files first` |
 | Folder with CSV files and no Parquet | `/home/me/cur-export holds 3 CSV files (such as cur-00001.csv.gz); curviz reads Parquet only. Set the export's file format to Parquet (Data Exports: "Parquet"; legacy CUR: "Parquet" compression), or convert the files first` |
