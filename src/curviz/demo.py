@@ -546,12 +546,11 @@ def _create_line_items(con: duckdb.DuckDBPyConnection) -> None:
             as pricing_public_on_demand_rate,
           case f.charge_type
             when 'DiscountedUsage' then 'Reserved'
-            when 'SavingsPlanCoveredUsage' then 'All Upfront'
-            else case when f.usage_type like 'SpotUsage:%' then null else 'OnDemand' end
+            when 'SavingsPlanCoveredUsage' then 'OnDemand'
+            else case when f.usage_type like 'SpotUsage:%' then 'Spot' else 'OnDemand' end
           end as pricing_term,
           f.unit as pricing_unit,
-          case when f.charge_type = 'SavingsPlanCoveredUsage' then 'Partial Upfront' end
-            as pricing_purchase_option,
+          cast(null as varchar) as pricing_purchase_option,
           f.instance_family as product_instance_family,
           f.instance_type as product_instance_type,
           f.location as product_location,
@@ -1010,9 +1009,9 @@ def _create_fees(con: duckdb.DuckDBPyConnection) -> None:
           'USD' as pricing_currency,
           null as pricing_public_on_demand_cost,
           null as pricing_public_on_demand_rate,
-          case line_type when 'Tax' then 'All Upfront'
+          case line_type when 'Tax' then null
                          when 'RIFee' then 'Reserved'
-                         when 'SavingsPlanRecurringFee' then 'All Upfront'
+                         when 'SavingsPlanRecurringFee' then 'Reserved'
                          else 'OnDemand' end as pricing_term,
           case when line_type = 'Tax' then 'USD'
                when line_type in ('Fee', 'Credit', 'Refund') then 'USD'
@@ -1180,7 +1179,7 @@ def generate(dest: Path | str, *, months: int = MONTHS, scale: int = 1) -> dict:
 
 # Bump when the generator's output changes, so ``curviz --demo`` writes a fresh copy
 # instead of reusing the one an older version left in the cache folder.
-DEMO_VERSION = 1
+DEMO_VERSION = 2
 
 
 def ensure_demo(root: Path, *, log=None) -> Path:

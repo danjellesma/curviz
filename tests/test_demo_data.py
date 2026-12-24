@@ -237,6 +237,56 @@ def test_tags_cover_every_key_but_leave_part_of_the_spend_untagged(demo_export, 
     assert 0.10 < untagged / total < 0.50, "roughly 30% of spend should be untagged"
 
 
+def test_pricing_term_and_purchase_option_match_cur2(demo_export):
+    assert "pricing_purchase_option" in _columns(demo_export.path)
+    rows = _query(
+        demo_export.path,
+        f"""
+        select line_item_line_item_type, pricing_term
+        from {_parquet(demo_export.path)}
+        group by 1, 2
+        """,
+    )
+    terms: dict[str, set[str | None]] = {}
+    for charge_type, term in rows:
+        terms.setdefault(charge_type, set()).add(term)
+    assert terms == {
+        "Usage": {"OnDemand", "Spot"},
+        "DiscountedUsage": {"Reserved"},
+        "SavingsPlanCoveredUsage": {"OnDemand"},
+        "SavingsPlanNegation": {"OnDemand"},
+        "SavingsPlanRecurringFee": {"Reserved"},
+        "RIFee": {"Reserved"},
+        "Tax": {None},
+        "Credit": {"OnDemand"},
+        "Refund": {"OnDemand"},
+        "Fee": {"OnDemand"},
+    }
+    spot_not_spot_usage, spot_usage_not_spot = _query(
+        demo_export.path,
+        f"""
+        select
+          count(*) filter (where pricing_term = 'Spot'
+              and line_item_usage_type not like 'SpotUsage:%'),
+          count(*) filter (where line_item_usage_type like 'SpotUsage:%'
+              and pricing_term is distinct from 'Spot')
+        from {_parquet(demo_export.path)}
+        """,
+    )[0]
+    assert spot_not_spot_usage == 0, "Spot pricing_term only on SpotUsage lines"
+    assert spot_usage_not_spot == 0, "every SpotUsage line has pricing_term Spot"
+    covered_with_option = _query(
+        demo_export.path,
+        f"""
+        select count(*)
+        from {_parquet(demo_export.path)}
+        where line_item_line_item_type = 'SavingsPlanCoveredUsage'
+          and pricing_purchase_option is not null
+        """,
+    )[0][0]
+    assert covered_with_option == 0, "pricing_purchase_option is NULL on covered usage"
+
+
 def test_resource_ids_are_populated_and_reused(demo_export):
     resources, rows = _query(
         demo_export.path,
