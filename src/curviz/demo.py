@@ -422,7 +422,7 @@ def _build_day_facts(
           select
             *,
             case when hash('tag|' || resource_id) % 100 < 70 then map(
-              ['team', 'env', 'app', 'cost-center'],
+              ['user_team', 'user_env', 'user_app', 'user_cost-center'],
               [ ['platform', 'data', 'media', 'research', 'security']
                   [1 + cast(hash('team|' || resource_id) % 5 as int)],
                 ['prod', 'staging', 'dev'][1 + cast(hash('env|' || resource_id) % 3 as int)],
@@ -1180,7 +1180,7 @@ def generate(dest: Path | str, *, months: int = MONTHS, scale: int = 1) -> dict:
 
 # Bump when the generator's output changes, so ``curviz --demo`` writes a fresh copy
 # instead of reusing the one an older version left in the cache folder.
-DEMO_VERSION = 1
+DEMO_VERSION = 2
 
 
 def ensure_demo(root: Path, *, log=None) -> Path:
