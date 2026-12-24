@@ -41,7 +41,7 @@ is not listed.
 
 | | CUR 2.0 | Legacy CUR |
 |---|---|---|
-| Tags | one `resource_tags` map. Every key is `user_` + the tag key (`user_team`), lowercase, with no `:`; rows without tags have `{}`, never NULL. The demo's bare `team` is not what AWS writes | one flat column per key: `resource_tags_user_team` |
+| Tags | one `resource_tags` map. Every key is `user_` + the tag key (`user_team`), lowercase, with no `:`; rows without tags have `{}`, never NULL | one flat column per key: `resource_tags_user_team` |
 | Cost categories | one `cost_category` map | one flat `cost_category_*` column per category |
 | Discounts | `discount` map, plus flat `discount_total_discount` and `discount_bundled_discount` | flat `discount_*` columns (`edp`, `private_rate`, `ri_volume`, `bundled`, `total`) |
 | Product attributes | 21 fixed flat `product_*` columns (below), the rest in the `product` map | every attribute is a flat `product_*` column (334 in this list) |

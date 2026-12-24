@@ -50,16 +50,16 @@ CASES = [
     spec(granularity="month"),
     spec(granularity="month", group_by=("service",)),
     spec(granularity="month", group_by=("service", "account"), top_n=5),
-    spec(granularity="month", group_by=("tag:team",), top_n=3, rank_over="selection",
+    spec(granularity="month", group_by=("tag:user_team",), top_n=3, rank_over="selection",
          start=D(2026, 2, 1), end=D(2026, 7, 31)),
     spec(group_by=("service",)),
     spec(group_by=("usage_type", "region"), start=D(2026, 1, 1), end=D(2026, 6, 30)),
-    spec(group_by=("tag:env",), measure="unblended"),
+    spec(group_by=("tag:user_env",), measure="unblended"),
     spec(group_by=("account_name",), measure="amortized", include_credits=False),
     spec(group_by=("service",), include_marketplace=False, start=D(2026, 4, 1)),
     spec(granularity="month", start=D(2025, 1, 1), end=D(2030, 1, 1)),
     spec(granularity="month", filters=(Filter("service", "in", ("AmazonEC2", "AmazonS3")),)),
-    spec(group_by=("region",), filters=(Filter("tag:team", "not_in", ("data",)),)),
+    spec(group_by=("region",), filters=(Filter("tag:user_team", "not_in", ("data",)),)),
     spec(granularity="month", start=D(2027, 1, 1), end=D(2027, 3, 31)),  # misses the data
 ]
 
@@ -112,7 +112,7 @@ def test_cache_round_trip_keeps_the_rollup(demo_export):
     assert count(first) == count(second)
 
 
-@pytest.mark.parametrize("key", ["service", "usage_type", "tag:team"])
+@pytest.mark.parametrize("key", ["service", "usage_type", "tag:user_team"])
 @pytest.mark.parametrize("credits", [True, False])
 def test_dataset_ranking_from_the_rollup_matches_daily(demo_dataset, key, credits):
     request = spec(group_by=(key,), include_credits=credits, start=D(2026, 3, 9), granularity="day")

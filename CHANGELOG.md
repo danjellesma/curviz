@@ -43,6 +43,7 @@ line or the cache format.
   earlier months.
 - Tooltips no longer cover the bar they describe.
 - Drilling into the Breakdown treemap no longer leaves old labels on the chart.
+- The demo's tag keys start with `user_`, as they do in a CUR 2.0 export.
 - Charts shrink with the window instead of overflowing it.
 - Numeric column headers line up with their values.
 

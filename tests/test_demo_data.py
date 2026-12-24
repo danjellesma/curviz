@@ -224,7 +224,12 @@ def test_dimensions_have_the_shapes_later_chunks_expect(demo_dataset):
 
 
 def test_tags_cover_every_key_but_leave_part_of_the_spend_untagged(demo_export, demo_dataset):
-    assert demo_dataset.tag_keys() == ["app", "cost-center", "env", "team"]
+    assert demo_dataset.tag_keys() == [
+        "user_app",
+        "user_cost-center",
+        "user_env",
+        "user_team",
+    ]
     untagged, total = _query(
         demo_export.path,
         f"""
