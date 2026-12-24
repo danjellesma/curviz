@@ -294,7 +294,7 @@ class Dataset:
         select = [
             "cast(line_item_usage_start_date as date) as day",
             f"{currency} as currency",
-            "coalesce(line_item_product_code, '(none)') as service",
+            "coalesce(nullif(line_item_product_code, ''), '(none)') as service",
             "(" + " or ".join(terms) + ") as marketplace",
             "line_item_unblended_cost as cost",
         ]
@@ -302,7 +302,10 @@ class Dataset:
         for name, source in OPTIONAL.items():
             if source in columns:
                 self.has.add(name)
-                value = source if name == "tags" else f"coalesce({source}, '(none)')"
+                if name == "tags":
+                    value = source
+                else:
+                    value = f"coalesce(nullif({source}, ''), '(none)')"
             else:
                 value = "null::map(varchar, varchar)" if name == "tags" else "'(none)'"
                 self.warnings.append(f"No {source} column, so {name.replace('_', ' ')} is hidden.")

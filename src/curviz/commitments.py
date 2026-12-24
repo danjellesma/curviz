@@ -138,10 +138,10 @@ def _lines_sql(kind: str, columns: set[str]) -> str:
 
     effective_value = f"coalesce({effective}, 0)"
     net_value = f"coalesce({net}, {effective}, 0)" if net in columns else effective_value
-    account = "coalesce(line_item_usage_account_id, '(none)')" if (
+    account = "coalesce(nullif(line_item_usage_account_id, ''), '(none)')" if (
         "line_item_usage_account_id" in columns
     ) else "'(none)'"
-    service = "coalesce(line_item_product_code, '(none)')"
+    service = "coalesce(nullif(line_item_product_code, ''), '(none)')"
     region = f"coalesce(nullif({region}, ''), '(none)')"
     if "line_item_usage_end_date" in columns:
         days = (

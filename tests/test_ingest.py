@@ -371,6 +371,26 @@ def test_measure_is_picked_for_breakdowns_and_days(tmp_path):
     assert sum(row[1] for row in daily) == pytest.approx(10.0)
 
 
+def test_null_and_empty_dimensions_share_one_none_group(tmp_path):
+    types = {**PLAIN, "product_region_code": "varchar", "pricing_term": "varchar"}
+    rows = [
+        {**plain_row(3.0, service=None), "product_region_code": None, "pricing_term": None},
+        {**plain_row(4.0, service=""), "product_region_code": "", "pricing_term": ""},
+    ]
+    write_parquet(tmp_path / "none.parquet", rows, types)
+
+    dataset = Dataset(tmp_path)
+    summary = report(dataset)
+
+    assert summary["line_items"] == 2
+    assert summary["total"] == pytest.approx(7.0)
+    assert summary["breakdowns"]["service"] == [{"name": "(none)", "cost": pytest.approx(7.0)}]
+    assert summary["breakdowns"]["region"] == [{"name": "(none)", "cost": pytest.approx(7.0)}]
+    terms = dataset.query(QuerySpec(group_by=("pricing_term",)))["rows"]
+    assert len(terms) == 1
+    assert terms[0][0] == "(none)" and terms[0][1] == pytest.approx(7.0)
+
+
 # --- credits and marketplace ----------------------------------------------
 
 TOGGLE_TYPES = {

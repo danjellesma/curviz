@@ -16,7 +16,7 @@ from curviz.query import literal
 
 # Bump when the columns of `daily` change, so summaries cached by an older
 # version are not reused (their filenames include this constant).
-CACHE_VERSION = "8"  # 8: per-file checks and their warnings; 7: the purchase_option dimension; 6: the monthly rollup (chunk 8.1); 5: the commitment_daily table (chunk 6.1)
+CACHE_VERSION = "9"  # 9: '' and NULL share one '(none)' dimension group; 8: per-file checks and their warnings; 7: the purchase_option dimension; 6: the monthly rollup (chunk 8.1); 5: the commitment_daily table (chunk 6.1)
 
 # Every summary table: the capability that says whether an export has it (None: always there),
 # and the columns that show a cached copy is not from an older layout.

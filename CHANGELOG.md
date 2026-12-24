@@ -39,6 +39,8 @@ line or the cache format.
 ### Fixed
 
 - Changes show a plus sign for increases in the Resources and movers tables and tooltips.
+- Empty values and missing values in an export now share one "(none)" group instead of showing as
+  two.
 - With a filter on, the Resources "Change" column and monthly trend ignored the filter for
   earlier months.
 - Tooltips no longer cover the bar they describe.
