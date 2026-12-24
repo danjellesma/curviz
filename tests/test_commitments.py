@@ -310,6 +310,23 @@ def test_empty_commitment_rows_hide_the_tab(tmp_path):
 # --- the cache and the endpoint -------------------------------------------
 
 
+def test_null_and_empty_account_and_service_share_one_none_group(tmp_path):
+    rows = [
+        row("2026-07-01", None, "SavingsPlanCoveredUsage", account=None, od=10.0,
+            savings_plan_savings_plan_a_r_n="arn:sp",
+            savings_plan_savings_plan_effective_cost=4.0),
+        row("2026-07-01", "", "SavingsPlanCoveredUsage", account="", od=20.0,
+            savings_plan_savings_plan_a_r_n="arn:sp",
+            savings_plan_savings_plan_effective_cost=6.0),
+    ]
+    dataset = Dataset(write_export(tmp_path / "none", rows, TYPES), cache=False)
+    result = commit(dataset)
+    assert [r["service"] for r in result["coverage_by_service"]] == ["(none)"]
+    assert result["coverage_by_service"][0]["covered_on_demand_cost"] == pytest.approx(30.0)
+    full = commit(dataset, filters=(Filter("account", "in", ("(none)",)),))
+    assert kind(full, "savings_plan")["effective_cost"] == pytest.approx(10.0)
+
+
 def test_cache_round_trip_keeps_the_table(tmp_path):
     path = write_export(tmp_path / "cached", ROWS, TYPES)
     first = Dataset(path)
