@@ -8,7 +8,7 @@
 
 <p align="center">
   Look at AWS Cost and Usage Report files on your own machine. Nothing is uploaded.<br>
-  <strong>Local only</strong> · <strong>Parquet + DuckDB</strong> · <strong>No telemetry</strong>
+  <strong>Runs locally</strong> · <strong>Parquet + DuckDB</strong> · <strong>No telemetry</strong>
 </p>
 
 <p align="center">
@@ -29,7 +29,8 @@ uvx curviz ./cur-export
 ```
 
 A familiar interface for exploring costs opens in your browser. curviz is free, open source and
-completely local: nothing is uploaded.
+completely local: nothing is uploaded. It can also read an export
+[straight from S3](#open-an-export-in-s3).
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/danjellesma/curviz/main/assets/screenshots/overview-dark.png">
@@ -55,12 +56,7 @@ To install it as a command instead, use `uv tool install curviz`, `pipx install 
 
 ## Open your own export
 
-curviz reads local files only. Copy your export from S3 first, keeping the Parquet files and
-the manifests:
-
 ```bash
-aws s3 sync s3://my-bucket/cur/my-export ./cur-export \
-    --exclude '*' --include '*.parquet' --include '*Manifest.json'
 curviz ./cur-export
 ```
 
@@ -70,12 +66,32 @@ manifests, curviz reads only the latest refresh of each billing period. CSV expo
 supported. [Supported inputs](https://github.com/danjellesma/curviz/blob/main/docs/INPUTS.md)
 lists the layouts, the required columns and every error message.
 
+### Open an export in S3
+
+Reading from S3 needs the `s3` extra, which adds the AWS SDK for Python (boto3):
+
+```bash
+uvx "curviz[s3]" s3://my-bucket/cur/my-export --profile prod
+```
+
+curviz signs in the way the AWS CLI does (environment variables, a profile, SSO or an instance
+role) and stores no credentials. It downloads only the files of the latest refresh of each
+billing period, summarizes them on your machine and deletes the download. If nothing changed
+since the last run, it reuses the saved summary and downloads no billing data. The credentials
+need `s3:ListBucket` and `s3:GetObject`. See
+[Reading from S3](https://github.com/danjellesma/curviz/blob/main/docs/INPUTS.md#reading-from-s3)
+for the details, and for copying an export to disk yourself.
+
+### Options
+
 ```text
-curviz <path>          open an export
+curviz <path>          open an export: a file, a folder or an s3:// URL
 curviz --demo          open generated demo data
   --port PORT          listen on this port (default: any free port)
   --no-open            print the URL without opening a browser
   --no-cache           read the files again instead of using the cached summary
+  --profile NAME       AWS profile for an s3:// URL
+  --region NAME        AWS region for an s3:// URL
 ```
 
 ## What you see
@@ -98,7 +114,7 @@ Marketplace spend are included. The tabs are:
 - **Commitments**: Savings Plan and reservation utilization, coverage and savings.
 - **Reports**: saved combinations of charts and tables, printable, and shareable as JSON. A
   report stores its settings, never your data.
-- **Data**: the files read, the date span, warnings, and which dimensions the export has.
+- **Data**: the files read, the S3 URL they came from, the date span, warnings, and which dimensions the export has.
 
 A tab that needs columns your export lacks is hidden, and the Data tab says what is missing.
 
@@ -158,11 +174,15 @@ curviz falls back to unblended cost. The cost picker offers:
   per-run token on every API request. The page keeps the token in the URL fragment and sends
   it in a request header, so it never appears in a request URL.
 - The page runs under `Content-Security-Policy: default-src 'self'`. It loads no fonts, scripts
-  or images from anywhere else (its font, Geist, ships with curviz), and curviz makes no outbound network requests.
+  or images from anywhere else (its font, Geist, ships with curviz).
+- curviz makes no outbound network requests unless you give it an `s3://` URL. Then it only
+  lists and downloads that export from S3, plus whatever sign-in your AWS configuration needs.
+  It never writes to S3.
 - The only files curviz writes are its cache and the exports you ask for. The cache holds a
   daily summary of each export so the next run starts quickly. It lives in
   `$CURVIZ_CACHE_DIR`, else `$XDG_CACHE_HOME/curviz`, else `~/.cache/curviz`, and keeps the
-  five most recently used summaries.
+  five most recently used summaries. Files downloaded from S3 are kept there only until they
+  are summarized.
 
 To report a vulnerability, see the
 [security policy](https://github.com/danjellesma/curviz/blob/main/SECURITY.md).

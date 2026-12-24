@@ -56,6 +56,9 @@ node ../scripts/smoke.mjs             # from frontend/, for UI changes; needs Pl
   not merge them by hand: run `pnpm build` again.
 - **Content-Security-Policy is `default-src 'self'`.** No `style="…"` or inline `<style>` in
   markup, no `data:` URLs, no external fonts or CDNs, no network calls except `/api/*`.
+- **Only `src/curviz/s3.py` uses the network**, and only for an `s3://` URL the user gave. Import
+  boto3 inside its functions, because it is an optional extra. `tests/test_s3.py` runs a small S3
+  server on loopback, so no test needs AWS.
 - **Keep the token in `location.hash`.** Anything that rewrites the URL must preserve it.
 - Put new logic in pure functions with unit tests; keep components thin.
 - Do not add a dependency without asking in an issue first.

@@ -91,6 +91,14 @@ describe("exportFacts", () => {
     expect(exportFacts(meta({ files: 1234 }))[0].value).toBe("1,234 files");
   });
 
+  it("puts the S3 URL first, and shows no source for local files", () => {
+    const facts = exportFacts(meta({ source: "s3://bucket/cur/export" }));
+
+    expect(facts.map((fact) => fact.id)).toEqual(["source", "files", "dates", "currency"]);
+    expect(facts[0].value).toBe("s3://bucket/cur/export");
+    expect(exportFacts(meta({ source: null }))[0].id).toBe("files");
+  });
+
   it("leaves the cache fact out when meta has no status", () => {
     expect(exportFacts(meta()).map((fact) => fact.id)).toEqual(["files", "dates", "currency"]);
   });

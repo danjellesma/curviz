@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import datetime as dt
+from contextlib import nullcontext
 from dataclasses import replace
 from functools import cached_property
 from importlib.resources import files
@@ -26,6 +27,7 @@ from curviz.query import (
     literal,
     validate_spec,
 )
+from curviz.s3 import S3Export
 from curviz.sources import REQUIRED, LoadError, check_files, discover, short_error
 
 # billing column -> source column. All optional; a missing one is '(none)' (or an
@@ -202,8 +204,15 @@ def monthly_routable(spec: QuerySpec, data_min: dt.date | None, data_max: dt.dat
 class Dataset:
     """A loaded export. Holds only the daily summary, so queries never reread the files."""
 
-    def __init__(self, path: Path, cache: bool = True):
-        sources, self.warnings = discover(path)
+    def __init__(self, path: Path | S3Export, cache: bool = True):
+        remote = path if isinstance(path, S3Export) else None
+        # The S3 URL the files came from, or None for local files. The Data tab shows it.
+        self.source = remote.url if remote else None
+        with remote or nullcontext():
+            self._open(path, remote, cache)
+
+    def _open(self, path: Path | S3Export, remote: S3Export | None, cache: bool) -> None:
+        sources, self.warnings = remote.discover() if remote else discover(path)
         self._db = duckdb.connect()
         self._idle: list[duckdb.DuckDBPyConnection] = []  # cursors no request is using
         self._rankings: dict[tuple, list[str]] = {}
@@ -216,7 +225,8 @@ class Dataset:
         summary = None
         if cache:
             try:
-                summary = cache_dir() / (cache_key(sources) + ".duckdb")
+                key = remote.cache_key(sources) if remote else cache_key(sources)
+                summary = cache_dir() / (key + ".duckdb")
             except OSError:  # a source vanished: load it normally and skip the cache
                 summary = None
 
@@ -231,6 +241,8 @@ class Dataset:
             self.warnings.extend(saved["warnings"])
         else:
             found = len(self.warnings)
+            if remote:
+                remote.fetch(sources)
             try:
                 self._load(sources)
             except duckdb.Error as error:
@@ -439,6 +451,7 @@ class Dataset:
         return {
             "currency": self.currency,
             "files": self.file_count,
+            "source": self.source,
             "warnings": self.warnings,
             "tag_keys": self.tag_keys(),
             "measures": self.measures,

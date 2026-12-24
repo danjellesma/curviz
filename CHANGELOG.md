@@ -9,6 +9,9 @@ line or the cache format.
 
 ### Added
 
+- `curviz s3://bucket/path` opens an export straight from S3, with `--profile` and `--region`. It
+  needs the `s3` extra (`uvx "curviz[s3]" s3://…`). Only the files of the latest refresh are
+  downloaded, and they are deleted once summarized. An unchanged export reuses its cached summary.
 - Click a month in the Overview trend or a day in the Trends calendar to show only that
   period, and click a bar or table row in the movers cards to filter by it.
 - Click a resource to see its full ID, account, change and monthly costs. Filtering by its

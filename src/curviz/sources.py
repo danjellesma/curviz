@@ -31,11 +31,8 @@ def discover(path: Path) -> tuple[list[str], list[str]]:
     if _REMOTE.match(raw) and not path.exists():
         url = _REMOTE.sub(lambda m: m.group(1).lower() + "://", raw, count=1)
         raise LoadError(
-            f"{url} is a remote location; curviz reads local files only. Download the export "
-            f"first, for example: aws s3 sync {url} ./cur-export --exclude '*' --include '*.parquet' "
-            "--include '*Manifest.json', then run curviz on ./cur-export"
-            if url.lower().startswith("s3")
-            else f"{url} is a remote location; curviz reads local files only. Download it first."
+            f"{url} is a remote location; curviz reads local files and s3:// URLs only. "
+            "Download it first."
         )
     path = path.expanduser().resolve()
     if path.is_file():

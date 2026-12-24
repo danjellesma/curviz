@@ -8,6 +8,9 @@ license-files = ["LICENSE", "NOTICE", "THIRD_PARTY_LICENSES.txt"]
 requires-python = ">=3.12"
 dependencies = ["duckdb>=1.4.2"]
 
+[project.optional-dependencies]
+s3 = ["boto3>=1.35"]
+
 [project.urls]
 Homepage = "https://github.com/danjellesma/curviz"
 Issues = "https://github.com/danjellesma/curviz/issues"
@@ -36,4 +39,4 @@ only-include = [
 ]
 
 [dependency-groups]
-dev = ["pytest>=8.3.0"]
+dev = ["boto3>=1.35", "pytest>=8.3.0"]

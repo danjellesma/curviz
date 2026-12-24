@@ -625,13 +625,11 @@ def test_a_folder_of_folders_is_searched(tmp_path):
     assert report(Dataset(tmp_path, cache=False))["total"] == pytest.approx(3.0)
 
 
-@pytest.mark.parametrize("url", ["s3://my-bucket/cur/export", "https://example.com/x.parquet"])
+@pytest.mark.parametrize("url", ["gs://my-bucket/cur/export", "https://example.com/x.parquet"])
 def test_a_remote_path_says_to_download_first(url):
-    with pytest.raises(LoadError, match="curviz reads local files only") as error:
+    with pytest.raises(LoadError, match="curviz reads local files and s3:// URLs only") as error:
         discover(Path(url))
     assert url in str(error.value)
-    if url.startswith("s3"):
-        assert "aws s3 sync" in str(error.value)
 
 
 def test_a_corrupt_file_is_named(tmp_path):
