@@ -44,6 +44,7 @@ line or the cache format.
 - With a filter on, the Resources "Change" column and monthly trend ignored the filter for
   earlier months.
 - Tooltips no longer cover the bar they describe.
+- Opening an old link explains that it has expired instead of showing "bad token".
 - Drilling into the Breakdown treemap no longer leaves old labels on the chart.
 - Charts shrink with the window instead of overflowing it.
 - Numeric column headers line up with their values.

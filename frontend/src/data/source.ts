@@ -234,6 +234,15 @@ export interface DataSource {
   ): Promise<ValuesResult>;
 }
 
+/** Turn an API error response into a message the page can show the reader. */
+export function errorMessage(status: number, body: string): string {
+  if (status === 403) {
+    return "This link has expired. Open the link that curviz printed in your terminal.";
+  }
+  const text = body.trim();
+  return text || `${status}: open the link that curviz printed`;
+}
+
 export class HttpDataSource implements DataSource {
   constructor(private readonly token: string) {}
 
@@ -288,8 +297,7 @@ export class HttpDataSource implements DataSource {
     });
     if (!response.ok) {
       // The API answers with a plain-text reason (bad token, unknown measure, ...).
-      const text = (await response.text()).trim();
-      throw new Error(text || `${response.status}: open the link that curviz printed`);
+      throw new Error(errorMessage(response.status, await response.text()));
     }
     return (await response.json()) as T;
   }

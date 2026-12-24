@@ -1,6 +1,22 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { HttpDataSource } from "./source";
+import { errorMessage, HttpDataSource } from "./source";
+
+describe("errorMessage", () => {
+  it("explains an expired link on 403 instead of showing the raw token error", () => {
+    expect(errorMessage(403, "bad token")).toBe(
+      "This link has expired. Open the link that curviz printed in your terminal.",
+    );
+  });
+
+  it("keeps the API body for other errors", () => {
+    expect(errorMessage(400, "unknown measure 'bogus'")).toBe("unknown measure 'bogus'");
+  });
+
+  it("falls back to the link hint when the body is empty", () => {
+    expect(errorMessage(400, "   ")).toBe("400: open the link that curviz printed");
+  });
+});
 
 describe("HttpDataSource errors", () => {
   afterEach(() => {
