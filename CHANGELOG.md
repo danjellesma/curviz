@@ -48,6 +48,7 @@ line or the cache format.
 - Drilling into the Breakdown treemap no longer leaves old labels on the chart.
 - The demo's tag keys start with `user_`, as they do in a CUR 2.0 export.
 - Charts shrink with the window instead of overflowing it.
+- The demo's pricing terms for Spot, Savings Plans and tax match a CUR 2.0 export.
 - Numeric column headers line up with their values.
 
 ## [0.1.0] - 2026-12-20
