@@ -115,7 +115,7 @@ export default function App() {
               meta={meta}
               hiddenTabs={hidden}
             />
-          ) : (
+          ) : error ? null : (
             <div className="loading">Loading…</div>
           )}
         </section>
