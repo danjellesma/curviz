@@ -499,7 +499,8 @@ describe("excludedNote", () => {
 
     expect(note).toContain("Credit › c0 -$10");
     expect(note).toContain("and 4 more");
-    expect(note).toContain("They stay in the table.");
+    expect(note).toContain("Tiles and their totals leave out");
+    expect(note).toContain("The table includes them.");
     expect(note).not.toContain("c5");
   });
 });

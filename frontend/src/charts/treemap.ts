@@ -528,7 +528,7 @@ export function excludedNote(
     .join(", ");
   const more = excluded.length - NOTE_LEAVES;
   return (
-    `Not shown as tiles (zero or negative spend, such as credits): ${named}` +
-    `${more > 0 ? `, and ${more} more` : ""}. They stay in the table.`
+    `Tiles and their totals leave out zero and negative spend, such as credits: ${named}` +
+    `${more > 0 ? `, and ${more} more` : ""}. The table includes them.`
   );
 }
