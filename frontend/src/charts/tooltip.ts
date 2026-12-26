@@ -61,7 +61,8 @@ interface TooltipParam {
   axisValueLabel?: string;
   /**
    * The data item as the option gave it: `delta: true` marks its value as a change, `amount`
-   * replaces its value, `parts` lists the rows behind one bar that is drawn as their sum.
+   * replaces its value, `share` is its part of a whole the hovered item does not show, and
+   * `parts` lists the rows behind one bar that is drawn as their sum.
    */
   data?: unknown;
   dataIndex?: number;
@@ -73,6 +74,8 @@ interface TooltipRow {
   value: number;
   /** A change, not an amount: it reads with a sign and wears the diverging pair (§4.2). */
   delta: boolean;
+  /** Given by the data item; otherwise worked out from the rows when the context asks. */
+  share: number | null;
 }
 
 export function escapeHtml(value: string): string {
@@ -129,6 +132,11 @@ function amountOf(item: TooltipParam): number {
     return toNumber((data as { amount: unknown }).amount);
   }
   return toNumber(item.value);
+}
+
+function shareOf(data: unknown): number | null {
+  const share = (data as { share?: unknown } | null | undefined)?.share;
+  return typeof share === "number" && Number.isFinite(share) ? share : null;
 }
 
 /** One item per part for a bar that carries `parts`; every other item unchanged. */
@@ -206,6 +214,7 @@ export function tooltipHtml(params: unknown, ctx: TooltipContext = {}): string {
       name: (itemTrigger ? (item.seriesName ?? "") : (item.seriesName ?? item.name ?? "")) || "",
       value: amountOf(item),
       delta: isDelta(item.data),
+      share: shareOf(item.data),
     }))
     .filter((row) => row.value !== 0)
     .sort((a, b) => b.value - a.value);
@@ -217,7 +226,8 @@ export function tooltipHtml(params: unknown, ctx: TooltipContext = {}): string {
   const shown = capped ? rows.slice(0, MAX_ROWS - 1) : rows;
   const folded = capped ? rows.slice(MAX_ROWS - 1) : [];
 
-  const parts: string[] = [`<div class="curviz-tooltip-title">${title}</div>`];
+  // A chart with one unnamed category has no title to show.
+  const parts: string[] = title === "" ? [] : [`<div class="curviz-tooltip-title">${title}</div>`];
 
   if (rows.length === 0) {
     parts.push(`<div class="curviz-tooltip-row"><span class="curviz-tooltip-name">—</span></div>`);
@@ -227,7 +237,7 @@ export function tooltipHtml(params: unknown, ctx: TooltipContext = {}): string {
   const share = (value: number): number | null =>
     ctx.shares && total !== 0 ? value / total : null;
 
-  for (const row of shown) parts.push(moneyRow(row, ctx, share(row.value)));
+  for (const row of shown) parts.push(moneyRow(row, ctx, row.share ?? share(row.value)));
 
   if (folded.length > 0) {
     const moreTotal = folded.reduce((sum, row) => sum + row.value, 0);

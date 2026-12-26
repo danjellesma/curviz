@@ -10,7 +10,7 @@ import { useMemo, type ReactElement } from "react";
 import { useQueries } from "@tanstack/react-query";
 
 import type { EChartsOption } from "../charts/Chart";
-import { buildCoverageBarOption } from "../charts/coverage";
+import { buildCoverageBarOption, COVERAGE_TOOLTIP } from "../charts/coverage";
 import { overviewColors } from "../charts/overview";
 import { ChartCard } from "../components/ChartCard";
 import type { DataTableColumn } from "../components/table";
@@ -100,6 +100,7 @@ export function CoverageCard({
       option={option}
       emptyText={selected ? "No spend to cover for this selection." : "Loading coverage…"}
       height={1}
+      tooltip={COVERAGE_TOOLTIP}
       aria={{
         kind: "stacked bar",
         subject: `tagged and untagged spend for tag key ${tagKey}`,

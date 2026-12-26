@@ -2,15 +2,17 @@ import { describe, expect, it } from "vitest";
 
 import {
   buildCoverageBarOption,
+  COVERAGE_TOOLTIP,
   coverageLabel,
   coverageLabelColor,
 } from "./coverage";
 import { seriesColors } from "./palette";
+import { tooltipHtml } from "./tooltip";
 import { contrastRatio } from "./treemap";
 
 type Series = {
   name: string;
-  data: number[];
+  data: Array<{ value: number; share: number }>;
   label: { show: boolean; color: string; formatter: () => string };
   itemStyle: { borderRadius: unknown; color: string };
 };
@@ -48,12 +50,27 @@ describe("buildCoverageBarOption", () => {
   it("stacks tagged then untagged in one row, each labelled", () => {
     const { series } = build(750, 250);
     expect(series.map((s) => s.name)).toEqual(["Tagged", "Untagged"]);
-    expect(series.map((s) => s.data[0])).toEqual([750, 250]);
+    expect(series.map((s) => s.data[0].value)).toEqual([750, 250]);
     expect(series[0].label.formatter()).toContain("75%");
     expect(series[1].label.formatter()).toContain("25%");
     for (const segment of series) {
       expect(contrastRatio(segment.itemStyle.color, segment.label.color)).toBeGreaterThanOrEqual(4.5);
     }
+  });
+
+  it("shows each segment's color, amount and share in the tooltip, without an empty title", () => {
+    const [tagged, untagged] = build(750, 250).series.map((s) =>
+      tooltipHtml(
+        { name: "", seriesName: s.name, value: s.data[0].value, data: s.data[0] },
+        COVERAGE_TOOLTIP,
+      ),
+    );
+    expect(tagged).toContain("curviz-key-1");
+    expect(tagged).toContain(">$750<");
+    expect(tagged).toContain(">75%<");
+    expect(tagged).not.toContain("curviz-tooltip-title");
+    expect(untagged).toContain("curviz-key-other");
+    expect(untagged).toContain(">25%<");
   });
 
   it("hides the label of an empty segment and rounds the last visible end", () => {
