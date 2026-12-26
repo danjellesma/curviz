@@ -14,7 +14,7 @@
  *   filters by its group value, while an ungrouped chart and the folded "Other" series
  *   are ignored.
  */
-import { useMemo, type ReactElement } from "react";
+import { useCallback, useMemo, useState, type ReactElement } from "react";
 
 import type { ChartTooltipContext, EChartsOption } from "../charts/Chart";
 import { seriesColors } from "../charts/palette";
@@ -92,6 +92,11 @@ export function TimeSeriesCard({
     [groupKey],
   );
 
+  // What the legend switched off, for the totals above the bars. New data starts with all on.
+  const [legend, setLegend] = useState<{ data: QueryResult | undefined; hidden: string[] }>();
+  const hidden = legend && legend.data === data ? legend.hidden : undefined;
+  const changeLegend = useCallback((names: string[]) => setLegend({ data, hidden: names }), [data]);
+
   const input = useMemo<TimeSeriesInput>(
     () => ({
       periods,
@@ -103,9 +108,10 @@ export function TimeSeriesCard({
       kind: chartKind,
       dataZoom,
       labelFor,
+      hidden,
     }),
     // `theme` is a dependency so a light/dark switch repaints with the new palette.
-    [periods, series, ranking, currency, granularity, chartKind, dataZoom, labelFor, theme],
+    [periods, series, ranking, currency, granularity, chartKind, dataZoom, labelFor, hidden, theme],
   );
 
   const option = useMemo<EChartsOption | null>(
@@ -175,6 +181,7 @@ export function TimeSeriesCard({
         kind: chartKind === "bar" ? "stacked bar" : chartKind,
         subject: `${measure} over time${groupKey ? ` by ${groupKey}` : ""}, ${granularity} buckets`,
       }}
+      onLegendChange={changeLegend}
       onItemClick={clickable ? ({ seriesName }) => select(seriesName) : undefined}
       table={{
         columns,

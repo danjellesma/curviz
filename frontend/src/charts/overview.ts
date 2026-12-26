@@ -260,9 +260,6 @@ export function buildMonthlyTrendOption(input: MonthlyTrendInput): object {
 /** Bars of the totals chart are wider than a stacked one: there is one per month and no split. */
 const TOTALS_BAR_MAX_WIDTH = 56;
 
-/** Up to this many selected months get their total above the bar; more would be a wall of text. */
-export const MAX_LABELLED_MONTHS = 6;
-
 export interface MonthlyTotalsInput
   extends Pick<MonthlyTrendInput, "periods" | "series" | "currency" | "selected"> {
   colors: TotalsColors;
@@ -284,7 +281,6 @@ export function buildMonthlyTotalsOption(input: MonthlyTotalsInput): object {
     : null;
   const isSelected = (period: string): boolean =>
     span !== null && period >= span.from && period <= span.to;
-  const labelled = periods.filter(isSelected).length <= MAX_LABELLED_MONTHS;
 
   const months = [...periods];
 
@@ -332,12 +328,13 @@ export function buildMonthlyTotalsOption(input: MonthlyTotalsInput): object {
         type: "bar",
         barMaxWidth: Math.max(TOTALS_BAR_MAX_WIDTH, seriesBarMaxWidth(periods.length)),
         emphasis: { disabled: true },
+        // Every month has its total; where the chart is too narrow, ECharts drops the colliding ones.
         labelLayout: { hideOverlap: true },
         label: {
+          show: true,
           position: "top",
-          color: colors.text,
-          fontSize: 13,
-          fontWeight: 600,
+          color: colors.muted,
+          fontSize: 12,
           formatter: (params: unknown) =>
             formatMoneyCompact(numericValue((params as { value?: unknown })?.value), input.currency),
         },
@@ -351,7 +348,9 @@ export function buildMonthlyTotalsOption(input: MonthlyTotalsInput): object {
             color: isSelected(period) ? colors.selected : colors.rest,
             borderRadius: totals[index] < 0 ? [0, 0, 6, 6] : [6, 6, 0, 0],
           },
-          label: { show: labelled && isSelected(period) },
+          ...(isSelected(period)
+            ? { label: { color: colors.text, fontSize: 13, fontWeight: 600 } }
+            : {}),
         })),
       },
       {

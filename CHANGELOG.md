@@ -23,8 +23,10 @@ line or the cache format.
 ### Changed
 
 - New look: a navy header on every tab, and an Overview that opens with the total and its
-  monthly trend. The trend now shows one bar per month with the selected months highlighted; the
-  split by service is in the tooltip and the table.
+  monthly trend. The trend now shows one bar per month, each with its total, and the selected
+  months highlighted; the split by service is in the tooltip and the table.
+- The stacked bars in Explorer and Compute show their total, for up to 14 bars. Hiding a series in
+  the legend updates it.
 - Ranked lists (top services, accounts and tag values) have thinner bars with values lined up in
   a column, and the full row is clickable. On Overview they also show the change against the
   previous period.

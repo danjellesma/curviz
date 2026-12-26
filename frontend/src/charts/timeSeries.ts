@@ -10,6 +10,7 @@
  * - bars up to 32 px (wider for few periods, `seriesBarMaxWidth`), a 1 px surface border per segment (the 2 px gap) and a 4 px radius on the
  *   top non-zero segment of each period — decorations that switch off when the bars get
  *   too narrow to survive them (`decorateBars`, §4.3);
+ * - each stacked bar has its total above it while there are at most `MAX_LABELLED_BARS`;
  * - lines are 2 px with symbols only where a series has fewer than three non-zero points,
  *   so a sparse series stays visible while a dense one does not turn into a bead string;
  * - one unit for the value axis, fitted to the **stacked total** for the stacked forms and
@@ -21,7 +22,7 @@
  */
 import { spansYears } from "../lib/dates";
 import { OTHER } from "../data/pivot";
-import { formatPeriod, makeAxisMoneyFormatter } from "../lib/format";
+import { formatMoneyCompact, formatPeriod, makeAxisMoneyFormatter } from "../lib/format";
 import { axisInterval, axisMax, decorateBars, seriesBarMaxWidth } from "./options";
 import { colorFor, type Palette } from "./palette";
 
@@ -48,7 +49,12 @@ export interface TimeSeriesInput {
   dataZoom?: boolean;
   /** Optional display-name mapper for the legend; series names and colors stay raw. */
   labelFor?: (name: string) => string;
+  /** Series switched off in the legend; the totals above the bars leave them out. */
+  hidden?: readonly string[];
 }
+
+/** Up to this many bars get their total: 13 months, or the weeks of a quarter. */
+export const MAX_LABELLED_BARS = 14;
 
 /** The tooltip settings `tooltipContextFor` hands to `<Chart>`. */
 export interface TimeSeriesTooltip {
@@ -121,6 +127,16 @@ function topSegment(series: readonly TimeSeriesSeries[], index: number): number 
   return -1;
 }
 
+/**
+ * The segment that carries a period's total: the top one above zero, or the lowest one when
+ * the whole bar is below it. -1 for an empty bar.
+ */
+function labelSegment(series: readonly TimeSeriesSeries[], index: number): number {
+  const signs = series.map((entry) => Math.sign(entry.values[index] ?? 0));
+  const top = signs.lastIndexOf(1);
+  return top >= 0 ? top : signs.lastIndexOf(-1);
+}
+
 /** The ECharts option for one time series; see the module comment for the rules. */
 export function buildTimeSeriesOption(input: TimeSeriesInput): object {
   const ordered = orderSeries(input.series);
@@ -134,7 +150,15 @@ export function buildTimeSeriesOption(input: TimeSeriesInput): object {
   const axisMoney = makeAxisMoneyFormatter(maxAbs, { interval, currency: input.currency });
   const legend = names.length >= 2;
   const decorated = decorateBars(input.periods.length, input.width);
-  const tops = input.periods.map((_, index) => topSegment(ordered, index));
+  const hidden = new Set(input.hidden ?? []);
+  // A series switched off keeps its slot, but takes no part in what sits on top of a bar.
+  const visible = ordered.map((entry) =>
+    hidden.has(entry.name) ? { name: entry.name, values: [] } : entry,
+  );
+  const tops = input.periods.map((_, index) => topSegment(visible, index));
+  const labelled = input.kind === "bar" && input.periods.length <= MAX_LABELLED_BARS;
+  const totals = stackedTotals(visible);
+  const labelSlots = input.periods.map((_, index) => (labelled ? labelSegment(visible, index) : -1));
 
   const series = ordered.map((entry, slot) => {
     const color = colorFor(entry.name, input.ranking, input.colors);
@@ -144,6 +168,7 @@ export function buildTimeSeriesOption(input: TimeSeriesInput): object {
         type: "bar",
         stack: "spend",
         barMaxWidth: seriesBarMaxWidth(input.periods.length),
+        labelLayout: { hideOverlap: true },
         itemStyle: {
           color,
           borderColor: input.colors.surface,
@@ -156,6 +181,18 @@ export function buildTimeSeriesOption(input: TimeSeriesInput): object {
             borderWidth: decorated ? 1 : 0,
             borderRadius: decorated && tops[index] === slot ? [4, 4, 0, 0] : 0,
           },
+          ...(labelSlots[index] === slot
+            ? {
+                label: {
+                  show: true,
+                  position: value < 0 ? "bottom" : "top",
+                  color: input.colors.text,
+                  fontSize: 12,
+                  fontWeight: 600,
+                  formatter: () => formatMoneyCompact(totals[index] ?? 0, input.currency),
+                },
+              }
+            : {}),
         })),
       };
     }
@@ -175,12 +212,15 @@ export function buildTimeSeriesOption(input: TimeSeriesInput): object {
 
   return {
     animation: false,
-    grid: { left: 8, right: 16, top: legend ? 48 : 12, bottom: 8, containLabel: true },
+    grid: { left: 8, right: 16, top: legend ? 48 : labelled ? 26 : 12, bottom: 8, containLabel: true },
     legend: {
       show: legend,
       top: 0,
       type: "scroll",
       textStyle: { color: input.colors.text },
+      ...(hidden.size > 0
+        ? { selected: Object.fromEntries([...hidden].map((name) => [name, false])) }
+        : {}),
       ...(input.labelFor ? { formatter: (name: string) => input.labelFor!(name) } : {}),
     },
     tooltip: { trigger: "axis", axisPointer: { type: "shadow" } },

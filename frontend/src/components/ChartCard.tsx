@@ -27,7 +27,7 @@ export interface CardStateProps {
 
 export interface ChartCardProps<T>
   extends CardStateProps,
-    Pick<ChartProps, "height" | "tooltip" | "onItemClick" | "exportOption">,
+    Pick<ChartProps, "height" | "tooltip" | "onItemClick" | "onLegendChange" | "exportOption">,
     Pick<CardProps, "tone"> {
   title: string;
   subtitle: string;
@@ -63,6 +63,7 @@ export function ChartCard<T>({
   height,
   tooltip,
   onItemClick,
+  onLegendChange,
   table,
   tableNote,
   exportTable,
@@ -119,6 +120,7 @@ export function ChartCard<T>({
             height={height}
             tooltip={tooltip}
             onItemClick={onItemClick}
+            onLegendChange={onLegendChange}
             ariaLabel={chartAriaLabel({
               ...aria,
               range: aria.range === undefined ? formatRangeLabel(target.from, target.to) : aria.range,
