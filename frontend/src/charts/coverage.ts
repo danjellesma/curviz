@@ -21,6 +21,9 @@ export interface CoverageBarInput {
 export const TAGGED_LABEL = "Tagged";
 export const UNTAGGED_LABEL = "Untagged";
 
+/** Gives Tagged the key of slot 1; Untagged is not ranked, so it gets the "Other" gray. */
+export const COVERAGE_TOOLTIP = { ranking: [TAGGED_LABEL] };
+
 /** White or black text, whichever has the higher WCAG contrast on `background`. */
 export function coverageLabelColor(background: string): string {
   if (!parseHex(background)) return "#ffffff";
@@ -68,7 +71,7 @@ export function buildCoverageBarOption(input: CoverageBarInput): object {
         fontSize: 11,
         formatter: () => coverageLabel(segment.value, total, input.currency),
       },
-      data: [segment.value],
+      data: [{ value: segment.value, share: total > 0 ? segment.value / total : 0 }],
     })),
   };
 }
