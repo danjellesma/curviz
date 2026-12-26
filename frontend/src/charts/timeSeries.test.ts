@@ -4,6 +4,7 @@ import { seriesBarMaxWidth } from "./options";
 import type { Palette } from "./palette";
 import {
   buildTimeSeriesOption,
+  MAX_LABELLED_BARS,
   maxSeriesValue,
   maxStackedTotal,
   orderSeries,
@@ -41,6 +42,7 @@ interface BarSeriesShape {
   data: Array<{
     value: number;
     itemStyle: { borderColor: string; borderWidth: number; borderRadius: number | number[] };
+    label?: { show: boolean; position: string; formatter: () => string };
   }>;
 }
 
@@ -67,6 +69,7 @@ interface OptionShape {
     type: string;
     textStyle: { color: string };
     formatter?: (name: string) => string;
+    selected?: Record<string, boolean>;
   };
   tooltip: { trigger: string; axisPointer: { type: string } };
   xAxis: {
@@ -244,6 +247,50 @@ describe("buildTimeSeriesOption: bar", () => {
   });
 });
 
+describe("buildTimeSeriesOption: bar totals", () => {
+  /** The label of each period, with the series that carries it. */
+  const labels = (option: OptionShape): string[] =>
+    option.xAxis.data.map((_, index) =>
+      option.series
+        .filter((series) => series.data[index].label?.show)
+        .map((series) => {
+          const label = series.data[index].label!;
+          return `${series.name} ${label.position} ${label.formatter()}`;
+        })
+        .join(),
+    );
+
+  it("prints each bar's total once, on its top segment", () => {
+    expect(labels(shape())).toEqual(["Other top $16", "Other top $22", "Other top $3"]);
+  });
+
+  it("leaves out the series the legend switched off", () => {
+    const option = shape({ hidden: ["Other"] });
+    expect(labels(option)).toEqual(["B top $15", "A top $20", ""]);
+    expect(option.legend.selected).toEqual({ Other: false });
+    expect(option.series[1].data[0].itemStyle.borderRadius).toEqual([4, 4, 0, 0]);
+  });
+
+  it("puts the net total above the positive part, and below a bar that is all negative", () => {
+    const option = shape({
+      periods: ["2026-01-01", "2026-02-01"],
+      series: [
+        { name: "A", values: [10, -2] },
+        { name: "B", values: [-4, -3] },
+      ],
+    });
+    expect(labels(option)).toEqual(["A top $6", "B bottom -$5"]);
+  });
+
+  it("has none on a long axis or on lines", () => {
+    const count = MAX_LABELLED_BARS + 1;
+    const periods = Array.from({ length: count }, (_, i) => `2026-01-${String(i + 1).padStart(2, "0")}`);
+    const long = shape({ periods, series: [{ name: "A", values: periods.map(() => 1) }] });
+    expect(labels(long).every((label) => label === "")).toBe(true);
+    expect(shape({ kind: "line" }).series[0].data[0]).toBe(10);
+  });
+});
+
 describe("buildTimeSeriesOption: line and area", () => {
   it("draws 2 px lines with no stack", () => {
     const option = shape({ kind: "line" });
@@ -307,7 +354,7 @@ describe("buildTimeSeriesOption: axes, legend and zoom", () => {
   it("hides the legend for one series and scrolls it for two", () => {
     const one = shape({ series: [{ name: "A", values: [1, 2, 3] }] });
     expect(one.legend.show).toBe(false);
-    expect(one.grid.top).toBe(12);
+    expect(one.grid.top).toBe(26); // room for the total above a full-height bar
 
     const two = shape();
     expect(two.legend.show).toBe(true);

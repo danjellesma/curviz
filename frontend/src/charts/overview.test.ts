@@ -7,7 +7,6 @@ import {
   buildMoversBarOption,
   buildRankingBarOption,
   markAreaRange,
-  MAX_LABELLED_MONTHS,
   overviewColors,
   type OverviewColors,
 } from "./overview";
@@ -309,9 +308,9 @@ interface TotalsShape {
       value: number;
       parts: Array<{ name: string; value: number }>;
       itemStyle: { color: string };
-      label: { show: boolean };
+      label?: { color: string; fontWeight: number };
     }>;
-    label: { formatter: (params: unknown) => string };
+    label: { show: boolean; color: string; formatter: (params: unknown) => string };
   }>;
 }
 
@@ -332,25 +331,28 @@ describe("buildMonthlyTotalsOption", () => {
     expect(build().yAxis.max).toBe(25);
   });
 
-  it("highlights and labels only the months of the selected range", () => {
+  it("labels every month and highlights those of the selected range", () => {
     const { data, label } = build().series[0];
     expect(data.map((item) => item.itemStyle.color)).toEqual(["#4", "#4", "#5"]);
-    expect(data.map((item) => item.label.show)).toEqual([true, true, false]);
+    expect(label).toMatchObject({ show: true, color: "#2" });
+    expect(data.map((item) => item.label?.color)).toEqual(["#1", "#1", undefined]);
     expect(label.formatter({ value: 4_480_000 })).toBe("$4.48M");
     const format = build().xAxis[0].axisLabel.formatter;
     expect(format("2026-09-01")).toBe("{on|Sep 2026}");
     expect(format("2026-11-01")).toBe("Nov 2026");
   });
 
-  it("drops the labels when many months are selected, and highlights none outside the window", () => {
+  it("keeps the labels when every month is selected, and highlights none outside the window", () => {
     const series = [{ name: "A", values: MONTHS.map(() => 1) }];
     const all = build({
       periods: MONTHS,
       series,
       selected: { from: MONTHS[0], to: "2026-11-30" },
-    }).series[0].data;
-    expect(all.length).toBeGreaterThan(MAX_LABELLED_MONTHS);
-    expect(all.every((item) => item.itemStyle.color === "#4" && !item.label.show)).toBe(true);
+    }).series[0];
+    expect(all.label.show).toBe(true);
+    expect(all.data.every((item) => item.itemStyle.color === "#4" && item.label?.color === "#1")).toBe(
+      true,
+    );
 
     const none = build({ selected: { from: "2020-01-01", to: "2020-02-01" } }).series[0].data;
     expect(none.every((item) => item.itemStyle.color === "#5")).toBe(true);

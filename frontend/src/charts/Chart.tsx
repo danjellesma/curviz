@@ -86,6 +86,8 @@ export interface ChartProps {
   ariaLabel?: string;
   currency?: string;
   onItemClick?: (params: ChartClick) => void;
+  /** Receives the series that are switched off after a click in the legend. */
+  onLegendChange?: (hidden: string[]) => void;
   height?: ChartHeight;
   /** Holds the last render at 50% opacity while the next one loads (§3.2). */
   dimmed?: boolean;
@@ -128,7 +130,7 @@ function pageFontFamily(): string {
 }
 
 export const Chart = forwardRef<ChartHandle, ChartProps>(function Chart(
-  { option, exportOption, ariaLabel, currency = "USD", onItemClick, height, dimmed = false, tooltip },
+  { option, exportOption, ariaLabel, currency = "USD", onItemClick, onLegendChange, height, dimmed = false, tooltip },
   ref,
 ) {
   const containerRef = useRef<HTMLDivElement | null>(null);
@@ -303,6 +305,19 @@ export const Chart = forwardRef<ChartHandle, ChartProps>(function Chart(
       if (!chart.isDisposed()) chart.off("click", handler);
     };
   }, [onItemClick]);
+
+  useEffect(() => {
+    const chart = chartRef.current;
+    if (!chart || !onLegendChange) return;
+    const handler = (params: unknown) => {
+      const { selected } = params as { selected: Record<string, boolean> };
+      onLegendChange(Object.keys(selected).filter((name) => !selected[name]));
+    };
+    chart.on("legendselectchanged", handler);
+    return () => {
+      if (!chart.isDisposed()) chart.off("legendselectchanged", handler);
+    };
+  }, [onLegendChange]);
 
   const className = ["chart", heightClass(height), dimmed ? "chart-dimmed" : undefined]
     .filter(Boolean)
