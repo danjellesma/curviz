@@ -42,7 +42,7 @@ export interface ComputePlan {
   scopedState: ViewState;
   /** KPI strip: every purchase option, no period. */
   kpi: Partial<QuerySpec>;
-  /** Chart: the chosen group key, top 8 over the dataset ranking, auto bucket. */
+  /** Chart: the chosen group key, top 8 of the scope over the whole dataset, auto bucket. */
   series: Partial<QuerySpec>;
   /** Matrix: instance types by purchase option, no period, every pair. */
   matrix: Partial<QuerySpec>;
@@ -155,6 +155,9 @@ export function buildComputePlan(state: ViewState, meta: Meta): ComputePlan {
       granularity,
       top_n: COMPUTE_SERIES,
       rank_over: "dataset",
+      // Ranked inside the tab's own scope, so "(none)" and other services' instance types take
+      // no slot. Without the user's filters, so those never repaint the chart.
+      rank_filters: scopeFilters([]),
     },
     matrix: { group_by: ["instance_type", "purchase_option"] },
     groupBy,

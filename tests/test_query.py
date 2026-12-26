@@ -112,6 +112,7 @@ def test_parse_spec_round_trips_every_field():
         "granularity": "week",
         "top_n": 3,
         "rank_over": "selection",
+        "rank_filters": [{"key": "service", "op": "not_in", "values": ["AmazonS3"]}],
         "source": "daily",
     }
 
@@ -127,6 +128,7 @@ def test_parse_spec_round_trips_every_field():
     assert spec.granularity == "week"
     assert spec.top_n == 3
     assert spec.rank_over == "selection"
+    assert spec.rank_filters == (Filter("service", "not_in", ("AmazonS3",)),)
     assert spec.source == "daily"
 
 
@@ -146,6 +148,11 @@ BAD_SPECS = [
     pytest.param({"top_n": 3}, HAS, "top_n needs a group by", id="top-no-group"),
     pytest.param({"granularity": "year"}, HAS, "granularity must be one of", id="granularity"),
     pytest.param({"rank_over": "all"}, HAS, "rank_over must be", id="rank-over"),
+    pytest.param({"rank_filters": "x"}, HAS, "rank_filters must be a list", id="rank-filters"),
+    pytest.param({"rank_filters": [{"key": "nope", "op": "in", "values": ["x"]}]}, HAS,
+                 "unknown dimension 'nope'", id="rank-filter-key"),
+    pytest.param({"rank_filters": [{"key": "service", "op": "like", "values": ["x"]}]}, HAS,
+                 "filter op must be", id="rank-filter-op"),
     pytest.param({"source": "files"}, HAS, "source must be", id="source"),
     pytest.param({"group_by": "service"}, HAS, "group_by must be a list", id="group-not-list"),
     pytest.param({"group_by": ["service", "account", "region"]}, HAS, "at most 2 keys",
@@ -450,6 +457,17 @@ def test_dataset_ranking_ignores_filters_and_dates(tiny):
     narrowed = q(tiny, group_by=("service",), start=dt.date(2026, 7, 1),
                  end=dt.date(2026, 7, 1), rank_over="selection")
     assert narrowed["ranking"] == ["AmazonS3"]
+
+
+def test_rank_filters_scope_the_dataset_ranking_and_nothing_else(tiny):
+    scope = (Filter("service", "not_in", ("AmazonEC2",)),)
+
+    scoped = q(tiny, group_by=("service",), top_n=1, rank_filters=scope)
+    assert scoped["ranking"] == ["AmazonS3"]
+    # The rows still cover the whole selection: what the scope leaves out folds into Other.
+    assert {row[0]: row[1] for row in scoped["rows"]} == {"AmazonS3": 25.0, "Other": 120.0}
+    # The cached ranking of the unscoped query is a different one.
+    assert q(tiny, group_by=("service",))["ranking"] == ["AmazonEC2", "AmazonS3"]
 
 
 # --- credits, marketplace and dates --------------------------------------

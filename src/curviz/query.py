@@ -36,6 +36,8 @@ class QuerySpec:
     granularity: Literal["none", "day", "week", "month"] = "none"
     top_n: int | None = None
     rank_over: Literal["dataset", "selection"] = "dataset"
+    # Narrows the ranking, whatever `rank_over` is: a tab with a fixed scope ranks inside it.
+    rank_filters: tuple[Filter, ...] = ()
     source: Literal["daily", "resources"] = "daily"
 
 
@@ -247,12 +249,12 @@ def validate_spec(spec: QuerySpec, dataset_has: set[str], measures: list[str]) -
 
     for key in spec.group_by:
         check_key(key, dataset_has, spec.source)
-    for item in spec.filters:
+    for item in (*spec.filters, *spec.rank_filters):
         if not isinstance(item.key, str) or not item.key:
             raise ValueError("filter key must be a string")
         check_key(item.key, dataset_has, spec.source)
 
-    for item in spec.filters:
+    for item in (*spec.filters, *spec.rank_filters):
         if not isinstance(item.op, str) or item.op not in FILTER_OPS:
             raise ValueError("filter op must be 'in' or 'not_in'")
         values = item.values
@@ -291,23 +293,12 @@ def _date(raw: dict, name: str) -> dt.date | None:
     raise ValueError(f"{name} must be a date like 2026-07-01")
 
 
-def parse_spec(raw: dict, dataset_has: set[str], measures: list[str]) -> QuerySpec:
-    """Coerce a JSON-decoded object into a validated :class:`QuerySpec`."""
-    if not isinstance(raw, dict):
-        raise ValueError("the query must be an object")
-    for key in raw:
-        if key not in _SPEC_FIELDS:
-            raise ValueError(f"unknown option {key!r}")
-
-    measure = raw.get("measure")
-    if measure is not None and not isinstance(measure, str):
-        raise ValueError("measure must be a string")
-
-    filters_raw = raw.get("filters", [])
-    if not isinstance(filters_raw, list):
-        raise ValueError("filters must be a list")
+def _filters(raw: dict, name: str) -> tuple[Filter, ...]:
+    items = raw.get(name, [])
+    if not isinstance(items, list):
+        raise ValueError(f"{name} must be a list")
     filters: list[Filter] = []
-    for item in filters_raw:
+    for item in items:
         if not isinstance(item, dict):
             raise ValueError("each filter must be an object with key, op and values")
         for key in item:
@@ -321,6 +312,23 @@ def parse_spec(raw: dict, dataset_has: set[str], measures: list[str]) -> QuerySp
             raise ValueError("filter values must be a list of 1 to 500 strings")
         # op, its membership and the value count are checked by validate_spec.
         filters.append(Filter(key, item.get("op"), tuple(values)))
+    return tuple(filters)
+
+
+def parse_spec(raw: dict, dataset_has: set[str], measures: list[str]) -> QuerySpec:
+    """Coerce a JSON-decoded object into a validated :class:`QuerySpec`."""
+    if not isinstance(raw, dict):
+        raise ValueError("the query must be an object")
+    for key in raw:
+        if key not in _SPEC_FIELDS:
+            raise ValueError(f"unknown option {key!r}")
+
+    measure = raw.get("measure")
+    if measure is not None and not isinstance(measure, str):
+        raise ValueError("measure must be a string")
+
+    filters = _filters(raw, "filters")
+    rank_filters = _filters(raw, "rank_filters")
 
     group_by = raw.get("group_by", [])
     if not isinstance(group_by, list) or not all(isinstance(key, str) for key in group_by):
@@ -346,13 +354,14 @@ def parse_spec(raw: dict, dataset_has: set[str], measures: list[str]) -> QuerySp
         measure=measure,
         start=_date(raw, "start"),
         end=_date(raw, "end"),
-        filters=tuple(filters),
+        filters=filters,
         include_credits=toggles["include_credits"],
         include_marketplace=toggles["include_marketplace"],
         group_by=tuple(group_by),
         granularity=raw.get("granularity", "none"),
         top_n=top_n,
         rank_over=raw.get("rank_over", "dataset"),
+        rank_filters=rank_filters,
         source=raw.get("source", "daily"),
     )
     validate_spec(spec, dataset_has, measures)
@@ -375,7 +384,7 @@ def _selection_clauses(spec: QuerySpec) -> tuple[list[str], list]:
 
 
 def _ranking_clauses(spec: QuerySpec) -> tuple[list[str], list]:
-    """The ranking selection: toggles, and with ``selection`` also dates and filters."""
+    """The ranking selection: toggles and ``rank_filters``, with ``selection`` also dates and filters."""
     clauses: list[str] = []
     params: list = []
     if spec.source in DAILY_LIKE:
@@ -387,6 +396,9 @@ def _ranking_clauses(spec: QuerySpec) -> tuple[list[str], list]:
         texts, values = filter_clauses(spec.filters, spec.source)
         clauses.extend(texts)
         params.extend(values)
+    texts, values = filter_clauses(spec.rank_filters, spec.source)
+    clauses.extend(texts)
+    params.extend(values)
     return clauses, params
 
 

@@ -113,8 +113,20 @@ describe("buildComputePlan", () => {
       granularity: "month",
       top_n: COMPUTE_SERIES,
       rank_over: "dataset",
+      rank_filters: scopeFilters([]),
     });
     expect(plan.matrix).toEqual({ group_by: ["instance_type", "purchase_option"] });
+  });
+
+  it("ranks inside the tab's scope, whatever the user filters by", () => {
+    const plan = buildComputePlan(
+      view({ filters: [clause("instance_type", "in", ["m5.large"])] }),
+      meta(),
+    );
+    expect(plan.series.rank_filters).toEqual([
+      clause("service", "in", [EC2_SERVICE]),
+      clause("instance_type", "not_in", ["(none)"]),
+    ]);
   });
 
   it("uses the compute group-by key from the view state", () => {

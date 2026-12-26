@@ -60,6 +60,9 @@ export function normalizeSpec(spec: QuerySpec): QuerySpec {
   const rankOver = spec.rank_over ?? DEFAULTS.rank_over;
   if (rankOver !== DEFAULTS.rank_over) normalized.rank_over = rankOver;
 
+  const rankFilters = normalizeFilters(spec.rank_filters ?? []);
+  if (rankFilters.length) normalized.rank_filters = rankFilters;
+
   const source = spec.source ?? DEFAULTS.source;
   if (source !== DEFAULTS.source) normalized.source = source;
 
