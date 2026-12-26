@@ -55,6 +55,8 @@ Assignment rules:
 - **Color follows the entity, never its rank in the current view.** The server ranks series over
   the whole dataset for the chosen measure (`rank_over: "dataset"`); slot *n* goes to
   the *n*th entity in that ranking. A filter that removes entities must not repaint the rest.
+  A tab with a fixed scope (Compute) ranks inside it with `rank_filters`, which never holds the
+  user's own filters.
 - At most 8 named series per chart; the rest fold into **Other** (gray, always last in the stack
   and legend).
 - In the treemap, a named value without a slot wears one of eight outlined neutrals

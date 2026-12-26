@@ -492,14 +492,21 @@ class Dataset:
     def _ranking(self, spec: QuerySpec, column: str) -> list[str]:
         """Every value of the first group key, costliest first.
 
-        A ranking over the whole dataset ignores dates and filters, so the monthly rollup
+        A ranking over the whole dataset ignores dates and the selection's filters, so the monthly rollup
         answers it exactly, and it is kept: the same colors and top N are asked for constantly.
         """
         if spec.rank_over != "dataset":
             return [row[0] for row in self._rows(*build_ranking_sql(spec, column))]
         if spec.source == "daily":
             spec = replace(spec, source="monthly")
-        key = (spec.source, spec.group_by[0], column, spec.include_credits, spec.include_marketplace)
+        key = (
+            spec.source,
+            spec.group_by[0],
+            column,
+            spec.include_credits,
+            spec.include_marketplace,
+            spec.rank_filters,
+        )
         if key not in self._rankings:
             self._rankings[key] = [
                 row[0] for row in self._rows(*build_ranking_sql(spec, column))

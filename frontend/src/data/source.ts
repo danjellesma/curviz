@@ -87,6 +87,8 @@ export interface QuerySpec {
   /** 1..50; requires a group by. */
   top_n?: number | null;
   rank_over?: RankOver;
+  /** Narrows the ranking whatever `rank_over` is, for a tab with a fixed scope. */
+  rank_filters?: QueryFilter[];
   source?: QuerySource;
 }
 
