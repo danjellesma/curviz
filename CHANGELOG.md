@@ -39,6 +39,8 @@ line or the cache format.
   screens, and tabs are grouped.
 - Charts with few periods draw wider bars, and the movers charts no longer leave half the plot
   empty when every change goes the same way.
+- The note under the Breakdown treemap says that tile totals leave out credits and other negative
+  spend, which is why they can be higher than on other tabs.
 - Named Breakdown tiles without a series color no longer look like "Other".
 
 ### Fixed
