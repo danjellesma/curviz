@@ -265,6 +265,7 @@
   min-width: 0;
 }
 
+.report-main > .card,
 .report-block > .card {
   margin-top: 0;
 }

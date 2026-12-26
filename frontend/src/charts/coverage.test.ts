@@ -23,7 +23,7 @@ const build = (tagged: number, untagged: number) =>
 
 describe("coverageLabel", () => {
   it("prints the compact value and the share", () => {
-    expect(coverageLabel(1500, 2000)).toBe("$1.5K · 75%");
+    expect(coverageLabel(1500, 2000)).toBe("$1.50K · 75%");
     expect(coverageLabel(0, 0)).toContain("0%");
   });
 });

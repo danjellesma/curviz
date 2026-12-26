@@ -60,7 +60,7 @@ describe("signed money", () => {
     expect(formatMoneyExactSigned(-0)).toBe("$0.00");
     expect(formatMoneySmartSigned(38_551)).toBe("+$38,551");
     expect(formatMoneySmartSigned(-3.4)).toBe("-$3.40");
-    expect(formatMoneyCompactSigned(1_200)).toBe("+$1.2K");
+    expect(formatMoneyCompactSigned(1_200)).toBe("+$1.20K");
     expect(formatMoneyCompactSigned(-340)).toBe("-$340");
     expect(formatMoneyCompactSigned(0)).toBe("$0");
   });
@@ -99,8 +99,8 @@ describe("formatMoneySmart", () => {
   });
 
   it("compacts from a million up", () => {
-    expect(formatMoneySmart(1e9)).toBe("$1B");
-    expect(formatMoneySmart(-4.2e9)).toBe("-$4.2B");
+    expect(formatMoneySmart(1e9)).toBe("$1.00B");
+    expect(formatMoneySmart(-4.2e9)).toBe("-$4.20B");
   });
 
   it("keeps the tiny, boundary and non-finite edges", () => {
@@ -114,6 +114,8 @@ describe("formatMoneyCompact", () => {
   it("matches the §4.1 examples", () => {
     expect(formatMoneyCompact(12_300)).toBe("$12.3K");
     expect(formatMoneyCompact(1_230_000)).toBe("$1.23M");
+    expect(formatMoneyCompact(3_100_000)).toBe("$3.10M");
+    expect(formatMoneyCompact(469_000)).toBe("$469K");
     expect(formatMoneyCompact(987)).toBe("$987");
   });
 
@@ -121,7 +123,7 @@ describe("formatMoneyCompact", () => {
     expect(formatMoneyCompact(999.99)).toBe("$999.99");
     expect(formatMoneyCompact(12_345)).toBe("$12.3K");
     expect(formatMoneyCompact(0)).toBe("$0");
-    expect(formatMoneyCompact(-4.2e9)).toBe("-$4.2B");
+    expect(formatMoneyCompact(-4.2e9)).toBe("-$4.20B");
   });
 
   it("passes currency through and falls back for an unknown one", () => {

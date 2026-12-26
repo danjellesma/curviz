@@ -301,7 +301,7 @@ describe("buildMonthlyTrendOption", () => {
 });
 
 interface TotalsShape {
-  xAxis: Array<{ axisLabel: { formatter: (value: string) => string } }>;
+  xAxis: Array<{ axisLabel: { interval: number; formatter: (value: string) => string } }>;
   yAxis: { max: number };
   series: Array<{
     data: Array<{
@@ -370,6 +370,10 @@ describe("buildMonthlyTotalsOption", () => {
     expect(html).toContain(">$3<");
     expect(html).not.toContain("$25");
     expect(html).not.toContain("$28");
+  });
+
+  it("offers every month's name and leaves only colliding ones out", () => {
+    expect(build().xAxis[0].axisLabel).toMatchObject({ interval: 0, hideOverlap: true });
   });
 
   it("lists the services behind a bar in the shared tooltip", () => {
@@ -550,7 +554,7 @@ describe("buildMoversBarOption", () => {
 
   it("prints signed compact values", () => {
     const option = shape();
-    expect(option.series[0].label.formatter({ value: 1_200 })).toBe("+$1.2K");
+    expect(option.series[0].label.formatter({ value: 1_200 })).toBe("+$1.20K");
     expect(option.series[0].label.formatter({ value: -340 })).toBe("-$340");
   });
 });

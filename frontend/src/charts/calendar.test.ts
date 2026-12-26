@@ -96,8 +96,8 @@ describe("buildCalendarOption", () => {
   it("colors the ramp from the sequential steps with formatted money bounds", () => {
     expect(option.visualMap.inRange.color).toEqual(ramp);
     expect([option.visualMap.min, option.visualMap.max]).toEqual([0, 3400]);
-    expect(option.visualMap.text).toEqual(["$3.4K", "$0"]);
-    expect(option.visualMap.formatter(3400)).toBe("$3.4K");
+    expect(option.visualMap.text).toEqual(["$3.40K", "$0"]);
+    expect(option.visualMap.formatter(3400)).toBe("$3.40K");
     expect(option.visualMap.formatter(0)).toBe("$0");
   });
 
@@ -113,7 +113,7 @@ describe("buildCalendarOption", () => {
     expect(dayOption.series[0].data).toEqual([{ value: [0, 2, 1200], date: "2026-03-04" }]);
     expect(dayOption.xAxis.data).toEqual(["2026-03-02", "2026-03-09", "2026-03-16", "2026-03-23", "2026-03-30"]);
     expect(dayOption.xAxis.axisLabel.formatter("2026-03-02", 0)).toBe("Mar");
-    expect(dayOption.visualMap.text).toEqual(["$1.2K", "$0"]);
+    expect(dayOption.visualMap.text).toEqual(["$1.20K", "$0"]);
   });
 
   it("adds no columns to a span that fills the grid", () => {

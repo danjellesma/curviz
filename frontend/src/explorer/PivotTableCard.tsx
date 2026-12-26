@@ -49,7 +49,7 @@ export function PivotTableCard({ meta, title = "Cost table" }: PivotTableCardPro
   const subtitle = [
     measureLabel(state.measure),
     ...(groupKey === null ? [] : [`all ${groupColumnLabel(groupKey).toLowerCase()} values`]),
-    granularityLabel(granularity),
+    granularityLabel(granularity).toLowerCase(),
     formatRangeLabel(range.from, range.to),
   ].join(" · ");
   const [search, setSearch] = useState("");

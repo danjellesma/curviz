@@ -48,7 +48,7 @@ export function ExplorerChartCard({
       subtitle={[
         measure,
         groupLabel(plan.groupKey),
-        granularityLabel(plan.granularity),
+        granularityLabel(plan.granularity).toLowerCase(),
         formatRangeLabel(plan.range.from, plan.range.to),
       ].join(" · ")}
       onSelect={interactive ? select : undefined}

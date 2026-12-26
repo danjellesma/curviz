@@ -17,8 +17,8 @@ Examples are for `en-US`, `USD`.
 | Function | Where used | Rule | Examples |
 |---|---|---|---|
 | `formatMoneyExact(v)` | Tables, CSV-preview, `title` attributes | Always 2 decimals, grouped. If `0 < |v| < 0.005`, show `<$0.01` (or `-<$0.01` for negatives) | `$1,234,567.89`, `$0.42`, `<$0.01`, `$0.00` |
-| `formatMoneySmart(v)` | Tooltips, KPI subtitles | `|v| < 1,000`: 2 decimals. `1,000 ≤ |v| < 1,000,000`: 0 decimals, grouped. `|v| ≥ 1,000,000`: compact, 3 significant digits | `$999.99`, `$12,345`, `$1.23M`, `$45.6B` |
-| `formatMoneyCompact(v)` | KPI tiles, data labels on bars, treemap labels | `|v| < 1,000`: as `formatMoneySmart`. Else Intl `notation: "compact"`, `maximumSignificantDigits: 3` | `$12.3K`, `$1.23M`, `$987` |
+| `formatMoneySmart(v)` | Tooltips, KPI subtitles | `|v| < 1,000`: 2 decimals. `1,000 ≤ |v| < 1,000,000`: 0 decimals, grouped. `|v| ≥ 1,000,000`: compact, exactly 3 significant digits | `$999.99`, `$12,345`, `$1.23M`, `$45.6B` |
+| `formatMoneyCompact(v)` | KPI tiles, data labels on bars, treemap labels | `|v| < 1,000`: as `formatMoneySmart`. Else Intl `notation: "compact"` with exactly 3 significant digits | `$12.3K`, `$1.23M`, `$3.10M`, `$987` |
 | `makeAxisMoneyFormatter(maxAbs)` | Value axes | Choose **one** unit for the whole axis from `maxAbs`: `< 1K` none, `< 1M` K, `< 1B` M, else B. Choose decimals from the tick interval so adjacent ticks never print the same text (0 decimals unless the interval in that unit is < 1, then 1, then 2). If `maxAbs < 10`, use 2 decimals and no unit | ticks `$0 $50K $100K $150K`; `$0 $0.5M $1.0M $1.5M`; `$0.00 $2.50 $5.00` |
 | `formatPercent(p)` | Shares, deltas | `p` is a fraction. `|p| < 0.001` and `p ≠ 0`: `<0.1%`. `< 0.1`: 1 decimal. Else 0 decimals | `<0.1%`, `4.2%`, `37%` |
 | `formatDelta(v, p)` | KPI and mover rows | Signed money (`formatMoneySmart`) and signed percent, with `▲`/`▼` glyph. `p` is `null` when the base is 0: show `new` | `▲ $1,204 (+12%)`, `▼ $3.40 (−0.8%)`, `▲ $52 (new)` |
