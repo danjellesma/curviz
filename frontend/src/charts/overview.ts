@@ -300,6 +300,9 @@ export function buildMonthlyTotalsOption(input: MonthlyTotalsInput): object {
         axisTick: { show: false },
         axisLine: { lineStyle: { color: colors.line } },
         axisLabel: {
+          // ECharts picks its own interval from the raw text, markup included, and would skip
+          // months that fit. Labels that do collide are still hidden.
+          interval: 0,
           hideOverlap: true,
           rotate: 0,
           margin: 12,

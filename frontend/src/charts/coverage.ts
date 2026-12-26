@@ -32,7 +32,7 @@ export function coverageLabelColor(background: string): string {
     : "#000000";
 }
 
-/** "$1.2K · 82%" for a segment of `total`. */
+/** "$1.20K · 82%" for a segment of `total`. */
 export function coverageLabel(value: number, total: number, currency?: string): string {
   const share = total > 0 ? formatPercent(value / total) : formatPercent(0);
   return `${formatMoneyCompact(value, currency)} · ${share}`;

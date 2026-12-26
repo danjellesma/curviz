@@ -58,6 +58,9 @@ line or the cache format.
 - The Tag coverage tooltip uses the color of the bar and shows its share.
 - Drilling into the Breakdown treemap no longer leaves old labels on the chart.
 - The demo's tag keys start with `user_`, as they do in a CUR 2.0 export.
+- On a narrower window the Overview trend names every month that fits, the Commitments table fits
+  its card, and the numbers in a row of tiles stay in line.
+- Rounded amounts always have three digits ("$3.10M" next to "$3.25M").
 - Charts shrink with the window instead of overflowing it.
 - The demo's pricing terms for Spot, Savings Plans and tax match a CUR 2.0 export.
 - Numeric column headers line up with their values.

@@ -1821,6 +1821,16 @@ button:disabled {
   box-shadow: var(--shadow-sm);
 }
 
+/* A label that wraps must not push its number out of line with the other tiles. */
+.overview-kpis .stat-tile {
+  display: flex;
+  flex-direction: column;
+}
+
+.overview-kpis .stat-label {
+  margin-bottom: auto;
+}
+
 .overview-kpis .stat-value {
   margin-top: 6px;
   font-size: 1.75rem;
@@ -2166,6 +2176,7 @@ button:disabled {
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   font-size: 0.82rem;
   white-space: nowrap;
+  vertical-align: middle;
 }
 
 @media (prefers-reduced-motion: reduce) {

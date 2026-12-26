@@ -175,8 +175,13 @@ export function formatMoneyCompact(
   return compactMoney(v, currency, locale);
 }
 
+/** Always 3 significant digits, so "$3.10M" lines up with "$3.25M". */
 function compactMoney(value: number, currency: string, locale: string): string {
-  const options = { notation: "compact" as const, maximumSignificantDigits: 3 };
+  const options = {
+    notation: "compact" as const,
+    minimumSignificantDigits: 3,
+    maximumSignificantDigits: 3,
+  };
   const money = currencyFormatter(currency, locale, options);
   return money ? money.format(value) : numberFormatter(locale, options)(value);
 }

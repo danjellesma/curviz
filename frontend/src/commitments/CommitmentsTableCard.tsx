@@ -17,7 +17,7 @@ type Row = CommitmentsResult["commitments"][number];
 const ROW_LIMIT = 25;
 
 /** Characters of an ARN shown before the middle is cut. */
-export const ARN_CHARS = 36;
+export const ARN_CHARS = 28;
 
 export interface CommitmentsTableCardProps {
   rows: readonly Row[];

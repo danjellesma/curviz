@@ -68,6 +68,8 @@ export function TrendMoversCard({
   const previous = useSpecQuery(queries.comparison);
   const { currency, account_names: accountNames } = meta;
   const measure = measureLabel(state.measure);
+  // Only the first letter: a tag key keeps its case.
+  const dimensionPhrase = dimensionLabel.charAt(0).toLowerCase() + dimensionLabel.slice(1);
 
   const movers = useMemo(
     () =>
@@ -171,7 +173,7 @@ export function TrendMoversCard({
   return (
     <ChartCard
       title={title}
-      subtitle={`${measure} · ${dimensionLabel} · ${formatRangeLabel(queries.range.from, queries.range.to)} against ${comparisonLabel} (${comparedWith})`}
+      subtitle={`${measure} · by ${dimensionPhrase} · ${formatRangeLabel(queries.range.from, queries.range.to)} against ${comparisonLabel} (${comparedWith})`}
       exportCard="movers"
       {...cardState(current, previous)}
       currency={currency}
