@@ -1,4 +1,4 @@
-column,type,category,partition,in_legacy,seen_in_legacy_sample
+column,type,category,partition,in_legacy,in_legacy_parquet
 bill_bill_type,string,bill,false,true,true
 bill_billing_entity,string,bill,false,true,true
 bill_billing_period_end_date,timestamp,bill,false,true,true

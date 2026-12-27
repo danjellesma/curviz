@@ -29,8 +29,7 @@ Columns in both files:
 - `partition`: `true` for the partition key. That is `billing_period` in CUR 2.0, and `year`
   and `month` in legacy CUR.
 - `in_legacy` / `in_cur2`: whether the other format's list has a column of the same name.
-- `seen_in_legacy_sample`: whether the column is confirmed to appear in legacy CUR
-  Parquet files.
+- `in_legacy_parquet`: whether legacy CUR Parquet files have the column.
 
 The legacy list leaves out `resource_tags_user_*` and `cost_category_*` columns, because their
 names depend on each organization's tag keys and cost categories. It includes 10 AWS-generated
