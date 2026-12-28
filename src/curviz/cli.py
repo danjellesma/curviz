@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import sys
 import webbrowser
+from importlib.metadata import version
 from pathlib import Path
 
 from curviz.cache import cache_dir
@@ -38,6 +39,7 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--region", help="the AWS region to read an s3:// URL with")
     parser.add_argument("--port", type=int, default=0, help="default: any free port")
     parser.add_argument("--no-open", action="store_true", help="do not open a browser")
+    parser.add_argument("--version", action="version", version=f"curviz {version('curviz')}")
     return parser
 
 

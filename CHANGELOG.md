@@ -19,6 +19,7 @@ line or the cache format.
 - The Breakdown "Other" tile opens to show the values it holds.
 - "Compact rows", in a table's ⋯ menu, makes every table denser.
 - Keyboard shortcuts: `/` focuses the tab's search field, `f` opens "+ Filter".
+- `curviz --version` prints the installed version.
 
 ### Changed
 

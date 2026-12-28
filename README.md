@@ -92,6 +92,7 @@ curviz --demo          open generated demo data
   --no-cache           read the files again instead of using the cached summary
   --profile NAME       AWS profile for an s3:// URL
   --region NAME        AWS region for an s3:// URL
+  --version            print the version and exit
 ```
 
 ## What you see

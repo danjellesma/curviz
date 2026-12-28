@@ -1,5 +1,7 @@
 """``curviz --demo``: generate the demo export into the cache folder once, then reuse it."""
 
+from importlib.metadata import version
+
 import pytest
 
 from curviz import cli, demo
@@ -75,3 +77,10 @@ def test_help_lists_no_subcommands(capsys):
     out = capsys.readouterr().out
     for removed in ("summary <path>", "export <path>", "report <path>", "--template"):
         assert removed not in out
+
+
+def test_version_prints_the_installed_version(capsys):
+    with pytest.raises(SystemExit) as exit_info:
+        cli.main(["--version"])
+    assert exit_info.value.code == 0
+    assert capsys.readouterr().out == f"curviz {version('curviz')}\n"
