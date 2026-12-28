@@ -1,5 +1,8 @@
-blank_issues_enabled: true
+blank_issues_enabled: false
 contact_links:
   - name: Report a security vulnerability
     url: https://github.com/danjellesma/curviz/security/advisories/new
     about: Report security problems privately, not in a public issue.
+  - name: Supported inputs
+    url: https://github.com/danjellesma/curviz/blob/main/docs/INPUTS.md
+    about: Export layouts, required columns, reading from S3, and every error message.

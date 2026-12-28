@@ -1,0 +1,19 @@
+name: Question
+description: Ask how to use curviz, or raise something the other forms do not fit.
+labels: [question]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Do not attach or paste a real billing export**, or anything taken from one (screenshots
+        with real numbers, account IDs, resource IDs, bucket names, CSVs).
+
+        [Supported inputs](https://github.com/danjellesma/curviz/blob/main/docs/INPUTS.md) lists
+        the export layouts, the required columns and every error message.
+  - type: textarea
+    id: question
+    attributes:
+      label: Your question
+      description: What you are trying to do, and what you have tried so far.
+    validations:
+      required: true

@@ -6,9 +6,11 @@ body:
     attributes:
       value: |
         **Do not attach or paste a real billing export**, or anything taken from one (screenshots
-        with real numbers, account IDs, resource IDs, CSVs). Reproduce with `uv run curviz --demo`
-        or `tests/fixtures/` if you can, or describe the data's shape instead.
-        Security problems go to Security → Report a vulnerability, not here.
+        with real numbers, account IDs, resource IDs, bucket names, CSVs). Reproduce with
+        `uvx curviz --demo` if you can, or describe the data's shape instead.
+
+        Report security problems [privately](https://github.com/danjellesma/curviz/security/advisories/new),
+        not here.
   - type: textarea
     id: what
     attributes:
@@ -21,9 +23,19 @@ body:
     attributes:
       label: Steps to reproduce
       placeholder: |
-        1. uv run curviz --demo
+        1. uvx curviz --demo
         2. Open the Explorer tab
         3. ...
+    validations:
+      required: true
+  - type: input
+    id: command
+    attributes:
+      label: Command
+      description: >
+        The exact command you ran, with its options. Replace private folder, bucket and profile
+        names.
+      placeholder: curviz s3://BUCKET/cur/EXPORT --profile PROFILE
     validations:
       required: true
   - type: textarea
@@ -31,15 +43,31 @@ body:
     attributes:
       label: Input
       description: >
-        What you pointed curviz at (Parquet file, folder, CUR 2.0 export, CURGen run), roughly how
-        large, and any warnings on the Data tab. No real values, please.
+        What you pointed curviz at (demo data, Parquet file, folder, CUR 2.0 export, legacy CUR
+        export, CURGen run, or an export in S3), roughly how large, and any warnings on the Data
+        tab. No real values, please.
+  - type: textarea
+    id: output
+    attributes:
+      label: Terminal output
+      description: >
+        Any warnings or errors curviz printed, as text. Remove private paths, bucket names and
+        account IDs first.
+      render: text
   - type: input
     id: version
     attributes:
-      label: curviz version or commit
-      placeholder: git rev-parse --short HEAD
+      label: curviz version
+      description: >
+        Output of `curviz --version`. Version 0.1.0 does not have that option, so write 0.1.0 if
+        it is not recognized. From a clone, give the commit instead.
+      placeholder: 0.1.0
+    validations:
+      required: true
   - type: input
     id: env
     attributes:
       label: OS, Python and browser
       placeholder: macOS 15, Python 3.13, Firefox 140
+    validations:
+      required: true
