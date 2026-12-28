@@ -29,6 +29,9 @@ INSTALL_HINT = (
     "uvx \"curviz[s3]\" s3://…, or install it with: pip install \"curviz[s3]\""
 )
 
+# An access point stands in for the bucket. Its ARN holds a slash, or a colon, before the name.
+_ACCESS_POINT = re.compile(r"arn:[^:/]+:s3[^:/]*:[^:/]*:\d+:accesspoint[:/][^/]+", re.IGNORECASE)
+
 # Long and specific: leftovers matching it are deleted, and CURVIZ_CACHE_DIR may be a shared folder.
 _FOLDER_PREFIX = "curviz-s3-download-"
 _STALE_SECONDS = 24 * 60 * 60
@@ -54,11 +57,16 @@ class S3Object:
 
 
 def split_url(url: str) -> tuple[str, str]:
-    """The bucket and the key of an ``s3://`` URL.
+    """The bucket (or access point ARN) and the key of an ``s3://`` URL.
 
     A key may start with a slash: a legacy CUR whose prefix is "/" writes `s3://bucket//name/`.
     """
-    bucket, _, key = url[len("s3://") :].partition("/")
+    rest = url[len("s3://") :]
+    if access_point := _ACCESS_POINT.match(rest):
+        bucket = access_point.group()
+        key = rest[len(bucket) :].removeprefix("/")
+    else:
+        bucket, _, key = rest.partition("/")
     if not bucket:
         raise LoadError(f"{url} names no bucket; use s3://bucket/path/to/export")
     return bucket, key.rstrip("/")
@@ -255,6 +263,8 @@ class S3Export:
                     "no AWS credentials found. Sign in with the AWS CLI, "
                     "or name a profile with --profile"
                 )
+            elif isinstance(error, botocore.MissingDependencyException):
+                reason = INSTALL_HINT  # boto3 is there, but not the crt package of the extra
             elif (
                 isinstance(error, botocore.ClientError)
                 and error.response.get("Error", {}).get("Code") == "PreconditionFailed"
