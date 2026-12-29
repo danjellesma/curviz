@@ -342,7 +342,11 @@ class Dataset:
         # Extra cost measures, computed once per row in the billing view.
         self.measures = ["unblended"]
         extra: list[str] = []
-        if "line_item_net_unblended_cost" in columns:
+        # An account without discounts has the net columns too, NULL on every line. A net
+        # measure would then read as $0, so it is offered only when some line has a value.
+        if "line_item_net_unblended_cost" in columns and db.execute(
+            "select count(line_item_net_unblended_cost) > 0 from raw"
+        ).fetchone()[0]:
             self.measures.append("net")
             select.append("coalesce(line_item_net_unblended_cost, 0) as cost_net")
             extra.append("cost_net")
