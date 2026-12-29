@@ -56,6 +56,9 @@ SUMMED = {
     "public_on_demand_cost": "pricing_public_on_demand_cost",
 }
 
+# The columns that bound a line's billing period: its first instant, and the next period's.
+PERIOD_COLUMNS = ("bill_billing_period_start_date", "bill_billing_period_end_date")
+
 # The column naming a resource, for the monthly resource table (chunk 5.6).
 RESOURCE_COLUMN = "line_item_resource_id"
 
@@ -183,6 +186,21 @@ VALUES_LIMIT_DEFAULT = 50
 VALUES_LIMIT = (1, 200)
 
 
+def day_expression(types: dict[str, str]) -> str:
+    """The day a line counts on: its usage start date, kept inside its billing period.
+
+    Some Fee and Tax lines start after the period they are billed in. Counting them on the
+    period's last day keeps every month equal to its bill. `types` maps column to DuckDB type;
+    without usable period columns, or on a line where they are blank, the usage date stands.
+    """
+    day = "cast(line_item_usage_start_date as date)"
+    if any(not types.get(c, "").startswith(("TIMESTAMP", "DATE")) for c in PERIOD_COLUMNS):
+        return day
+    start, end = PERIOD_COLUMNS
+    # greatest and least skip NULLs.
+    return f"greatest(least({day}, cast({end} as date) - 1), cast({start} as date))"
+
+
 def monthly_routable(spec: QuerySpec, data_min: dt.date | None, data_max: dt.date | None) -> bool:
     """Whether the monthly rollup answers `spec` exactly as `daily` would (chunk 8.1).
 
@@ -306,7 +324,7 @@ class Dataset:
         terms.append("coalesce(line_item_product_code, '') = 'AWSMarketplace'")
 
         select = [
-            "cast(line_item_usage_start_date as date) as day",
+            f"{day_expression(types)} as day",
             f"{currency} as currency",
             "coalesce(nullif(line_item_product_code, ''), '(none)') as service",
             "(" + " or ".join(terms) + ") as marketplace",

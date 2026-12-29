@@ -146,7 +146,8 @@ formats.
     `reservation_effective_cost` holds the amortized value.
 - **Usage dates outside the billing period:** some `Fee` and `Tax` lines have a
   `line_item_usage_start_date` after their billing period ends. Monthly totals keyed on usage
-  date can therefore differ slightly from the invoice.
+  date can therefore differ from the invoice, so curviz keeps each line's day inside its
+  billing period.
 - **Marketplace product codes:** Marketplace lines (`bill_billing_entity = 'AWS Marketplace'`)
   use opaque product codes. Only `product_product_name` makes them readable.
 

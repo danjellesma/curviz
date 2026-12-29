@@ -260,6 +260,7 @@ drops the net measure. The Data tab in the web page shows what is available.
 | `product_instance_type` | Instance type dimension |
 | `pricing_term` | Pricing term dimension |
 | `bill_billing_entity` | Billing entity dimension; also marks AWS Marketplace spend |
+| `bill_billing_period_start_date`, `bill_billing_period_end_date` | Lines dated outside their billing period count on its first or last day, so a month matches its bill |
 | `resource_tags` | Tag keys and the Tags tab |
 | `line_item_usage_amount` | Usage amount (0 when missing) |
 | `pricing_public_on_demand_cost` | The Discounts tab, and savings on the Commitments tab |

@@ -53,6 +53,8 @@ line or the cache format.
   `product_region_code`, from the other columns that name it. These lines were under "(none)".
 - Empty values and missing values in an export now share one "(none)" group instead of showing as
   two.
+- Fees and taxes dated outside their billing period count in the month they are billed in, so a
+  month's total matches its bill.
 - With a filter on, the Resources "Change" column and monthly trend ignored the filter for
   earlier months.
 - The Compute chart shows the 8 largest EC2 instance types of the whole export. Usage without an instance type and
