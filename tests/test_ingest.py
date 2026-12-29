@@ -711,6 +711,39 @@ def test_legacy_flat_tags_warn(tmp_path):
     assert any("legacy CUR export" in w for w in dataset.warnings)
 
 
+@pytest.mark.parametrize("stamp", ["timestamp", "timestamptz"])
+@pytest.mark.parametrize(
+    "used, counted",
+    [
+        (dt.datetime(2026, 11, 15), dt.date(2026, 10, 31)),
+        (dt.datetime(2026, 9, 20), dt.date(2026, 10, 1)),
+        (dt.datetime(2026, 10, 31, 23), dt.date(2026, 10, 31)),
+    ],
+)
+def test_a_line_counts_inside_its_billing_period(tmp_path, stamp, used, counted):
+    def utc(day):
+        return day.replace(tzinfo=dt.timezone.utc) if stamp == "timestamptz" else day
+
+    types = {
+        **PLAIN,
+        "line_item_usage_start_date": stamp,
+        "bill_billing_period_start_date": stamp,
+        "bill_billing_period_end_date": stamp,
+    }
+    row = {
+        **plain_row(1.0),
+        "line_item_usage_start_date": utc(used),
+        "bill_billing_period_start_date": utc(dt.datetime(2026, 10, 1)),
+        "bill_billing_period_end_date": utc(dt.datetime(2026, 11, 1)),
+    }
+    blank = {**row, "bill_billing_period_start_date": None, "bill_billing_period_end_date": None}
+    write_parquet(tmp_path / "f.parquet", [row, blank], types)
+
+    days = Dataset(tmp_path)._rows("select day from daily")
+
+    assert sorted(days) == sorted({(counted,), (used.date(),)})
+
+
 def test_zero_rows_warn(tmp_path):
     write_parquet(tmp_path / "f.parquet", [], PLAIN)
     dataset = Dataset(tmp_path, cache=False)
