@@ -51,6 +51,8 @@ line or the cache format.
   two.
 - With a filter on, the Resources "Change" column and monthly trend ignored the filter for
   earlier months.
+- The unused part of a monthly reservation fee is spread over every day of the month. The last day
+  was left out.
 - The Compute chart shows the 8 largest EC2 instance types of the whole export. Usage without an instance type and
   other services' instance types no longer take two of those places.
 - Tooltips no longer cover the bar they describe.

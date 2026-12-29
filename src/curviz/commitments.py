@@ -36,11 +36,11 @@ SavingsPlanNegation offsets the on-demand cost shown on the covered line, and
 SavingsPlanUpfrontFee is the one-time payment that `effective_cost` already amortizes, so
 neither is a commitment row.
 
-Dates. A fee or usage line that spans several days (a monthly RIFee has
-usage start = first of the billing period and usage end = first of the next) is spread
-evenly over its days, so a date range that cuts a month takes its share of the fee. A
-line of one day or less, which is every hourly or daily Savings Plan line, stays on its
-usage start date.
+Dates. A fee or usage line that spans several days is spread evenly over the days it touches
+(a monthly RIFee starts on the first of the billing period and ends either at 23:59:59 on its
+last day or at midnight on the first of the next, which are the same days), so a date range
+that cuts a month takes its share of the fee. A line of one day or less, which is every
+hourly or daily Savings Plan line, stays on its usage start date.
 """
 
 from __future__ import annotations
@@ -145,8 +145,10 @@ def _lines_sql(kind: str, columns: set[str]) -> str:
     region = f"coalesce(nullif({region}, ''), '(none)')"
     if "line_item_usage_end_date" in columns:
         days = (
-            "greatest(1, least(" + str(MAX_SPREAD_DAYS) + ", date_diff('day', "
-            "cast(line_item_usage_start_date as date), cast(line_item_usage_end_date as date))))"
+            # The end is exclusive, so the last day is the one just before it.
+            "greatest(1, least(" + str(MAX_SPREAD_DAYS) + ", 1 + date_diff('day', "
+            "cast(line_item_usage_start_date as date), "
+            "cast(line_item_usage_end_date - interval 1 microsecond as date))))"
         )
     else:
         days = "1"
