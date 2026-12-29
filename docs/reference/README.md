@@ -40,7 +40,7 @@ is not listed.
 
 | | CUR 2.0 | Legacy CUR |
 |---|---|---|
-| Tags | one `resource_tags` map. Every key is `user_` + the tag key (`user_team`), lowercase, with no `:`; rows without tags have `{}`, never NULL | one flat column per key: `resource_tags_user_team` |
+| Tags | one `resource_tags` map. A key is `user_` + the tag key (`user_team`), or `aws_` + the key for AWS-generated tags; rows without tags have `{}`, never NULL | one flat column per key: `resource_tags_user_team` |
 | Cost categories | one `cost_category` map | one flat `cost_category_*` column per category |
 | Discounts | `discount` map, plus flat `discount_total_discount` and `discount_bundled_discount` | flat `discount_*` columns (`edp`, `private_rate`, `ri_volume`, `bundled`, `total`) |
 | Product attributes | 21 fixed flat `product_*` columns (below), the rest in the `product` map | every attribute is a flat `product_*` column (334 in this list) |
@@ -71,8 +71,8 @@ Types are the same in both formats:
 - Commitment start and end times are ISO 8601 `string` values: `reservation_start_time`,
   `savings_plan_end_time` and the like.
 - Unit counts are `string`: `reservation_number_of_reservations`, `*_units`.
-- Line item and billing period dates are `timestamp`. In Parquet they are UTC-adjusted
-  INT64 values, which DuckDB reads as `TIMESTAMP WITH TIME ZONE`.
+- Line item and billing period dates are `timestamp`, holding UTC values. Only legacy Parquet
+  marks them as UTC-adjusted (see below).
 
 ## CUR 2.0 format notes
 
