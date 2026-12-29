@@ -46,6 +46,8 @@ line or the cache format.
 
 ### Fixed
 
+- The net measure is no longer offered, as $0, for an account without discounts, whose export has
+  the net columns but no values in them.
 - Changes show a plus sign for increases in the Resources and movers tables and tooltips.
 - Empty values and missing values in an export now share one "(none)" group instead of showing as
   two.

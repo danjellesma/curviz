@@ -352,6 +352,13 @@ def test_net_cost_is_used_when_present(tmp_path):
     assert report(dataset, measure="net")["total"] == pytest.approx(8.0)
 
 
+def test_net_cost_is_not_offered_when_its_column_is_empty(tmp_path):
+    types = {**PLAIN, "line_item_net_unblended_cost": "double"}
+    write_parquet(tmp_path / "f.parquet", [plain_row(10.0)], types)
+
+    assert Dataset(tmp_path).measures == ["unblended"]
+
+
 def test_measure_is_picked_for_breakdowns_and_days(tmp_path):
     types = {**PLAIN, "line_item_net_unblended_cost": "double"}
     rows = [

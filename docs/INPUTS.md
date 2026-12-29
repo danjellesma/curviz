@@ -244,8 +244,8 @@ column types.
 All other columns are optional. A missing optional column is never an error; it hides only
 what depends on it. Most give a warning (for example "No product_region_code column, so region
 is hidden."). Three are silent: a missing `line_item_usage_amount` or
-`pricing_public_on_demand_cost` counts as 0, and a missing `line_item_net_unblended_cost` drops
-the net measure. The Data tab in the web page shows what is available.
+`pricing_public_on_demand_cost` counts as 0, and a missing or empty `line_item_net_unblended_cost`
+drops the net measure. The Data tab in the web page shows what is available.
 
 | Column | Unlocks |
 | --- | --- |
@@ -263,7 +263,7 @@ the net measure. The Data tab in the web page shows what is available.
 | `resource_tags` | Tag keys and the Tags tab |
 | `line_item_usage_amount` | Usage amount (0 when missing) |
 | `pricing_public_on_demand_cost` | The Discounts tab, and savings on the Commitments tab |
-| `line_item_net_unblended_cost` | The net measure; net amortized uses it too |
+| `line_item_net_unblended_cost` | The net measure, when at least one line has a value; net amortized uses it too |
 | `line_item_resource_id` | The Resources tab |
 | `line_item_currency_code` | The currency; when missing, curviz assumes USD |
 | Savings Plan and reservation columns | The Commitments tab, and exact amortized costs |

@@ -46,7 +46,7 @@ is not listed.
 | Product attributes | 21 fixed flat `product_*` columns (below), the rest in the `product` map | every attribute is a flat `product_*` column (334 in this list) |
 | Account names | `bill_payer_account_name`, `line_item_usage_account_name` | none |
 | Only in this format | `savings_plan_instance_type_family`, `reservation_availability_zone`, `product_instancesku` | `product_region`, `product_product_name`, `product_servicename` and the other flat attributes |
-| Column set | expected to be fixed every month (not verified) | changes from month to month (see below) |
+| Column set | fixed: every file has the same columns every month, and an unused one is NULL on every line | changes from month to month (see below) |
 | Layout | `data/BILLING_PERIOD=YYYY-MM/…`, manifest in `metadata/BILLING_PERIOD=…/` listing `dataFiles` (from curviz's loader, not from these references) | `<prefix>/year=YYYY/month=M/*.parquet`, manifest in `<YYYYMMDD-YYYYMMDD>/<report>-Manifest.json` with `reportKeys` and a typed `columns` list |
 
 The 21 flat `product_*` columns in CUR 2.0 are:
@@ -84,6 +84,8 @@ CUR 2.0.
   `pricing_purchase_option` and the other string columns are NULL. The exception is
   the `reservation_*` unit-count string columns, which can hold `''`. Code that reads both formats has to treat `''`
   and NULL as the same thing.
+- **Net columns are always there.** The `*_net_*` columns are NULL on every line of an account
+  without discounts, so having the column does not mean having net costs.
 - **Maps are never NULL.** `resource_tags`, `cost_category` and `discount` are `{}` when empty.
 - **Timestamps have no time zone.** DuckDB reads the line item and billing period dates as
   plain `TIMESTAMP` (UTC wall-clock values), where legacy Parquet gives `TIMESTAMP WITH TIME
