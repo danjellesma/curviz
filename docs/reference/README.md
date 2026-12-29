@@ -144,6 +144,8 @@ formats.
   - `bill_bill_type` values: `Anniversary`, `Purchase`, `Refund`.
   - `DiscountedUsage` has an unblended cost of 0. The reservation's cost is in `RIFee`, and
     `reservation_effective_cost` holds the amortized value.
+  - A monthly `RIFee` line ends at 23:59:59 on the last day of the period, not at midnight on the
+    first of the next.
 - **Usage dates outside the billing period:** some `Fee` and `Tax` lines have a
   `line_item_usage_start_date` after their billing period ends. Monthly totals keyed on usage
   date can therefore differ from the invoice, so curviz keeps each line's day inside its

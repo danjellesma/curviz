@@ -136,6 +136,28 @@ def test_monthly_fee_is_spread_over_its_days(dataset):
     assert unused == pytest.approx(9.3)
 
 
+@pytest.mark.parametrize(
+    "start, end, days",
+    [
+        ("2026-07-01T00:00:00", "2026-07-31T23:59:59", 31),
+        ("2026-07-01T00:00:00", "2026-08-01T00:00:00", 31),
+        ("2026-07-10T09:30:00", "2026-07-31T23:59:59", 22),
+        ("2026-07-01T23:00:00", "2026-07-02T00:00:00", 1),
+    ],
+)
+def test_a_fee_covers_every_day_it_touches(tmp_path, start, end, days):
+    fee = {
+        **row("2026-07-01", "AmazonRDS", "RIFee", reservation_reservation_a_r_n=RI1,
+              reservation_unused_recurring_fee=31.0),
+        "line_item_usage_start_date": dt.datetime.fromisoformat(f"{start}+00:00"),
+        "line_item_usage_end_date": dt.datetime.fromisoformat(f"{end}+00:00"),
+    }
+    dataset = Dataset(write_export(tmp_path, [fee], TYPES), cache=False)
+    found, unused = dataset._rows("select count(*), sum(unused_cost) from commitment_daily")[0]
+    assert found == days
+    assert unused == pytest.approx(31.0)
+
+
 # --- one test per formula --------------------------------------------------
 
 
