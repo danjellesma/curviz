@@ -25,6 +25,7 @@ from curviz.query import (
     check_key,
     dimension_expression,
     literal,
+    region_sources,
     validate_spec,
 )
 from curviz.s3 import S3Export
@@ -282,7 +283,8 @@ class Dataset:
             f"create view raw as select * from read_parquet([{listing}], "
             "union_by_name = true, hive_partitioning = false)"
         )
-        columns = {row[0] for row in db.execute("describe raw").fetchall()}
+        types = {row[0]: row[1] for row in db.execute("describe raw").fetchall()}
+        columns = set(types)
         if not db.execute("select count(*) from raw").fetchone()[0]:
             self.warnings.append("The files hold no line items, so every total is 0.")
 
@@ -311,8 +313,12 @@ class Dataset:
             "line_item_unblended_cost as cost",
         ]
         self.has = set()
+        region = region_sources(types)
         for name, source in OPTIONAL.items():
-            if source in columns:
+            if name == "region" and region:
+                self.has.add(name)
+                value = f"coalesce({', '.join(region)}, '(none)')"
+            elif source in columns:
                 self.has.add(name)
                 if name == "tags":
                     value = source
@@ -398,7 +404,7 @@ class Dataset:
             )
 
         # Savings Plan and reservation rows, when the export has the columns of their formulas.
-        table = commit.build_table_sql(columns)
+        table = commit.build_table_sql(types)
         if table is None:
             self.warnings.append(
                 "No Savings Plan or reservation commitment columns, so the Commitments tab is hidden."

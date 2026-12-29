@@ -49,6 +49,8 @@ line or the cache format.
 - The net measure is no longer offered, as $0, for an account without discounts, whose export has
   the net columns but no values in them.
 - Changes show a plus sign for increases in the Resources and movers tables and tooltips.
+- Region is filled in for data transfer, global services and other lines without
+  `product_region_code`, from the other columns that name it. These lines were under "(none)".
 - Empty values and missing values in an export now share one "(none)" group instead of showing as
   two.
 - With a filter on, the Resources "Change" column and monthly trend ignored the filter for

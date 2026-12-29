@@ -398,6 +398,42 @@ def test_null_and_empty_dimensions_share_one_none_group(tmp_path):
     assert terms[0][0] == "(none)" and terms[0][1] == pytest.approx(7.0)
 
 
+REGIONS = {
+    "product_region_code": "varchar",
+    "product": "map(varchar, varchar)",
+    "product_region": "varchar",
+    "product_from_region_code": "varchar",
+    "product_to_region_code": "varchar",
+}
+
+
+@pytest.mark.parametrize(
+    "values, expected",
+    [
+        ({"product_region_code": "us-east-1", "product": {"region": "eu-west-1"}}, "us-east-1"),
+        ({"product": {"region": "global"}, "product_from_region_code": "us-east-1"}, "global"),
+        ({"product_region_code": "", "product_region": "us-west-2"}, "us-west-2"),
+        ({"product": {}, "product_from_region_code": "a", "product_to_region_code": "b"}, "a"),
+        ({"product_from_region_code": "", "product_to_region_code": "b"}, "b"),
+        ({"product": {"product_name": "Tax"}}, "(none)"),
+    ],
+)
+def test_a_blank_region_code_falls_back(tmp_path, values, expected):
+    write_parquet(tmp_path / "f.parquet", [{**plain_row(1.0), **values}], {**PLAIN, **REGIONS})
+
+    assert report(Dataset(tmp_path))["breakdowns"]["region"] == [{"name": expected, "cost": 1.0}]
+
+
+def test_region_works_without_product_region_code(tmp_path):
+    types = {**PLAIN, "product_region": "varchar"}
+    write_parquet(tmp_path / "f.parquet", [{**plain_row(1.0), "product_region": "us-west-2"}], types)
+
+    dataset = Dataset(tmp_path)
+
+    assert "region" in dataset.has
+    assert not any("product_region_code" in w for w in dataset.warnings)
+
+
 # --- credits and marketplace ----------------------------------------------
 
 TOGGLE_TYPES = {
