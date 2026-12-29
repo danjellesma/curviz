@@ -120,6 +120,25 @@ def period_expression(source: str, granularity: str) -> str:
     return f"date_trunc('{unit}', {column})::date"
 
 
+def region_sources(types: dict[str, str]) -> list[str]:
+    """SQL for each place a line can name its region, best first; NULL where it is blank.
+
+    `product_region_code` is blank on many usage lines, such as data transfer and global
+    services. The product's `region` attribute (a key of the `product` map in CUR 2.0, a
+    column in legacy CUR) and the ends of a transfer name it there. `types` maps the
+    export's columns to their DuckDB types.
+    """
+    found = []
+    if "product_region_code" in types:
+        found.append("nullif(product_region_code, '')")
+    if types.get("product", "").startswith("MAP"):
+        found.append("nullif(product['region'], '')")
+    for column in ("product_region", "product_from_region_code", "product_to_region_code"):
+        if column in types:
+            found.append(f"nullif({column}, '')")
+    return found
+
+
 def dimension_expression(key: str, source: str) -> tuple[str, list]:
     """The SQL expression for a group/filter key, plus its params (a tag key)."""
     if key.startswith(TAG_PREFIX):

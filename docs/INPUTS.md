@@ -252,7 +252,7 @@ the net measure. The Data tab in the web page shows what is available.
 | `line_item_usage_account_id` | Account dimension |
 | `line_item_usage_account_name` | Account name dimension |
 | `bill_payer_account_id` | Payer account dimension |
-| `product_region_code` | Region dimension |
+| `product_region_code` | Region dimension. Where it is blank or missing, curviz uses the product's `region` attribute (`product['region']`, or `product_region` in legacy CUR), then `product_from_region_code`, then `product_to_region_code`. The value can be `global` |
 | `line_item_line_item_type` | Charge type and purchase option dimensions; the amortized and net amortized measures |
 | `line_item_usage_type` | Usage type dimension |
 | `line_item_operation` | Operation dimension |

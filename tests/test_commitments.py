@@ -364,3 +364,16 @@ def test_demo_numbers_are_ratios(demo_dataset):
         "demo commitments:",
         {k: round(result["total"][k], 4) for k in ("utilization", "coverage", "savings")},
     )
+
+
+def test_region_falls_back_as_it_does_in_daily(tmp_path):
+    types = {**TYPES, "product": "map(varchar, varchar)", "savings_plan_region": "varchar"}
+    covered = row("2026-07-01", "AWSLambda", "SavingsPlanCoveredUsage",
+                  savings_plan_savings_plan_a_r_n=SP1, product_region_code=None,
+                  product={"region": "eu-west-1"}, savings_plan_region="Any")
+    fee = row("2026-07-01", "ComputeSavingsPlans", "SavingsPlanRecurringFee",
+              savings_plan_savings_plan_a_r_n=SP1, product_region_code=None,
+              savings_plan_region="Any")
+    dataset = Dataset(write_export(tmp_path, [covered, fee], types), cache=False)
+    rows = dataset._rows("select is_fee, region from commitment_daily order by 1")
+    assert rows == [(False, "eu-west-1"), (True, "Any")]

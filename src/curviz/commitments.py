@@ -47,7 +47,14 @@ from __future__ import annotations
 
 from collections.abc import Callable
 
-from curviz.query import Filter, QuerySpec, date_clauses, filter_clauses, period_expression
+from curviz.query import (
+    Filter,
+    QuerySpec,
+    date_clauses,
+    filter_clauses,
+    period_expression,
+    region_sources,
+)
 
 KINDS = ("savings_plan", "reservation")
 
@@ -96,8 +103,10 @@ def _number(columns: set[str], name: str) -> str:
     return f"coalesce({name}, 0)" if name in columns else "0"
 
 
-def _lines_sql(kind: str, columns: set[str]) -> str:
+def _lines_sql(kind: str, types: dict[str, str]) -> str:
     """The rows of one kind, one per source line, before spreading over days."""
+    columns = set(types)
+    regions = region_sources(types)  # the same order as the region dimension of `daily`
     covered, fee = COVERED_TYPES[kind], FEE_TYPES[kind]
     od = _number(columns, "pricing_public_on_demand_cost")
     if kind == "savings_plan":
@@ -108,7 +117,7 @@ def _lines_sql(kind: str, columns: set[str]) -> str:
             "greatest(coalesce(savings_plan_total_commitment_to_date, 0)"
             " - coalesce(savings_plan_used_commitment, 0), 0)"
         )
-        region = _text(columns, "product_region_code", "savings_plan_region")
+        regions.append(_text(columns, "savings_plan_region"))
         family = _text(columns, "savings_plan_instance_type_family")
         term = _text(columns, "savings_plan_purchase_term")
         offering = _text(columns, "savings_plan_offering_type")
@@ -120,7 +129,6 @@ def _lines_sql(kind: str, columns: set[str]) -> str:
             "greatest(coalesce(reservation_unused_amortized_upfront_fee_for_billing_period, 0)"
             " + coalesce(reservation_unused_recurring_fee, 0), 0)"
         )
-        region = _text(columns, "product_region_code")
         family = _text(columns, "product_instance_family")
         # The lease length when the export has it, else the whole years between the
         # reservation's start and end time (a 1 or 3 year term; anything else is blank).
@@ -142,7 +150,7 @@ def _lines_sql(kind: str, columns: set[str]) -> str:
         "line_item_usage_account_id" in columns
     ) else "'(none)'"
     service = "coalesce(nullif(line_item_product_code, ''), '(none)')"
-    region = f"coalesce(nullif({region}, ''), '(none)')"
+    region = "coalesce(" + ", ".join(f"nullif({r}, '')" for r in regions + ["''"]) + ", '(none)')"
     if "line_item_usage_end_date" in columns:
         days = (
             "greatest(1, least(" + str(MAX_SPREAD_DAYS) + ", date_diff('day', "
@@ -183,12 +191,15 @@ def available_kinds(columns: set[str]) -> list[str]:
     return kinds
 
 
-def build_table_sql(columns: set[str]) -> str | None:
-    """`create table commitment_daily ...` over the `raw` view, or None with no kind."""
-    kinds = available_kinds(columns)
+def build_table_sql(types: dict[str, str]) -> str | None:
+    """`create table commitment_daily ...` over the `raw` view, or None with no kind.
+
+    `types` maps the export's columns to their DuckDB types.
+    """
+    kinds = available_kinds(set(types))
     if not kinds:
         return None
-    union = "\n      union all\n".join(_lines_sql(kind, columns) for kind in kinds)
+    union = "\n      union all\n".join(_lines_sql(kind, types) for kind in kinds)
     return (
         "create table commitment_daily as\n"
         "select cast(first_day + t.k::integer as date) as day,\n"
