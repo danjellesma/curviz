@@ -9,7 +9,19 @@ import { ViewStateProvider } from "./state/ViewStateProvider";
 import { installPrintListeners } from "./lib/print";
 import { loadPageFont } from "./lib/font";
 import { initTheme } from "./theme";
+// The order decides ties between rules of equal weight: general rules first, print last.
 import "./theme.css";
+import "./styles/base.css";
+import "./styles/controls.css";
+import "./styles/messages.css";
+import "./styles/header.css";
+import "./styles/cards.css";
+import "./styles/filterBar.css";
+import "./styles/menus.css";
+import "./styles/tables.css";
+import "./styles/charts.css";
+import "./styles/overview.css";
+import "./styles/tabs.css";
 import "./print.css";
 
 // Set <html data-theme> before React renders so the first paint matches.

@@ -1,6 +1,7 @@
 /*
- * Data table details on top of theme.css: header alignment and the compact density. theme.css
- * loads after the component stylesheets, so every rule here needs the higher specificity.
+ * Data table details on top of styles/tables.css: header alignment and the compact density.
+ * `styles/` loads after the component stylesheets, so every rule here needs the higher
+ * specificity.
  */
 
 /* The sort arrow has a fixed box whether or not it is drawn, so sorting never moves a header. */

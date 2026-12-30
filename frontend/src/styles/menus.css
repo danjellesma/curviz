@@ -1,0 +1,288 @@
+/* The popovers of the filter row: the date range and "+ Filter". */
+
+.date-range {
+  position: relative;
+  display: inline-block;
+}
+
+.date-range-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.date-range-caret {
+  display: inline-flex;
+  color: var(--muted);
+  line-height: 1;
+}
+
+.date-range-popover {
+  position: absolute;
+  z-index: 30;
+  top: calc(100% + 6px);
+  left: 0;
+  /* Wide enough for two side-by-side date fields: 2 x 140px intrinsic plus the 8px gap. */
+  min-width: 306px;
+  max-width: calc(100vw - 40px);
+  padding: 8px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: var(--shadow-md);
+}
+
+.date-range-presets {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.date-range-option {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  padding: 6px 8px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.date-range-option:hover {
+  background: var(--hover);
+}
+
+.date-range-option[aria-checked="true"] {
+  font-weight: 650;
+}
+
+.date-range-check {
+  display: inline-block;
+  flex: none;
+  width: 1em;
+  color: var(--focus);
+}
+
+.date-range-custom {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 6px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+}
+
+.date-range-custom-heading {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.78rem;
+  font-weight: 650;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.date-range-fields {
+  display: flex;
+  gap: 8px;
+}
+
+.date-range-field {
+  display: flex;
+  flex: 1 1 0;
+  min-width: 0;
+  flex-direction: column;
+  gap: 3px;
+  color: var(--muted);
+  font-size: 0.78rem;
+}
+
+.date-range-field input[type="date"] {
+  /* No global border-box reset in this sheet: without this the padding and border add
+     14px to the 100% width, pushing both fields past the popover's right edge. */
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  padding: 5px 6px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.85rem;
+}
+
+.date-range-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.date-range-apply {
+  font-weight: 650;
+}
+
+.date-range-reason {
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+.date-range-popover button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+@media (max-width: 600px) {
+  .date-range-popover {
+    /* Narrower than the 306px desktop column, still two 126px fields plus the 8px inset.
+       `min()` keeps the min-width, which is a content-box measure, from beating the
+       viewport cap on very narrow phones (320px) and sliding off the right edge. */
+    min-width: min(280px, calc(100vw - 60px));
+    max-width: calc(100vw - 28px);
+  }
+}
+
+/* The "+ Filter" picker. */
+.add-filter {
+  position: relative;
+  display: inline-block;
+}
+
+.add-filter-popover {
+  min-width: 320px;
+  max-width: calc(100vw - 40px);
+}
+
+/* The values step stacks under the back button; the picker step reuses .date-range-presets. */
+.filter-step {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.filter-dimension {
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.filter-dimension-count {
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.filter-change {
+  width: 100%;
+  padding: 4px 6px;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: 0.85rem;
+  text-align: left;
+  cursor: pointer;
+}
+
+.filter-change:hover {
+  color: var(--text);
+}
+
+.filter-search {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 6px 8px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.88rem;
+}
+
+.filter-search:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 1px;
+}
+
+.filter-op {
+  display: flex;
+  gap: 1px;
+}
+
+.filter-op-option {
+  flex: 1 1 0;
+  padding: 5px 8px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.filter-op-option[aria-checked="true"] {
+  background: var(--hover);
+  color: var(--text);
+  font-weight: 650;
+}
+
+.filter-values {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  max-height: 260px;
+  overflow: auto;
+}
+
+.filter-value {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 8px;
+  border-radius: 6px;
+  font-size: 0.88rem;
+  cursor: pointer;
+}
+
+.filter-value:hover {
+  background: var(--hover);
+}
+
+.filter-value input {
+  accent-color: var(--accent);
+}
+
+.filter-value-name {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.filter-value-cost {
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.filter-empty {
+  color: var(--muted);
+  font-size: 0.82rem;
+  margin: 2px 8px;
+}
+
+@media (max-width: 600px) {
+  .add-filter-popover {
+    min-width: 260px;
+  }
+}

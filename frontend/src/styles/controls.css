@@ -1,0 +1,86 @@
+/* Buttons, selects, checkboxes and the caret of a menu button. */
+
+.checkbox {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 7px;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+.checkbox input {
+  width: 15px;
+  height: 15px;
+  margin: 0;
+  accent-color: var(--nav-accent);
+  cursor: pointer;
+}
+
+.checkbox input:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+select,
+button {
+  font: inherit;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 7px 10px;
+  transition:
+    border-color 120ms ease,
+    background-color 120ms ease,
+    box-shadow 120ms ease;
+}
+
+select {
+  width: 100%;
+  min-width: 0;
+}
+
+select:hover,
+button:hover {
+  border-color: var(--muted);
+}
+
+select,
+.button {
+  box-shadow: 0 1px 2px rgba(12, 20, 34, 0.06);
+}
+
+select:focus-visible,
+button:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 1px;
+}
+
+.button {
+  cursor: pointer;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+button:disabled {
+  color: var(--muted);
+  cursor: default;
+  opacity: 0.65;
+}
+
+/* The caret on menu triggers (Chevron.tsx). */
+.chevron {
+  flex: none;
+  display: block;
+}
+
+.export-menu-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.export-menu-trigger .chevron {
+  color: var(--muted);
+}

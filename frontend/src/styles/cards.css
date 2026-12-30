@@ -1,0 +1,167 @@
+/* Cards, their header actions, and KPI tiles. */
+
+.card {
+  margin-top: 16px;
+  padding: 22px 26px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+}
+
+.card h2 {
+  margin: 0 0 14px;
+  font-size: 1.1rem;
+  font-weight: 650;
+  letter-spacing: -0.012em;
+}
+
+.stat-label {
+  color: var(--muted);
+  font-size: 0.74rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+}
+
+.stat-value {
+  margin-top: 3px;
+  font-size: 1.2rem;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.card-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px 12px;
+}
+
+/* The titles keep a readable width; when the actions do not fit beside them they wrap onto
+   their own row (right-aligned) instead of squeezing the title to one word per line. */
+.card-titles {
+  flex: 1 1 16rem;
+  min-width: 0;
+}
+
+.card-head h2 {
+  margin: 0;
+}
+
+.card-subtitle {
+  margin: 3px 0 0;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.card-actions {
+  display: flex;
+  flex: 0 1 auto;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+}
+
+/* Icon buttons: a quiet 28 px square that only gains a border on hover. */
+.card-actions button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 0.95rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.card-actions button:hover {
+  border-color: var(--line);
+  background: var(--hover);
+  color: var(--text);
+}
+
+/* The "Table" view toggle: a small pill, tinted while the table is showing. */
+.card-actions .card-toggle {
+  width: auto;
+  height: auto;
+  padding: 3px 10px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+.card-actions .card-toggle:hover {
+  border-color: var(--muted);
+  background: transparent;
+  color: var(--text);
+}
+
+.card-actions .card-toggle[aria-pressed="true"] {
+  border-color: var(--series-1);
+  background: var(--hover);
+  color: var(--text);
+}
+
+.card-body {
+  min-width: 0;
+  margin-top: 14px;
+  transition: opacity 120ms ease;
+}
+
+/* The previous render stays visible, faded, while the next one loads. */
+.card.is-dimmed .card-body {
+  opacity: 0.55;
+}
+
+.stat-tile {
+  min-width: 0;
+}
+
+/* Delta text: rising cost is "bad" (§4.2), so "up" wears --delta-up. */
+.stat-delta {
+  margin-top: 2px;
+  font-size: 0.85rem;
+  font-weight: 550;
+  font-variant-numeric: tabular-nums;
+}
+
+.stat-delta-up {
+  color: var(--delta-up);
+}
+
+.stat-delta-down {
+  color: var(--delta-down);
+}
+
+.stat-delta-flat {
+  color: var(--muted);
+}
+
+/* A sparkline is a Chart with no chrome; only the height changes. */
+.stat-spark {
+  margin-top: 8px;
+}
+
+.stat-spark .chart {
+  height: 36px;
+}
+
+@media (max-width: 600px) {
+  .card:not(.filter-bar) {
+    padding: 16px;
+  }
+}

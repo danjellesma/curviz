@@ -125,7 +125,7 @@
   flex: none;
 }
 
-/* The bars take what the text leaves; theme.css would let the table grow past the panel. */
+/* The bars take what the text leaves; styles/tables.css would let the table grow past the panel. */
 .resource-panel .table-scroll .resource-panel-months {
   min-width: 0;
 }

@@ -1,0 +1,215 @@
+/* What single tabs add: Explorer, Compute, Breakdown, Resources and Commitments. */
+
+/* Explorer tab: a row of selects above the full-width time-series card. Breakdown, Compute and
+   Resources use the same row. */
+.explorer-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px 16px;
+  margin-top: 16px;
+}
+
+.explorer-control {
+  display: flex;
+  flex: 0 1 200px;
+  min-width: 150px;
+  max-width: 240px;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.explorer-control > span {
+  color: var(--muted);
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+/* Compute tab: a four-way purchase-option toggle group and the instance-type picker share
+   the Explorer controls row. The toggles reuse the filter picker's option buttons; the
+   picker's popover reuses the AddFilter popover classes. */
+.compute-purchase-control {
+  flex: 0 0 auto;
+  min-width: 0;
+  max-width: none;
+}
+
+.compute-toggle-group {
+  display: inline-flex;
+  flex-wrap: nowrap;
+  gap: 0;
+  width: fit-content;
+  max-width: 100%;
+}
+
+.compute-toggle-group .filter-op-option {
+  position: relative;
+  flex: 0 0 auto;
+  padding: 7px 11px;
+  border-radius: 0;
+  margin-left: -1px;
+  background: transparent;
+  color: var(--muted);
+  font-size: inherit;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.compute-toggle-group .filter-op-option:first-child {
+  margin-left: 0;
+  border-radius: 8px 0 0 8px;
+}
+
+.compute-toggle-group .filter-op-option:last-child {
+  border-radius: 0 8px 8px 0;
+}
+
+.compute-toggle-group .filter-op-option:hover {
+  background: var(--hover);
+  color: var(--text);
+}
+
+.compute-toggle-group .filter-op-option[aria-pressed="true"] {
+  z-index: 1;
+  border-color: var(--focus);
+  background: var(--shade);
+  color: var(--text);
+  font-weight: 650;
+  box-shadow: inset 0 0 0 1px var(--focus);
+}
+
+.compute-toggle-group .filter-op-option:focus-visible {
+  z-index: 2;
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.compute-instance-control {
+  flex: 0 1 260px;
+  min-width: 190px;
+  max-width: 320px;
+}
+
+.compute-instance-control .add-filter {
+  max-width: 100%;
+}
+
+.compute-picker-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+}
+
+.compute-picker-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Explorer pivot table: a labelled, debounced search box above a table that
+   keeps the same `data-table` blocks as everywhere else, so the header stays pinned and a
+   table wider than the card scrolls sideways inside it. The note lines under the table are
+   `.hint`; only the search field is new. */
+.pivot-search {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-width: 320px;
+  margin-bottom: 12px;
+}
+
+.pivot-search > span {
+  color: var(--muted);
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.pivot-search input {
+  width: 100%;
+  padding: 6px 8px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.88rem;
+}
+
+.pivot-search input:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 1px;
+}
+
+/* The name column can wrap (account labels are long); the period cells keep `.num`'s
+   no-wrap so a date never breaks between two lines. */
+.pivot-table td:first-child {
+  overflow-wrap: anywhere;
+}
+
+/* Breakdown tab: the drill breadcrumb under the level selects. */
+.breadcrumb {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 6px;
+  margin: 12px 0;
+  font-size: 0.9rem;
+}
+
+.breadcrumb-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.breadcrumb-sep {
+  color: var(--muted);
+}
+
+.breadcrumb-link {
+  padding: 2px 4px;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+/* Resources tab: ids are monospace and cut in the middle in script (the full id
+   is the `title`), and each row's sparkline is an SVG line in the first series colour. The
+   cells keep their width so the sparklines line up in one column. */
+.resource-id {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.88rem;
+  white-space: nowrap;
+}
+
+.row-spark {
+  display: block;
+  width: 96px;
+  height: 24px;
+}
+
+.row-spark polyline {
+  fill: none;
+  stroke: var(--series-1);
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.explorer-controls .pivot-search {
+  width: 320px;
+}
+
+/* Commitments tab: identifiers in the commitment table keep both ends and read
+   in monospace; the full text is the cell's title. */
+.data-table td.cell-mono {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.82rem;
+  white-space: nowrap;
+  vertical-align: middle;
+}

@@ -1,0 +1,255 @@
+/* Chart heights, tooltips and legend keys (§4.3, §4.4). */
+
+.chart {
+  /* The canvas has a fixed pixel width; without this it holds its card open when the window
+     narrows, and the chart never gets to shrink. */
+  contain: inline-size;
+  width: 100%;
+  height: 280px;
+  /* ECharts gives its tooltip a z-index of 9999999; keep that inside the chart. */
+  isolation: isolate;
+}
+
+/* Chart heights (§4.3) are classes, never inline styles: time series 320 px, treemap 420 px,
+   horizontal bars 28 px per row + 48 px, capped at 12 rows (the rest live in the table). */
+.chart-h-series {
+  height: 320px;
+}
+
+.chart-h-tree {
+  height: 420px;
+}
+
+/* Calendar heatmap: 18 px per weekday row + 64 px for the month labels and the ramp. */
+.chart-h-heatmap {
+  height: 190px;
+}
+
+/* Ranked lists: 38 px per row, no axis. */
+.chart-list-1 {
+  height: 38px;
+}
+
+.chart-list-2 {
+  height: 76px;
+}
+
+.chart-list-3 {
+  height: 114px;
+}
+
+.chart-list-4 {
+  height: 152px;
+}
+
+.chart-list-5 {
+  height: 190px;
+}
+
+.chart-list-6 {
+  height: 228px;
+}
+
+.chart-list-7 {
+  height: 266px;
+}
+
+.chart-list-8 {
+  height: 304px;
+}
+
+.chart-list-9 {
+  height: 342px;
+}
+
+.chart-list-10 {
+  height: 380px;
+}
+
+.chart-list-11 {
+  height: 418px;
+}
+
+.chart-list-12 {
+  height: 456px;
+}
+
+.chart-rows-1 {
+  height: 76px;
+}
+
+.chart-rows-2 {
+  height: 104px;
+}
+
+.chart-rows-3 {
+  height: 132px;
+}
+
+.chart-rows-4 {
+  height: 160px;
+}
+
+.chart-rows-5 {
+  height: 188px;
+}
+
+.chart-rows-6 {
+  height: 216px;
+}
+
+.chart-rows-7 {
+  height: 244px;
+}
+
+.chart-rows-8 {
+  height: 272px;
+}
+
+.chart-rows-9 {
+  height: 300px;
+}
+
+.chart-rows-10 {
+  height: 328px;
+}
+
+.chart-rows-11 {
+  height: 356px;
+}
+
+.chart-rows-12 {
+  height: 384px;
+}
+
+/* A card keeps its last render at half opacity while the next one loads. */
+.chart-dimmed {
+  opacity: 0.5;
+}
+
+/* Tooltip (§4.4): at most 320 px, 12 px text, the surface and border of a card. ECharts sets the
+   background, border colour and position from the option (allowed: that is JavaScript, not
+   markup); the class carries the rest. `white-space` needs !important because ECharts writes
+   `white-space: nowrap` inline, which would let a long name run past the width cap. */
+.curviz-tooltip {
+  max-width: 320px;
+  font-size: 12px;
+  line-height: 1.4;
+  white-space: normal !important;
+  border-radius: 8px;
+  box-shadow: 0 6px 18px rgba(20, 30, 40, 0.14);
+}
+
+.curviz-tooltip-title {
+  margin-bottom: 6px;
+  font-weight: 650;
+}
+
+.curviz-tooltip-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.curviz-tooltip-row + .curviz-tooltip-row {
+  margin-top: 2px;
+}
+
+.curviz-tooltip-name {
+  flex: 1 1 auto;
+  min-width: 0;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+
+.curviz-tooltip-value {
+  flex: none;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+
+.curviz-tooltip-share {
+  flex: none;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+/* The Total row: a hairline above it, the label left, the sum right. */
+.curviz-tooltip-total {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 5px;
+  padding-top: 5px;
+  border-top: 1px solid var(--line);
+}
+
+.curviz-tooltip-more {
+  margin-top: 3px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Tooltip and legend key (§4.4): a 12 x 2 px line in the series color, so the
+   color lives in CSS classes and never in inline style (CSP). */
+.curviz-key {
+  display: inline-block;
+  flex: none;
+  width: 12px;
+  height: 2px;
+  border-radius: 1px;
+  background-color: var(--other);
+}
+
+.curviz-key-1 {
+  background-color: var(--series-1);
+}
+
+.curviz-key-2 {
+  background-color: var(--series-2);
+}
+
+.curviz-key-3 {
+  background-color: var(--series-3);
+}
+
+.curviz-key-4 {
+  background-color: var(--series-4);
+}
+
+.curviz-key-5 {
+  background-color: var(--series-5);
+}
+
+.curviz-key-6 {
+  background-color: var(--series-6);
+}
+
+.curviz-key-7 {
+  background-color: var(--series-7);
+}
+
+.curviz-key-8 {
+  background-color: var(--series-8);
+}
+
+/* Changes (movers): the bar's own diverging color. */
+.curviz-key-up {
+  background-color: var(--div-up);
+}
+
+.curviz-key-down {
+  background-color: var(--div-down);
+}
+
+.curviz-key-other {
+  background-color: var(--other);
+}
+
+@media (max-width: 600px) {
+  /* Time series shrink to 240 px on a narrow screen (§4.3). */
+  .chart-h-series {
+    height: 240px;
+  }
+}

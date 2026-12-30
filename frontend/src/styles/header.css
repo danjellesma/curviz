@@ -1,0 +1,258 @@
+/* The navy header: brand, tabs, actions and notices. */
+
+/* The navy header is a run of sections that touch: header row, filter row, notices and, on
+   Overview, the hero. Each paints its own strip across the whole window. */
+.page-header,
+.filter-dock,
+.notices,
+.hero {
+  position: relative;
+  color: var(--nav-text);
+}
+
+.page-header::before,
+.filter-dock::before,
+.notices::before,
+.hero::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  /* 1 px of overlap, so fractional heights leave no seam between two strips. */
+  inset: 0 auto -1px 50%;
+  width: 100vw;
+  margin-left: -50vw;
+  background: var(--nav);
+}
+
+.hero::before {
+  background: linear-gradient(180deg, var(--nav) 0%, var(--nav-deep) 100%);
+}
+
+.page-header :focus-visible,
+.filter-dock :focus-visible,
+.card-nav .card-head :focus-visible {
+  outline-color: var(--nav-down);
+}
+
+/* One row: brand, tabs, actions. The tabs sit on the header's bottom rule. */
+.page-header {
+  display: flex;
+  align-items: center;
+  gap: 0 14px;
+  padding-top: 12px;
+}
+
+/* Logo and name side by side; the subtitle sits under the name. */
+.brand {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+}
+
+.logo-mark {
+  flex: none;
+  display: block;
+  border-radius: 8px;
+  box-shadow: var(--shadow-sm);
+}
+
+.page-header h1 {
+  font-size: 1.1rem;
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+}
+
+.subtitle {
+  margin-top: 1px;
+  color: var(--nav-muted);
+  font-size: 0.75rem;
+  white-space: nowrap;
+}
+
+.header-actions {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 10px;
+  margin-left: auto;
+}
+
+/* A slot of fixed width, so "Updating…" comes and goes without moving anything. */
+.header-status {
+  display: flex;
+  justify-content: flex-end;
+  width: 4.4rem;
+}
+
+.header-actions .button {
+  padding-top: 5px;
+  padding-bottom: 5px;
+  font-size: 0.92rem;
+}
+
+/* Segmented theme switch: three compact icon radios in one pill. */
+.theme-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px;
+  border-radius: 999px;
+  background: var(--nav-control);
+}
+
+.theme-switch-option {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--nav-muted);
+  cursor: pointer;
+}
+
+.theme-switch-option:hover {
+  background: var(--nav-hover);
+  color: var(--nav-text);
+}
+
+.theme-switch-option[aria-checked="true"] {
+  background: var(--nav-hover);
+  color: var(--nav-text);
+}
+
+/* The one solid button in the header. */
+.export-menu > .export-menu-trigger {
+  padding: 5px 16px;
+  border-color: transparent;
+  border-radius: 999px;
+  background: #ffffff;
+  color: #101c33;
+  box-shadow: none;
+}
+
+.export-menu > .export-menu-trigger:hover {
+  background: #e4ecf8;
+}
+
+.theme-icon {
+  display: block;
+}
+
+.status {
+  color: var(--nav-muted);
+  font-size: 0.8rem;
+  white-space: nowrap;
+}
+
+/* Tab bar: a row of labels, the active one underlined.
+   It wraps rather than scrolls, because the page itself never scrolls sideways. */
+.tab-bar {
+  display: flex;
+  flex: 0 1 auto;
+  flex-wrap: wrap;
+  align-self: flex-end;
+  min-width: 0;
+}
+
+.tab {
+  padding: 11px 9px 10px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  border-radius: 8px 8px 0 0;
+  background: none;
+  color: var(--nav-muted);
+  font-size: 0.92rem;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    color 120ms ease,
+    background-color 120ms ease,
+    border-color 120ms ease;
+}
+
+/* The first tab of a group: a short rule in the gap before it. */
+.tab-group-start {
+  position: relative;
+  margin-left: 17px;
+}
+
+.tab-group-start::before {
+  content: "";
+  position: absolute;
+  top: 25%;
+  bottom: 25%;
+  left: -9px;
+  width: 1px;
+  background: var(--nav-line);
+  pointer-events: none;
+}
+
+/* Not enough room for one row: the tabs take a row of their own under the brand. */
+@media (max-width: 1400px) {
+  .page-header {
+    flex-wrap: wrap;
+  }
+
+  .tab-bar {
+    order: 1;
+    flex-basis: 100%;
+  }
+
+  .tab {
+    padding-top: 9px;
+    padding-bottom: 8px;
+  }
+}
+
+.tab:hover {
+  color: var(--nav-text);
+  border-bottom-color: var(--nav-line);
+}
+
+.tab[aria-selected="true"] {
+  color: var(--nav-text);
+  border-bottom-color: var(--nav-accent);
+}
+
+.tab:focus-visible {
+  outline: 2px solid var(--nav-down);
+  outline-offset: -2px;
+}
+
+.hidden-tabs {
+  margin: 0;
+  padding-left: 20px;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.hidden-tabs li + li {
+  margin-top: 4px;
+}
+
+.hidden-tabs strong {
+  color: var(--text);
+}
+
+.notices {
+  padding-bottom: 14px;
+}
+
+@media (max-width: 600px) {
+  .page-header {
+    gap: 0 8px;
+  }
+
+  /* No room to reserve: the text overflows into the gap beside the logo. */
+  .header-status {
+    width: 0;
+  }
+}

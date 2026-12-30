@@ -1,0 +1,82 @@
+/* Notes, warnings, errors, and what shows while a card loads or has no rows. */
+
+/* The page is wide; running text is not. */
+.hint,
+.note,
+.card-subtitle,
+.report-notes p {
+  max-width: 100ch;
+}
+
+.hint {
+  margin-top: 8px;
+  color: var(--muted);
+  font-size: 0.84rem;
+}
+
+.note {
+  margin-top: 16px;
+  padding: 9px 12px;
+  border-left: 3px solid var(--line);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.warnings {
+  margin: 0;
+  padding: 10px 12px 10px 30px;
+  border: 1px solid var(--warning-line);
+  border-radius: 8px;
+  background: var(--warning-bg);
+  color: var(--warning);
+  font-size: 0.9rem;
+}
+
+.warnings li + li {
+  margin-top: 4px;
+}
+
+.error {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  margin-top: 16px;
+  padding: 12px 14px;
+  border: 1px solid var(--error-line);
+  border-radius: 8px;
+  background: var(--error-bg);
+  color: var(--error);
+  font-size: 0.95rem;
+}
+
+.loading {
+  padding: 56px 16px;
+  color: var(--muted);
+  text-align: center;
+  font-size: 1rem;
+}
+
+.empty {
+  padding: 12px;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.empty-state {
+  padding: 18px 4px;
+  text-align: center;
+}
+
+.empty-state-message {
+  margin: 0;
+  color: var(--muted);
+}
+
+.empty-state-hint {
+  margin: 6px 0 0;
+  color: var(--muted);
+  font-size: 0.85rem;
+  opacity: 0.85;
+}

@@ -10,6 +10,7 @@ import type { Palette } from "./palette";
 import { chartColors, colorFor, SERIES_SLOTS, seriesColors, seriesSlot } from "./palette";
 
 const themeCss = readFileSync(new URL("../theme.css", import.meta.url), "utf8");
+const chartsCss = readFileSync(new URL("../styles/charts.css", import.meta.url), "utf8");
 
 /** Slots are #000001… so a returned color names the slot it came from. */
 const COLORS: Palette = {
@@ -203,8 +204,8 @@ describe("theme.css palette", () => {
       (_, index) => `.curviz-key-${index + 1} {`,
     );
 
-    for (const selector of classes) expect(themeCss).toContain(selector);
-    expect(themeCss).toContain(".curviz-key-other {");
+    for (const selector of classes) expect(chartsCss).toContain(selector);
+    expect(chartsCss).toContain(".curviz-key-other {");
   });
 });
 
