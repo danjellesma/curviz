@@ -12,6 +12,8 @@ import {
   POINTER_GAP,
   tooltipHtml,
   tooltipPosition,
+  tooltipRow,
+  tooltipTitle,
   truncateName,
 } from "./tooltip";
 
@@ -54,6 +56,22 @@ describe("truncateName", () => {
   it("counts code points, so it never splits a surrogate pair", () => {
     const name = "😀".repeat(NAME_LIMIT + 1);
     expect([...truncateName(name)]).toHaveLength(NAME_LIMIT);
+  });
+});
+
+describe("tooltipRow and tooltipTitle", () => {
+  it("escape every text and cut the name", () => {
+    expect(tooltipTitle("<b>")).toBe('<div class="curviz-tooltip-title">&lt;b&gt;</div>');
+    const row = tooltipRow({ value: "<1>", name: `<${"n".repeat(60)}`, slot: '"x', share: "<2>" });
+    expect(row).not.toMatch(/<[b12n]/);
+    expect(row).toContain('curviz-key-&quot;x"');
+    expect(row).toContain("n…</span>");
+  });
+
+  it("leave out the color key and the share when there is none", () => {
+    const row = tooltipRow({ value: "$1", name: "A" });
+    expect(row).not.toContain("curviz-key");
+    expect(row).not.toContain("curviz-tooltip-share");
   });
 });
 

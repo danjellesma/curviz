@@ -18,7 +18,8 @@ import {
   formatPeriod,
   type PeriodGranularity,
 } from "../lib/format";
-import { SERIES_SLOTS } from "./palette";
+import { OTHER } from "../data/pivot";
+import { seriesSlot } from "./palette";
 
 /** Rows shown before the rest folds into "+N more"; the top 9 plus that line makes 10. */
 export const MAX_ROWS = 10;
@@ -78,7 +79,7 @@ interface TooltipRow {
   share: number | null;
 }
 
-export function escapeHtml(value: string): string {
+function escapeHtml(value: string): string {
   return value.replace(
     /[&<>"']/g,
     (character) =>
@@ -99,24 +100,56 @@ export function truncateName(name: string, limit = NAME_LIMIT): string {
   return `${characters.slice(0, limit - 1).join("")}…`;
 }
 
-/** The `curviz-key-N` slot for a series name, or "other" past the eighth slot. */
-function keySlot(name: string, ranking: string[]): string {
-  if (name === "Other") return "other";
-  const index = ranking.indexOf(name);
-  if (index < 0 || index >= SERIES_SLOTS) return "other";
-  return String(index + 1);
+/** The title line. The text is escaped, not cut. */
+export function tooltipTitle(text: string): string {
+  return `<div class="curviz-tooltip-title">${escapeHtml(text)}</div>`;
 }
 
-/** A tooltip param's value as a number: plain, [x, y] pair, or `{value}` data item. */
-function toNumber(value: unknown): number {
+export interface TooltipRowText {
+  value: string;
+  /** Cut to `NAME_LIMIT`. */
+  name: string;
+  /** The `curviz-key-N` suffix; without one the row has no color key. */
+  slot?: string | number;
+  share?: string;
+}
+
+/** One row (§4.4): color key, bold value, name and share. Every text is escaped here. */
+export function tooltipRow({ value, name, slot, share }: TooltipRowText): string {
+  return (
+    `<div class="curviz-tooltip-row">` +
+    (slot === undefined
+      ? ""
+      : `<span class="curviz-key curviz-key-${escapeHtml(String(slot))}"></span>`) +
+    `<span class="curviz-tooltip-value">${escapeHtml(value)}</span>` +
+    `<span class="curviz-tooltip-name">${escapeHtml(truncateName(name))}</span>` +
+    (share === undefined ? "" : `<span class="curviz-tooltip-share">${escapeHtml(share)}</span>`) +
+    `</div>`
+  );
+}
+
+/** An axis value as a title: an ISO date reads as its period, anything else as it is. */
+export function periodTitle(
+  value: unknown,
+  granularity: PeriodGranularity | undefined,
+  options: { spansMultipleYears: boolean; locale?: string },
+): string {
+  const text = String(value ?? "");
+  return granularity && /^\d{4}-\d{2}-\d{2}/.test(text)
+    ? formatPeriod(text, granularity, options)
+    : text;
+}
+
+/** An ECharts param's value as a number: plain, [x, y] pair, or `{value}` data item. */
+export function paramNumber(value: unknown): number {
   if (typeof value === "number") return Number.isFinite(value) ? value : 0;
   if (typeof value === "string") {
     const parsed = Number(value);
     return Number.isFinite(parsed) ? parsed : 0;
   }
-  if (Array.isArray(value)) return toNumber(value[value.length - 1]);
+  if (Array.isArray(value)) return paramNumber(value[value.length - 1]);
   if (value && typeof value === "object" && "value" in value) {
-    return toNumber((value as { value: unknown }).value);
+    return paramNumber((value as { value: unknown }).value);
   }
   return 0;
 }
@@ -129,9 +162,9 @@ function isDelta(data: unknown): boolean {
 function amountOf(item: TooltipParam): number {
   const data = item.data;
   if (typeof data === "object" && data !== null && "amount" in data) {
-    return toNumber((data as { amount: unknown }).amount);
+    return paramNumber((data as { amount: unknown }).amount);
   }
-  return toNumber(item.value);
+  return paramNumber(item.value);
 }
 
 function shareOf(data: unknown): number | null {
@@ -153,40 +186,23 @@ function expandParts(items: TooltipParam[]): TooltipParam[] {
   });
 }
 
-function titleFor(param: TooltipParam | undefined, ctx: TooltipContext): string {
-  if (!param) return "";
-  const raw = param.axisValue ?? param.axisValueLabel ?? param.name ?? "";
-  const text = String(raw);
-  if (ctx.granularity && /^\d{4}-\d{2}-\d{2}/.test(text)) {
-    return formatPeriod(text, ctx.granularity, {
-      locale: ctx.locale,
-      spansMultipleYears: ctx.spansMultipleYears ?? false,
-    });
-  }
-  return text;
+function titleFor(param: TooltipParam, ctx: TooltipContext): string {
+  return periodTitle(param.axisValue ?? param.axisValueLabel ?? param.name, ctx.granularity, {
+    locale: ctx.locale,
+    spansMultipleYears: ctx.spansMultipleYears ?? false,
+  });
 }
 
 function moneyRow(row: TooltipRow, ctx: TooltipContext, share: number | null): string {
   const format = row.delta ? formatMoneySmartSigned : formatMoneySmart;
-  const money = format(row.value, ctx.currency, ctx.locale);
-  const slot = row.delta
-    ? row.value < 0
-      ? "down"
-      : "up"
-    : keySlot(row.name, ctx.ranking ?? []);
-  const label = ctx.labelFor ? ctx.labelFor(row.name) : row.name;
-  const shareHtml =
-    share === null
-      ? ""
-      : `<span class="curviz-tooltip-share">${escapeHtml(formatPercent(share, ctx.locale))}</span>`;
-  return (
-    `<div class="curviz-tooltip-row">` +
-    `<span class="curviz-key curviz-key-${slot}"></span>` +
-    `<span class="curviz-tooltip-value">${escapeHtml(money)}</span>` +
-    `<span class="curviz-tooltip-name">${escapeHtml(truncateName(label))}</span>` +
-    shareHtml +
-    `</div>`
-  );
+  const changeSlot = row.value < 0 ? "down" : "up";
+  const entitySlot = row.name === OTHER ? null : seriesSlot(row.name, ctx.ranking ?? []);
+  return tooltipRow({
+    value: format(row.value, ctx.currency, ctx.locale),
+    name: ctx.labelFor ? ctx.labelFor(row.name) : row.name,
+    slot: row.delta ? changeSlot : (entitySlot ?? "other"),
+    share: share === null ? undefined : formatPercent(share, ctx.locale),
+  });
 }
 
 /**
@@ -205,9 +221,7 @@ export function tooltipHtml(params: unknown, ctx: TooltipContext = {}): string {
   // the category and the one row is the series. An array means an axis trigger: the title is the
   // period and every row is a series.
   const itemTrigger = !Array.isArray(params);
-  const title = escapeHtml(
-    itemTrigger ? String(items[0].name ?? "") : titleFor(items[0], ctx),
-  );
+  const title = itemTrigger ? String(items[0].name ?? "") : titleFor(items[0], ctx);
 
   const rows: TooltipRow[] = expandParts(items)
     .map((item) => ({
@@ -227,7 +241,7 @@ export function tooltipHtml(params: unknown, ctx: TooltipContext = {}): string {
   const folded = capped ? rows.slice(MAX_ROWS - 1) : [];
 
   // A chart with one unnamed category has no title to show.
-  const parts: string[] = title === "" ? [] : [`<div class="curviz-tooltip-title">${title}</div>`];
+  const parts: string[] = title === "" ? [] : [tooltipTitle(title)];
 
   if (rows.length === 0) {
     parts.push(`<div class="curviz-tooltip-row"><span class="curviz-tooltip-name">—</span></div>`);

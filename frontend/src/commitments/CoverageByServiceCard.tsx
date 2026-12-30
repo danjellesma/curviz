@@ -7,7 +7,7 @@ import { useMemo, type ReactElement } from "react";
 
 import type { EChartsOption } from "../charts/Chart";
 import { buildCoverageByServiceOption } from "../charts/commitments";
-import { overviewColors } from "../charts/overview";
+import { chartColors } from "../charts/palette";
 import { ChartCard, type CardStateProps } from "../components/ChartCard";
 import type { DataTableColumn } from "../components/table";
 import { dimensionValueLabel, dimensionValueTitle } from "../overview/labels";
@@ -43,7 +43,7 @@ export function CoverageByServiceCard({
         covered: row.covered,
         eligible: row.eligible,
       })),
-      colors: { ...overviewColors() },
+      colors: chartColors(),
       currency,
     }) as EChartsOption;
     // `theme` repaints the chart when the palette changes.

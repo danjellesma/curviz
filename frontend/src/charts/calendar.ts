@@ -17,7 +17,7 @@ import {
   type IsoDate,
 } from "../lib/dates";
 import type { Palette } from "./palette";
-import { escapeHtml } from "./tooltip";
+import { tooltipRow, tooltipTitle } from "./tooltip";
 
 export const WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"] as const;
 
@@ -150,11 +150,8 @@ export function calendarTooltipHtml(
   if (!param || !date) return "";
   const value = Array.isArray(param.value) ? Number(param.value[2]) : Number(param.value);
   return (
-    `<div class="curviz-tooltip-title">${escapeHtml(formatPeriod(date, "day", { spansMultipleYears: true }))}</div>` +
-    `<div class="curviz-tooltip-row">` +
-    `<span class="curviz-tooltip-value">${escapeHtml(formatMoneySmart(value, currency))}</span>` +
-    `<span class="curviz-tooltip-name">${escapeHtml(measure)}</span>` +
-    `</div>`
+    tooltipTitle(formatPeriod(date, "day", { spansMultipleYears: true })) +
+    tooltipRow({ value: formatMoneySmart(value, currency), name: measure })
   );
 }
 

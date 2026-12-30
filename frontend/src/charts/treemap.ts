@@ -25,17 +25,16 @@
  * The tile height is not set here: the card passes the `tree` height class to `Chart` (§4.3).
  */
 import { formatMoneyCompact, formatMoneySmart, formatPercent } from "../lib/format";
-import { colorFor, SERIES_SLOTS, type Palette } from "./palette";
-import { escapeHtml, truncateName } from "./tooltip";
+import { OTHER } from "../data/pivot";
+import { mix, parseHex, readableOn, toHex } from "./color";
+import { colorFor, SERIES_SLOTS, seriesSlot, type Palette } from "./palette";
+import { tooltipRow, tooltipTitle, truncateName } from "./tooltip";
 
 /** Top-level tiles before the rest fold into "Other" (§4.2: at most 8 named series). */
 export const TOP_TILES = 8;
 
 /** Children per top-level tile before the rest fold into "Other". */
 export const CHILD_TILES = 12;
-
-/** The folded tile's name, the same word every other chart uses. */
-export const OTHER_TILE = "Other";
 
 /** Tiles below this share of the total are too small to fit their labels. */
 export const TREEMAP_MIN_LABEL_SHARE = 0.012;
@@ -100,59 +99,9 @@ export interface TreemapTree {
 // Color helpers.
 // ---------------------------------------------------------------------------
 
-/** `#rgb` or `#rrggbb` as `[r, g, b]` (0..255), or `null` for anything else. */
-export function parseHex(color: string): [number, number, number] | null {
-  const text = color.trim();
-  const short = /^#([0-9a-f])([0-9a-f])([0-9a-f])$/i.exec(text);
-  if (short) return [short[1], short[2], short[3]].map((digit) => parseInt(digit + digit, 16)) as [number, number, number];
-  const long = /^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(text);
-  if (long) return [long[1], long[2], long[3]].map((pair) => parseInt(pair, 16)) as [number, number, number];
-  return null;
-}
-
-/** WCAG relative luminance of a hex color; 0 for one that does not parse. */
-export function luminance(color: string): number {
-  const rgb = parseHex(color);
-  if (!rgb) return 0;
-  const [r, g, b] = rgb.map((channel) => {
-    const value = channel / 255;
-    return value <= 0.03928 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
-  });
-  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
-}
-
-/** WCAG contrast ratio between two hex colors (1..21). */
-export function contrastRatio(a: string, b: string): number {
-  const first = luminance(a);
-  const second = luminance(b);
-  const [light, dark] = first >= second ? [first, second] : [second, first];
-  return (light + 0.05) / (dark + 0.05);
-}
-
 /** White or dark text, whichever has the higher contrast on `background`. */
 export function labelColorFor(background: string): string {
-  if (!parseHex(background)) return LABEL_DARK;
-  return contrastRatio(background, LABEL_LIGHT) > contrastRatio(background, LABEL_DARK)
-    ? LABEL_LIGHT
-    : LABEL_DARK;
-}
-
-function toHex(channels: readonly number[]): string {
-  return `#${channels.map((channel) => channel.toString(16).padStart(2, "0")).join("")}`;
-}
-
-/** `color` moved `amount` (0..1) of the way to `target`; unchanged when either is not hex. */
-export function mix(color: string, target: string, amount: number): string {
-  const from = parseHex(color);
-  const to = parseHex(target);
-  if (!from || !to) return color;
-  const t = Math.min(Math.max(amount, 0), 1);
-  return toHex(from.map((channel, index) => Math.round(channel + (to[index] - channel) * t)));
-}
-
-/** `color` moved `amount` (0..1) of the way to white; unchanged when it is not a hex color. */
-export function tint(color: string, amount: number): string {
-  return mix(color, "#ffffff", amount);
+  return parseHex(background) ? readableOn(background, LABEL_LIGHT, LABEL_DARK) : LABEL_DARK;
 }
 
 /** Each further child is a step lighter than the one before it, up to this much. */
@@ -166,8 +115,7 @@ export function childTint(index: number): number {
 
 /** The `curviz-key-N` suffix of a top-level value: its dataset slot, else `other`. */
 export function slotFor(raw: string, ranking: readonly string[]): string {
-  const index = ranking.indexOf(raw);
-  return index < 0 || index >= SERIES_SLOTS ? "other" : String(index + 1);
+  return String(seriesSlot(raw, ranking) ?? "other");
 }
 
 /** How far each neutral sits from Other's gray toward the surface; neighbours differ most. */
@@ -312,7 +260,7 @@ export function buildTreemapTree(input: TreemapInput): TreemapTree {
     const neutral = slot === "other";
     const color = neutral
       ? neutralFor(bucket.raw, ranking, colors)
-      : colorFor(bucket.raw, [...ranking], colors);
+      : colorFor(bucket.raw, ranking, colors);
     // A neutral is close to the surface, so its tiles get an outline. Only leaf tiles: on a
     // parent, ECharts would paint the header and the gaps in the border color.
     const outlined = (tile: TreemapNode): TreemapNode =>
@@ -356,9 +304,9 @@ export function buildTreemapTree(input: TreemapInput): TreemapTree {
       top.children.push(
         node(
           colors.text,
-          OTHER_TILE,
+          OTHER,
           value,
-          [bucket.name, OTHER_TILE],
+          [bucket.name, OTHER],
           bucket.raw,
           slot,
           colors.other,
@@ -372,7 +320,7 @@ export function buildTreemapTree(input: TreemapInput): TreemapTree {
   if (folded.length > 0) {
     const value = folded.reduce((sum, bucket) => sum + bucket.value, 0);
     nodes.push(
-      node(colors.text, OTHER_TILE, value, [OTHER_TILE], null, "other", colors.other, total),
+      node(colors.text, OTHER, value, [OTHER], null, "other", colors.other, total),
     );
   }
 
@@ -399,7 +347,7 @@ interface TreemapParam {
 /**
  * The §4.4 item tooltip: the path as the title, then one row with the entity key, the value
  * first in bold (`formatMoneySmart`), the name and the share of the tiles' total. Class-only
- * markup; every piece of text passes `escapeHtml`.
+ * markup; `tooltipRow` and `tooltipTitle` escape every text.
  */
 export function treemapTooltipHtml(params: unknown, ctx: TreemapTooltipContext): string {
   const param = (params ?? {}) as TreemapParam;
@@ -410,21 +358,16 @@ export function treemapTooltipHtml(params: unknown, ctx: TreemapTooltipContext):
   const path = data.path && data.path.length > 0 ? data.path : [name];
   const raw = data.value ?? param.value;
   const value = typeof raw === "number" && Number.isFinite(raw) ? raw : 0;
-  const slot = data.slot ?? "other";
   const share = ctx.total > 0 ? value / ctx.total : null;
 
-  const shareHtml =
-    share === null
-      ? ""
-      : `<span class="curviz-tooltip-share">${escapeHtml(formatPercent(share))}</span>`;
   return (
-    `<div class="curviz-tooltip-title">${escapeHtml(truncateName(path.join(" › "), 80))}</div>` +
-    `<div class="curviz-tooltip-row">` +
-    `<span class="curviz-key curviz-key-${escapeHtml(slot)}"></span>` +
-    `<span class="curviz-tooltip-value">${escapeHtml(formatMoneySmart(value, ctx.currency))}</span>` +
-    `<span class="curviz-tooltip-name">${escapeHtml(truncateName(name))}</span>` +
-    shareHtml +
-    `</div>`
+    tooltipTitle(truncateName(path.join(" › "), 80)) +
+    tooltipRow({
+      value: formatMoneySmart(value, ctx.currency),
+      name,
+      slot: data.slot ?? "other",
+      share: share === null ? undefined : formatPercent(share),
+    })
   );
 }
 

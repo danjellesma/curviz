@@ -8,8 +8,9 @@
  * segment is rounded (§4.3).
  */
 import { formatMoneyCompact, formatPercent } from "../lib/format";
+import { readableOn } from "./color";
+import { topLegend } from "./options";
 import type { Palette } from "./palette";
-import { contrastRatio, parseHex } from "./treemap";
 
 export interface CoverageBarInput {
   tagged: number;
@@ -26,10 +27,7 @@ export const COVERAGE_TOOLTIP = { ranking: [TAGGED_LABEL] };
 
 /** White or black text, whichever has the higher WCAG contrast on `background`. */
 export function coverageLabelColor(background: string): string {
-  if (!parseHex(background)) return "#ffffff";
-  return contrastRatio(background, "#ffffff") > contrastRatio(background, "#000000")
-    ? "#ffffff"
-    : "#000000";
+  return readableOn(background, "#ffffff", "#000000");
 }
 
 /** "$1.20K · 82%" for a segment of `total`. */
@@ -49,7 +47,7 @@ export function buildCoverageBarOption(input: CoverageBarInput): object {
   return {
     animation: false,
     grid: { left: 8, right: 16, top: 8, bottom: 8, containLabel: true },
-    legend: { show: true, top: 0, type: "scroll", textStyle: { color: input.colors.text } },
+    legend: topLegend(input.colors, true),
     tooltip: { trigger: "item" },
     xAxis: { type: "value", show: false, min: 0, max: total > 0 ? total : 1 },
     yAxis: { type: "category", data: [""], show: false },

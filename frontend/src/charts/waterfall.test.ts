@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import type { WaterfallStep } from "../data/source";
 import { waterfallRows } from "../discounts/waterfall";
-import { overviewColors } from "./overview";
+import { chartColors } from "./palette";
 import {
   buildWaterfallOption,
   waterfallBar,
@@ -23,7 +23,7 @@ const rows = waterfallRows([
   step("tax", 50),
   step("net_amortized", 850, "total"),
 ]);
-const colors = overviewColors();
+const colors = chartColors();
 
 type Series = {
   name: string;

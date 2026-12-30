@@ -15,15 +15,16 @@ import { spansYears } from "../lib/dates";
 import type { CommitmentKind } from "../data/source";
 import { formatMoneySmart, formatPercent, formatPeriod } from "../lib/format";
 import type { PeriodGranularity } from "../lib/format";
-import { symbolVisible } from "./timeSeries";
+import { categoryAxis, topLegend, valueAxis } from "./options";
 import type { Palette } from "./palette";
-import { escapeHtml, truncateName } from "./tooltip";
+import { symbolVisible } from "./timeSeries";
+import { periodTitle, tooltipRow, tooltipTitle, truncateName } from "./tooltip";
 
 /** The tooltip slot (`curviz-key-N`) and palette index of each kind. */
 export const KIND_SLOT: Record<CommitmentKind, number> = { savings_plan: 1, reservation: 2 };
 
 /** Axis ticks every quarter, so the labels read 0%, 25%, 50%, 75%, 100%. */
-const PERCENT_AXIS = { type: "value", min: 0, max: 1, interval: 0.25 } as const;
+const PERCENT_RANGE = { min: 0, max: 1, interval: 0.25 };
 
 /** "0%", "25%", "100%": the axis ticks are whole quarters, so no decimals ("0.0%"). */
 export function axisPercent(value: number): string {
@@ -64,21 +65,19 @@ export function utilizationTooltipHtml(
   const items = (Array.isArray(params) ? params : [params]) as AxisParam[];
   const first = items[0];
   if (!first) return "";
-  const raw = String(first.axisValue ?? "");
-  const title = /^\d{4}-\d{2}-\d{2}/.test(raw)
-    ? formatPeriod(raw, input.granularity, { spansMultipleYears: spansYears(input.periods) })
-    : raw;
-  const parts = [`<div class="curviz-tooltip-title">${escapeHtml(title)}</div>`];
+  const title = periodTitle(first.axisValue, input.granularity, {
+    spansMultipleYears: spansYears(input.periods),
+  });
+  const parts = [tooltipTitle(title)];
   for (const item of items) {
     const line = input.lines.find((entry) => entry.name === item.seriesName);
     const value = ratio(item.value);
-    const slot = line ? KIND_SLOT[line.kind] : "other";
     parts.push(
-      `<div class="curviz-tooltip-row">` +
-        `<span class="curviz-key curviz-key-${slot}"></span>` +
-        `<span class="curviz-tooltip-value">${escapeHtml(value === null ? "—" : formatPercent(value))}</span>` +
-        `<span class="curviz-tooltip-name">${escapeHtml(truncateName(item.seriesName ?? ""))}</span>` +
-        `</div>`,
+      tooltipRow({
+        value: value === null ? "—" : formatPercent(value),
+        name: item.seriesName ?? "",
+        slot: line ? KIND_SLOT[line.kind] : "other",
+      }),
     );
   }
   return parts.join("");
@@ -90,34 +89,22 @@ export function buildUtilizationOption(input: UtilizationInput): object {
   return {
     animation: false,
     grid: { left: 12, right: 24, top: legend ? 48 : 12, bottom: 12, containLabel: true },
-    legend: { show: legend, top: 0, type: "scroll", textStyle: { color: input.colors.text } },
+    legend: topLegend(input.colors, legend),
     tooltip: {
       trigger: "axis",
       axisPointer: { type: "line" },
       formatter: (params: unknown) => utilizationTooltipHtml(params, input),
     },
     xAxis: {
-      type: "category",
-      data: [...input.periods],
-      boundaryGap: true,
-      axisTick: { show: false },
-      axisLine: { lineStyle: { color: input.colors.line } },
-      axisLabel: {
-        hideOverlap: true,
-        rotate: 0,
+      ...categoryAxis(input.colors, input.periods, {
         // Pushed down so the first week label clears the y-axis "0%" label.
         margin: 14,
-        color: input.colors.muted,
         formatter: (value: string) =>
           formatPeriod(value, input.granularity, { spansMultipleYears: multiYear }),
-      },
+      }),
+      boundaryGap: true,
     },
-    yAxis: {
-      ...PERCENT_AXIS,
-      axisLine: { lineStyle: { color: input.colors.line } },
-      axisLabel: { formatter: axisPercent, color: input.colors.muted },
-      splitLine: { lineStyle: { color: input.colors.line } },
-    },
+    yAxis: valueAxis(input.colors, axisPercent, PERCENT_RANGE),
     series: input.lines.map((line) => {
       const color = input.colors.series[KIND_SLOT[line.kind] - 1] ?? input.colors.other;
       return {
@@ -152,20 +139,14 @@ export interface CoverageByServiceInput {
 
 /** Tooltip markup for one service bar: the service, its coverage and the two money figures. */
 export function coverageTooltipHtml(entry: CoverageBarEntry, currency?: string): string {
-  const row = (name: string, value: string, slot?: number): string =>
-    `<div class="curviz-tooltip-row">` +
-    (slot ? `<span class="curviz-key curviz-key-${slot}"></span>` : "") +
-    `<span class="curviz-tooltip-value">${escapeHtml(value)}</span>` +
-    `<span class="curviz-tooltip-name">${escapeHtml(name)}</span>` +
-    `</div>`;
   return (
-    `<div class="curviz-tooltip-title">${escapeHtml(truncateName(entry.service))}</div>` +
-    row("Coverage", formatPercent(entry.coverage), 1) +
-    row("Covered (on demand)", formatMoneySmart(entry.covered, currency)) +
-    row(
-      "Not covered",
-      entry.eligible === null ? "—" : formatMoneySmart(entry.eligible, currency),
-    )
+    tooltipTitle(truncateName(entry.service)) +
+    tooltipRow({ name: "Coverage", value: formatPercent(entry.coverage), slot: 1 }) +
+    tooltipRow({ name: "Covered (on demand)", value: formatMoneySmart(entry.covered, currency) }) +
+    tooltipRow({
+      name: "Not covered",
+      value: entry.eligible === null ? "—" : formatMoneySmart(entry.eligible, currency),
+    })
   );
 }
 
@@ -182,19 +163,13 @@ export function buildCoverageByServiceOption(input: CoverageByServiceInput): obj
         return entry ? coverageTooltipHtml(entry, input.currency) : "";
       },
     },
-    xAxis: {
-      ...PERCENT_AXIS,
-      axisLine: { lineStyle: { color: input.colors.line } },
-      axisLabel: { formatter: axisPercent, color: input.colors.muted },
-      splitLine: { lineStyle: { color: input.colors.line } },
-    },
+    xAxis: valueAxis(input.colors, axisPercent, PERCENT_RANGE),
     yAxis: {
-      type: "category",
+      ...categoryAxis(
+        input.colors,
+        input.entries.map((entry) => entry.service),
+      ),
       inverse: true,
-      data: input.entries.map((entry) => entry.service),
-      axisTick: { show: false },
-      axisLine: { lineStyle: { color: input.colors.line } },
-      axisLabel: { hideOverlap: true, color: input.colors.muted },
     },
     series: [
       {

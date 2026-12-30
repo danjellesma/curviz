@@ -9,6 +9,8 @@
  * Sizes below are CSS pixels at 1x; the canvas is scaled by `pixelRatio` (2 for exports).
  */
 
+import { themeReader } from "./palette";
+
 /** Pixel ratio of every export: crisp text and bars on a high-density screen. */
 export const EXPORT_PIXEL_RATIO = 2;
 
@@ -284,12 +286,8 @@ function recolor(value: unknown, map: ReadonlyMap<string, string>, depth: number
 
 /** The current values of the theme variables. */
 export function readColorSnapshot(): ColorSnapshot {
-  const style = getComputedStyle(document.documentElement);
-  const snapshot: ColorSnapshot = {};
-  for (const name of THEME_COLOR_VARS) {
-    snapshot[name] = style.getPropertyValue(name).trim();
-  }
-  return snapshot;
+  const read = themeReader();
+  return Object.fromEntries(THEME_COLOR_VARS.map((name) => [name, read(name)]));
 }
 
 /**

@@ -7,12 +7,11 @@ import {
   buildMoversBarOption,
   buildRankingBarOption,
   markAreaRange,
-  overviewColors,
-  type OverviewColors,
 } from "./overview";
+import type { ChartColors } from "./palette";
 
 /** Slots are #000001… so a returned color names the slot it came from. */
-const COLORS: OverviewColors = {
+const COLORS: ChartColors = {
   series: [
     "#000001",
     "#000002",
@@ -556,13 +555,5 @@ describe("buildMoversBarOption", () => {
     const option = shape();
     expect(option.series[0].label.formatter({ value: 1_200 })).toBe("+$1.20K");
     expect(option.series[0].label.formatter({ value: -340 })).toBe("-$340");
-  });
-});
-
-describe("overviewColors", () => {
-  it("falls back to a shaded tint of its own, never to the grey hover wash", () => {
-    // No `document` under Vitest: this is the value a theme-less caller gets, and it has to
-    // stay distinguishable from `--hover`, the axis-pointer shadow (chunk 3.2).
-    expect(overviewColors().shade).toBe("rgba(37, 125, 224, 0.10)");
   });
 });

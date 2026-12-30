@@ -9,7 +9,8 @@
 import { useCallback, useMemo, type ReactElement } from "react";
 
 import type { EChartsOption } from "../charts/Chart";
-import { buildMoversBarOption, overviewColors } from "../charts/overview";
+import { buildMoversBarOption } from "../charts/overview";
+import { chartColors } from "../charts/palette";
 import { ChartCard } from "../components/ChartCard";
 import type { DataTableColumn } from "../components/table";
 import { cardState, useSpecQuery } from "../data/hooks";
@@ -53,7 +54,7 @@ export function MoversCard({ meta, interactive = false }: MoversCardProps): Reac
 
   const option = useMemo<EChartsOption | null>(() => {
     if (moves.length === 0) return null;
-    const colors = overviewColors();
+    const colors = chartColors();
     return buildMoversBarOption({
       moves: moves.map((move) => ({
         name: serviceLabel(move.name),

@@ -6,7 +6,7 @@
 import { useMemo, type ReactElement } from "react";
 
 import type { EChartsOption } from "../charts/Chart";
-import { overviewColors } from "../charts/overview";
+import { chartColors } from "../charts/palette";
 import { buildWaterfallOption } from "../charts/waterfall";
 import { ChartCard, type CardStateProps } from "../components/ChartCard";
 import type { DataTableColumn } from "../components/table";
@@ -42,7 +42,7 @@ export function WaterfallCard({
     if (empty) return null;
     return buildWaterfallOption({
       rows: drawn,
-      colors: overviewColors(),
+      colors: chartColors(),
       currency,
     }) as EChartsOption;
     // `theme` repaints the chart when the palette changes.

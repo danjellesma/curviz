@@ -18,9 +18,9 @@ import {
   buildMonthlyTotalsOption,
   buildMonthlyTrendOption,
   navTotalsColors,
-  overviewColors,
   surfaceTotalsColors,
 } from "../charts/overview";
+import { chartColors } from "../charts/palette";
 import { ChartCard } from "../components/ChartCard";
 import type { DataTableColumn } from "../components/table";
 import { cardState, useSpecQuery } from "../data/hooks";
@@ -97,7 +97,7 @@ export function TrendCard({
             series,
             currency,
             selected,
-            colors: surfaceTotalsColors(overviewColors()),
+            colors: surfaceTotalsColors(chartColors()),
           }) as EChartsOption)
         : undefined,
     [hero, periods, series, currency, selected, theme],
@@ -120,7 +120,7 @@ export function TrendCard({
         colors: navTotalsColors(),
       }) as EChartsOption;
     }
-    const colors = overviewColors();
+    const colors = chartColors();
     return buildMonthlyTrendOption({
       periods,
       series,
