@@ -43,6 +43,7 @@ line or the cache format.
 - The note under the Breakdown treemap says that tile totals leave out credits and other negative
   spend, which is why they can be higher than on other tabs.
 - Named Breakdown tiles without a series color no longer look like "Other".
+- Large tables, such as the Explorer cost table grouped by usage type, draw and search faster.
 
 ### Fixed
 

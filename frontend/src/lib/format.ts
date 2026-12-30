@@ -40,38 +40,63 @@ function safeLocale(locale: string): string {
   }
 }
 
-function numberFormatter(
-  locale: string,
-  options: Intl.NumberFormatOptions,
-): (value: number) => string {
-  const formatter = new Intl.NumberFormat(safeLocale(locale), options);
-  return (value) => formatter.format(value);
+/**
+ * `build`, called once per locale and options. Building an `Intl` formatter takes far longer than
+ * using it, and a table asks for the same few thousands of times. Only a handful of locale,
+ * currency and digit combinations exist, so nothing is ever dropped.
+ */
+function reuse<Options extends object, Result>(
+  build: (locale: string, options: Options) => Result,
+): (locale: string, options: Options) => Result {
+  const built = new Map<string, Result>();
+  return (locale, options) => {
+    const key = `${locale} ${JSON.stringify(options)}`;
+    let result = built.get(key);
+    if (result === undefined) {
+      result = build(locale, options);
+      built.set(key, result);
+    }
+    return result;
+  };
 }
+
+const numberFormatter = reuse(
+  (locale, options: Intl.NumberFormatOptions): ((value: number) => string) => {
+    const formatter = new Intl.NumberFormat(safeLocale(locale), options);
+    return (value) => formatter.format(value);
+  },
+);
+
+const dateFormatter = reuse(
+  (locale, options: Intl.DateTimeFormatOptions) =>
+    new Intl.DateTimeFormat(safeLocale(locale), { timeZone: "UTC", ...options }),
+);
 
 /**
  * A currency formatter, or null when ICU does not know the code. ICU prints an unknown
  * three-letter code as the code itself ("ZZZ 1,234.50") and throws on a malformed one; both
  * cases fall back to a plain number, with the currency left to the column header.
  */
-function currencyFormatter(
-  currency: string,
-  locale: string,
-  options: Intl.NumberFormatOptions,
-): MoneyFormatter | null {
-  try {
-    const formatter = new Intl.NumberFormat(safeLocale(locale), {
-      style: "currency",
-      currency,
-      ...options,
-    });
-    const symbol =
-      formatter.formatToParts(0).find((part) => part.type === "currency")?.value ?? "";
-    if (symbol === "" || symbol.toUpperCase() === currency.toUpperCase()) return null;
-    return { format: (value) => formatter.format(value), symbol };
-  } catch {
-    return null;
-  }
-}
+const currencyFormatter = reuse(
+  (
+    locale,
+    { currency, ...options }: Intl.NumberFormatOptions & { currency: string },
+  ): MoneyFormatter | null => {
+    try {
+      const formatter = new Intl.NumberFormat(safeLocale(locale), {
+        style: "currency",
+        currency,
+        ...options,
+      });
+      const symbol =
+        formatter.formatToParts(0).find((part) => part.type === "currency")?.value ?? "";
+      if (symbol === "" || symbol.toUpperCase() === currency.toUpperCase()) return null;
+      return { format: (value) => formatter.format(value), symbol };
+    } catch {
+      return null;
+    }
+  },
+);
 
 function normalizeZero(value: number): number {
   return value === 0 ? 0 : value;
@@ -92,7 +117,7 @@ function tinyMoney(value: number, symbol: string): string {
 function formatMoneySubThousand(value: number, currency: string, locale: string): string {
   const digits = Number.isInteger(value) ? 0 : 2;
   const options = { minimumFractionDigits: digits, maximumFractionDigits: digits };
-  const money = currencyFormatter(currency, locale, options);
+  const money = currencyFormatter(locale, { currency, ...options });
   if (money) return isTiny(value) ? tinyMoney(value, money.symbol) : money.format(value);
   const plain = numberFormatter(locale, options);
   return isTiny(value) ? tinyMoney(value, "") : plain(value);
@@ -107,7 +132,7 @@ export function formatMoneyExact(
   if (!Number.isFinite(value)) return EM_DASH;
   const v = normalizeZero(value);
   const options = { minimumFractionDigits: 2, maximumFractionDigits: 2 };
-  const money = currencyFormatter(currency, locale, options);
+  const money = currencyFormatter(locale, { currency, ...options });
   if (money) return isTiny(v) ? tinyMoney(v, money.symbol) : money.format(v);
   const plain = numberFormatter(locale, options);
   return isTiny(v) ? tinyMoney(v, "") : plain(v);
@@ -157,7 +182,7 @@ export function formatMoneySmart(
   if (abs < 1_000) return formatMoneySubThousand(v, currency, locale);
   if (abs < 1_000_000) {
     const options = { minimumFractionDigits: 0, maximumFractionDigits: 0 };
-    const money = currencyFormatter(currency, locale, options);
+    const money = currencyFormatter(locale, { currency, ...options });
     return money ? money.format(v) : numberFormatter(locale, options)(v);
   }
   return compactMoney(v, currency, locale);
@@ -182,7 +207,7 @@ function compactMoney(value: number, currency: string, locale: string): string {
     minimumSignificantDigits: 3,
     maximumSignificantDigits: 3,
   };
-  const money = currencyFormatter(currency, locale, options);
+  const money = currencyFormatter(locale, { currency, ...options });
   return money ? money.format(value) : numberFormatter(locale, options)(value);
 }
 
@@ -219,7 +244,8 @@ export function makeAxisMoneyFormatter(
     digits = inUnit < 0.1 ? 2 : inUnit < 1 ? 1 : 0;
   }
 
-  const bodyMoney = currencyFormatter(currency, locale, {
+  const bodyMoney = currencyFormatter(locale, {
+    currency,
     minimumFractionDigits: digits,
     maximumFractionDigits: digits,
   });
@@ -228,7 +254,8 @@ export function makeAxisMoneyFormatter(
     : numberFormatter(locale, { minimumFractionDigits: digits, maximumFractionDigits: digits });
 
   const zeroDigits = abs < 10 ? 2 : 0;
-  const zeroMoney = currencyFormatter(currency, locale, {
+  const zeroMoney = currencyFormatter(locale, {
+    currency,
     minimumFractionDigits: zeroDigits,
     maximumFractionDigits: zeroDigits,
   });
@@ -332,7 +359,7 @@ export function formatPeriod(
   const date = parseIsoUtc(iso);
   if (!date) return EM_DASH;
   const format = (opts: Intl.DateTimeFormatOptions): string =>
-    new Intl.DateTimeFormat(safeLocale(locale), { timeZone: "UTC", ...opts }).format(date);
+    dateFormatter(locale, opts).format(date);
   if (granularity === "month") return format({ month: "short", year: "numeric" });
   const day = format(
     spansMultipleYears
