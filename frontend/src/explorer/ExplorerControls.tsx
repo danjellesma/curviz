@@ -3,7 +3,7 @@
  *
  * One row of three labelled selects per §3.2 ("per-tab controls sit at the top of that
  * tab's content"). Every choice and label comes from `explorer/controls.ts`; this file
- * only renders the `<select>`s and reports the picked value.
+ * only renders the dropdowns and reports the picked value.
  *
  * Granularity shows the *effective* bucket (the tab passes the resolved day/week/month),
  * so a range that computed "month" from `auto` reads Month. Every pick is an explicit
@@ -12,6 +12,7 @@
  */
 import type { ReactElement } from "react";
 
+import { SelectControl } from "../components/SelectControl";
 import type { Meta } from "../data/source";
 import type { ChartKind } from "../state/url";
 import { CHART_OPTIONS, GRANULARITY_OPTIONS, NO_GROUP, groupOptions } from "./controls";
@@ -40,54 +41,19 @@ export function ExplorerControls({
 }: ExplorerControlsProps): ReactElement {
   return (
     <div className="explorer-controls">
-      <label className="explorer-control">
-        <span>Group by</span>
-        <select
-          aria-label="Group by"
-          value={groupKey ?? NO_GROUP}
-          onChange={(event) =>
-            onGroupChange(event.target.value === NO_GROUP ? null : event.target.value)
-          }
-        >
-          {groupOptions(meta).map((option) => (
-            <option key={option.key} value={option.key}>
-              {option.label}
-            </option>
-          ))}
-        </select>
-      </label>
-
-      <label className="explorer-control">
-        <span>Granularity</span>
-        <select
-          aria-label="Granularity"
-          value={granularity}
-          onChange={(event) =>
-            onGranularityChange(event.target.value as "day" | "week" | "month")
-          }
-        >
-          {GRANULARITY_OPTIONS.map((option) => (
-            <option key={option.key} value={option.key}>
-              {option.label}
-            </option>
-          ))}
-        </select>
-      </label>
-
-      <label className="explorer-control">
-        <span>Chart</span>
-        <select
-          aria-label="Chart"
-          value={chart}
-          onChange={(event) => onChartChange(event.target.value as ChartKind)}
-        >
-          {CHART_OPTIONS.map((option) => (
-            <option key={option.key} value={option.key}>
-              {option.label}
-            </option>
-          ))}
-        </select>
-      </label>
+      <SelectControl
+        label="Group by"
+        value={groupKey ?? NO_GROUP}
+        options={groupOptions(meta)}
+        onChange={(key) => onGroupChange(key === NO_GROUP ? null : key)}
+      />
+      <SelectControl
+        label="Granularity"
+        value={granularity}
+        options={GRANULARITY_OPTIONS}
+        onChange={onGranularityChange}
+      />
+      <SelectControl label="Chart" value={chart} options={CHART_OPTIONS} onChange={onChartChange} />
     </div>
   );
 }

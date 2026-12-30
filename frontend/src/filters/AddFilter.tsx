@@ -7,23 +7,23 @@
  * rather than one per keystroke. Ticked values are merged back in (`mergeSelected`) so a
  * value the current search hides stays visible and can still be unticked.
  *
- * As with `DateRange`, there is no portal and no inline positioning (CSP
- * `default-src 'self'`): the popover is an absolutely positioned sibling inside
- * `.add-filter`, styled entirely by theme.css, and it reuses the date-range popover rules.
- * The draft (dimension, op, ticks, search) lives here and is thrown away on close; the
- * parent only hears about it through `onApply`.
+ * The popover (`usePopover`) reuses the date range's styles. The draft (dimension, op, ticks,
+ * search) lives here and is thrown away on close; the parent only hears about it through
+ * `onApply`.
  */
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { JSX, KeyboardEvent as ReactKeyboardEvent } from "react";
 
+import { usePopover } from "../components/usePopover";
 import { useValues } from "../data/hooks";
 import type { FilterOp, GroupKey, Meta } from "../data/source";
-import { formatCount, formatMoneyCompact } from "../lib/format";
+import { formatCount } from "../lib/format";
+import { nextRovingIndex } from "../lib/roving";
 import { dimensionValueLabel, dimensionValueTitle } from "../overview/labels";
 import type { FilterClause } from "../state/url";
 import { useDebouncedValue } from "./debounce";
 import { filterDimensionOptions, mergeSelected } from "./filterLabels";
-import { nextRadioIndex } from "./radio";
+import { ValueChecklist } from "./ValueChecklist";
 
 export interface AddFilterProps {
   meta: Meta;
@@ -33,16 +33,12 @@ export interface AddFilterProps {
 }
 
 export function AddFilter({ meta, editRequest, onApply }: AddFilterProps): JSX.Element {
-  const [open, setOpen] = useState(false);
   const [key, setKey] = useState<GroupKey>("");
   const [op, setOp] = useState<FilterOp>("in");
   const [selected, setSelected] = useState<string[]>([]);
   const [query, setQuery] = useState("");
   const debouncedQuery = useDebouncedValue(query);
 
-  const popoverId = useId();
-  const wrapperRef = useRef<HTMLDivElement>(null);
-  const triggerRef = useRef<HTMLButtonElement>(null);
   const firstDimensionRef = useRef<HTMLButtonElement>(null);
   const opRefs = useRef<Array<HTMLButtonElement | null>>([null, null]);
   const searchRef = useRef<HTMLInputElement>(null);
@@ -66,11 +62,9 @@ export function AddFilter({ meta, editRequest, onApply }: AddFilterProps): JSX.E
     previousRef.current = null;
   };
 
-  const close = (): void => {
-    setOpen(false);
-    reset();
-    triggerRef.current?.focus();
-  };
+  const { open, show, close, rootRef, triggerProps, popoverProps } = usePopover({
+    onClose: reset,
+  });
 
   // A chip asked to be edited: seed every field from its clause and go straight to the
   // values step. The request object is new per click, so a repeat click reopens.
@@ -81,7 +75,7 @@ export function AddFilter({ meta, editRequest, onApply }: AddFilterProps): JSX.E
     setSelected(editRequest.clause.values);
     setQuery("");
     previousRef.current = editRequest.clause;
-    setOpen(true);
+    show();
   }, [editRequest]);
 
   // Land on the first dimension, or on the search box once a dimension is picked.
@@ -91,54 +85,13 @@ export function AddFilter({ meta, editRequest, onApply }: AddFilterProps): JSX.E
     else searchRef.current?.focus();
   }, [open, key]);
 
-  // Escape closes and returns to the trigger; a pointer press anywhere outside the
-  // wrapper closes without moving focus. Both live on `document` only while open.
-  useEffect(() => {
-    if (!open) return;
-
-    const onKeyDown = (event: KeyboardEvent): void => {
-      if (event.key !== "Escape") return;
-      close();
-    };
-
-    const onPointerDown = (event: PointerEvent): void => {
-      const wrapper = wrapperRef.current;
-      if (wrapper && wrapper.contains(event.target as Node)) return;
-      setOpen(false);
-      reset();
-    };
-
-    document.addEventListener("keydown", onKeyDown);
-    document.addEventListener("pointerdown", onPointerDown);
-    return () => {
-      document.removeEventListener("keydown", onKeyDown);
-      document.removeEventListener("pointerdown", onPointerDown);
-    };
-  }, [open]);
-
-  const openPicker = (): void => {
-    reset();
-    setOpen(true);
-  };
-
   const chooseDimension = (next: GroupKey): void => {
+    reset();
     setKey(next);
-    setOp("in");
-    setSelected([]);
-    setQuery("");
-    previousRef.current = null;
-  };
-
-  const back = (): void => {
-    setKey("");
-    setOp("in");
-    setSelected([]);
-    setQuery("");
-    previousRef.current = null;
   };
 
   const moveOp = (event: ReactKeyboardEvent<HTMLButtonElement>, index: number): void => {
-    const next = nextRadioIndex(event.key, index, 2);
+    const next = nextRovingIndex(event.key, index, 2, "both");
     if (next === null) return;
     event.preventDefault();
     setOp(next === 0 ? "in" : "not_in");
@@ -160,28 +113,20 @@ export function AddFilter({ meta, editRequest, onApply }: AddFilterProps): JSX.E
   };
 
   return (
-    <div className="add-filter" ref={wrapperRef}>
+    <div className="add-filter" ref={rootRef}>
       <button
         type="button"
         className="button add-filter-button"
         title="Add a filter (press f)"
         aria-keyshortcuts="f"
-        aria-haspopup="dialog"
-        aria-expanded={open}
-        aria-controls={open ? popoverId : undefined}
-        ref={triggerRef}
-        onClick={() => {
-          if (open) close();
-          else openPicker();
-        }}
+        {...triggerProps}
       >
         + Filter
       </button>
 
       {open ? (
         <div
-          id={popoverId}
-          role="dialog"
+          {...popoverProps}
           aria-label="Add filter"
           className="date-range-popover add-filter-popover"
         >
@@ -206,7 +151,7 @@ export function AddFilter({ meta, editRequest, onApply }: AddFilterProps): JSX.E
             </div>
           ) : (
             <div className="filter-step">
-              <button type="button" className="filter-change" onClick={back}>
+              <button type="button" className="filter-change" onClick={reset}>
                 ‹ {dimensionLabel}
               </button>
 
@@ -251,43 +196,21 @@ export function AddFilter({ meta, editRequest, onApply }: AddFilterProps): JSX.E
                 </button>
               </div>
 
-              {values.error ? (
-                <p className="filter-empty">{values.error.message}</p>
-              ) : loading ? (
-                <p className="filter-empty">Loading…</p>
-              ) : rows.length === 0 ? (
-                <p className="filter-empty">No values match.</p>
-              ) : (
-                <ul className="filter-values">
-                  {rows.map((row) => (
-                    <li key={row.value}>
-                      <label className="filter-value">
-                        <input
-                          type="checkbox"
-                          checked={selected.includes(row.value)}
-                          onChange={() => toggle(row.value)}
-                        />
-                        <span
-                          className="filter-value-name"
-                          title={dimensionValueTitle(key, row.value, meta.account_names)}
-                        >
-                          {dimensionValueLabel(key, row.value, meta.account_names)}
-                        </span>
-                        <span className="filter-value-cost">
-                          {formatMoneyCompact(row.cost, meta.currency)}
-                        </span>
-                      </label>
-                    </li>
-                  ))}
-                </ul>
-              )}
-
-              {values.data?.more ? (
-                <p className="filter-empty">More values match — keep typing to narrow.</p>
-              ) : null}
+              <ValueChecklist
+                rows={rows}
+                selected={selected}
+                onToggle={toggle}
+                currency={meta.currency}
+                loading={loading}
+                error={values.error}
+                emptyText="No values match."
+                more={values.data?.more ?? false}
+                labelFor={(value) => dimensionValueLabel(key, value, meta.account_names)}
+                titleFor={(value) => dimensionValueTitle(key, value, meta.account_names)}
+              />
 
               <div className="date-range-actions">
-                <button type="button" className="button" onClick={close}>
+                <button type="button" className="button" onClick={() => close()}>
                   Cancel
                 </button>
                 <button

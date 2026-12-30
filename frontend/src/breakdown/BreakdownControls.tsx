@@ -8,6 +8,7 @@
  */
 import type { ReactElement } from "react";
 
+import { SelectControl } from "../components/SelectControl";
 import { levelOptions } from "./plan";
 import type { Crumb } from "./plan";
 import type { Meta } from "../data/source";
@@ -36,20 +37,14 @@ export function BreakdownControls({
     <>
       <div className="explorer-controls">
         {dims.slice(0, selects).map((key, index) => (
-          <label className="explorer-control" key={index}>
-            <span>{`Level ${index + 1}`}</span>
-            <select
-              aria-label={`Level ${index + 1} dimension`}
-              value={key}
-              onChange={(event) => onLevelChange(index, event.target.value)}
-            >
-              {options.map((option) => (
-                <option key={option.key} value={option.key}>
-                  {option.label}
-                </option>
-              ))}
-            </select>
-          </label>
+          <SelectControl
+            key={index}
+            label={`Level ${index + 1}`}
+            name={`Level ${index + 1} dimension`}
+            value={key}
+            options={options}
+            onChange={(next) => onLevelChange(index, next)}
+          />
         ))}
       </div>
 

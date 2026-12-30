@@ -1,7 +1,7 @@
 import { useRef } from "react";
 import type { JSX } from "react";
 
-import { nextRadioIndex } from "../filters/radio";
+import { nextRovingIndex } from "../lib/roving";
 import { setThemeSetting, useTheme, type ThemeSetting } from "../theme";
 
 function MonitorIcon(): JSX.Element {
@@ -108,7 +108,7 @@ export function ThemeControl(): JSX.Element {
             }}
             onClick={() => setThemeSetting(option.value)}
             onKeyDown={(event) => {
-              const next = nextRadioIndex(event.key, index, OPTIONS.length);
+              const next = nextRovingIndex(event.key, index, OPTIONS.length, "both");
               if (next === null) return;
               event.preventDefault();
               choose(next);
