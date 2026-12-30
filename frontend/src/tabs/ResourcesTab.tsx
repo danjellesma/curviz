@@ -30,6 +30,7 @@ import {
   buildResourceRows,
   detailSpecs,
   isSnapped,
+  matchedResources,
   previousMonths,
   resourceIds,
   type ResourceRow,
@@ -99,7 +100,7 @@ export function ResourcesTab({ meta }: TabProps): ReactElement {
 
   const label = range ? formatRangeLabel(range.from, range.to) : "All dates";
   const before = range ? previousMonths(range) : null;
-  const matched = current.data?.ranking.length ?? 0;
+  const matched = matchedResources(current.data);
   const notes: string[] = [];
   if (range && isSnapped(selected, range)) {
     notes.push(
