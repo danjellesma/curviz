@@ -1,0 +1,13 @@
+# Workflows pin actions to commit hashes, so updates arrive here as one monthly pull request.
+# The cooldown waits a week after a release, so a bad one is usually caught upstream first.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    cooldown:
+      default-days: 7
+    groups:
+      actions:
+        patterns: ["*"]

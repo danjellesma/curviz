@@ -2,6 +2,9 @@ name: Publish to PyPI
 
 # Pushing a tag like v0.1.0 builds the package and uploads it to PyPI through trusted
 # publishing (OIDC): there is no PyPI token stored in this repository.
+#
+# Only the publish job can request that OIDC token, and it runs no project code or
+# dependencies: it uploads the exact files the build job made, after the tests pass.
 on:
   push:
     tags: ["v*"]
@@ -10,21 +13,21 @@ permissions:
   contents: read
 
 jobs:
-  publish:
-    name: Build and publish
+  build:
+    name: Build
     runs-on: ubuntu-latest
-    timeout-minutes: 15
-    environment:
-      name: pypi
-      url: https://pypi.org/project/curviz/
-    permissions:
-      contents: read
-      id-token: write # trusted publishing
+    timeout-minutes: 10
+    outputs:
+      artifact-id: ${{ steps.upload.outputs.artifact-id }}
     steps:
-      - uses: actions/checkout@v7
-      - uses: astral-sh/setup-uv@v10.4.2
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           python-version: "3.12"
+          # No cache in this workflow: a poisoned entry would reach the release.
+          enable-cache: false
       - name: Tag matches the package version
         run: |
           version="$(uv version --short)"
@@ -32,9 +35,53 @@ jobs:
             echo "::error::tag ${GITHUB_REF_NAME} does not match the version in pyproject.toml (${version})"
             exit 1
           fi
+      - run: uv build
+      - id: upload
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: dist
+          path: dist/
+          if-no-files-found: error
+
+  test:
+    name: Test
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          python-version: "3.12"
+          enable-cache: false
       - run: uv sync --locked
       - run: uv run pytest
-      - run: uv build
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          artifact-ids: ${{ needs.build.outputs.artifact-id }}
+          path: dist/
       - name: Built wheel installs and runs
         run: uvx --isolated --from dist/curviz-*.whl curviz --help
+
+  publish:
+    name: Publish
+    needs: [build, test]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: pypi
+      url: https://pypi.org/project/curviz/
+    permissions:
+      id-token: write # trusted publishing
+    steps:
+      # By ID, so an artifact replaced after the build fails here instead of being published.
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          artifact-ids: ${{ needs.build.outputs.artifact-id }}
+          path: dist/
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          enable-cache: false
       - run: uv publish --trusted-publishing always
