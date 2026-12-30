@@ -8,7 +8,7 @@
  */
 import type { RangePreset, ViewRange } from "../state/url";
 import { resolveRange } from "../state/url";
-import { parseIsoDate } from "../lib/dates";
+import { parseIsoDate, type DateRange } from "../lib/dates";
 import { formatPeriod } from "../lib/format";
 
 /** The preset rows' human names, one per `RangePreset`. */
@@ -74,11 +74,11 @@ export function rangeLabel(
  * `null` when nothing is left of it or it is what `current` (the resolved range) shows already.
  */
 export function clickedRange(
-  span: { from: string; to: string } | null,
-  current: { from: string; to: string },
+  span: DateRange | null,
+  current: DateRange,
   dateMin?: string | null,
   dateMax?: string | null,
-): { from: string; to: string } | null {
+): DateRange | null {
   if (!span || !isIsoDate(span.from) || !isIsoDate(span.to)) return null;
   const from = dateMin && isIsoDate(dateMin) && dateMin > span.from ? dateMin : span.from;
   const to = dateMax && isIsoDate(dateMax) && dateMax < span.to ? dateMax : span.to;

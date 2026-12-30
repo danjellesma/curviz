@@ -7,16 +7,16 @@
  * the global filters, date range, measure and toggles through `buildSpec`; the tab passes
  * the scoped state and each partial to `useCostQuery`.
  *
- * Merging is intersection, not concatenation: the server adds up the `in` values of one key,
- * so appending `service in ["AmazonEC2"]` beside a user's `service in ["AmazonS3"]` would
- * widen the selection to both. A global `in` clause is therefore narrowed to the scope (and
- * its excluded values removed), while a global `not_in` clause is unioned with the scope's
- * exclusion. If a global filter leaves no service or instance type inside the scope, one
- * impossible filter keeps the query empty instead of widening.
+ * The server joins filters with AND, except that it adds up the `in` values of one key. So
+ * the instance-type exclusion can simply be added, and narrows whatever the user picked, but
+ * `service in ["AmazonEC2"]` beside a user's `service in ["AmazonS3"]` would widen the
+ * selection to both. The scope therefore replaces the user's `service in` clause, with a
+ * value that matches no row when the user picked only other services.
  */
+import { mergeFilters } from "../data/filters";
 import type { Meta, QuerySpec } from "../data/source";
 import { effectiveGranularity, wantsDataZoom } from "../explorer/controls";
-import { compareText } from "../lib/sort";
+import type { DateRange } from "../lib/dates";
 import type { FilterClause, ViewState } from "../state/url";
 import { resolveRange } from "../state/url";
 
@@ -26,16 +26,11 @@ export const EC2_SERVICE = "AmazonEC2";
 /** The instance-type placeholder the tab excludes. */
 export const NO_INSTANCE_TYPE = "(none)";
 
-/** Matches no real row; used only when the global filters contradict the tab's scope. */
+/** Matches no real row; used only when the user filters to other services than the tab's. */
 export const NO_MATCH_VALUE = "__curviz_no_match__";
 
 /** Series folded before "Other" (§4.2, §4.3), as on the Explorer chart. */
 export const COMPUTE_SERIES = 8;
-
-export interface ComputeRange {
-  from: string;
-  to: string;
-}
 
 export interface ComputePlan {
   /** The view state with the scope filters merged into its global filters. */
@@ -50,90 +45,23 @@ export interface ComputePlan {
   groupBy: "instance_type" | "purchase_option";
   /** The bucket the chart actually uses (never auto). */
   granularity: "day" | "week" | "month";
-  range: ComputeRange;
+  range: DateRange;
   dataZoom: boolean;
 }
 
-function uniqueSorted(values: Iterable<string>): string[] {
-  return [...new Set(values)].filter((value) => value !== "").sort(compareText);
-}
-
 /**
- * The global filter clauses with the Compute tab's scope merged in. See the module
- * comment for the intersection rules; clauses on other keys are copied unchanged.
+ * The global filter clauses with the Compute tab's scope added. See the module comment for
+ * why `service` is replaced and everything else is only added to.
  */
 export function scopeFilters(filters: readonly FilterClause[]): FilterClause[] {
-  const serviceIn: string[] = [];
-  const serviceNotIn: string[] = [];
-  const instanceIn: string[] = [];
-  const instanceNotIn: string[] = [];
-
-  for (const clause of filters) {
-    if (clause.key === "service") {
-      (clause.op === "in" ? serviceIn : serviceNotIn).push(...clause.values);
-    } else if (clause.key === "instance_type") {
-      (clause.op === "in" ? instanceIn : instanceNotIn).push(...clause.values);
-    }
-  }
-
-  // Service scope: EC2, intersected with any global in/not_in clauses on service.
-  const serviceAllowed =
-    serviceIn.length > 0
-      ? uniqueSorted(serviceIn.filter((value) => value === EC2_SERVICE))
-      : [EC2_SERVICE];
-  const serviceContradiction =
-    serviceAllowed.length === 0 ||
-    (serviceIn.length === 0 && serviceNotIn.includes(EC2_SERVICE)) ||
-    (serviceIn.length > 0 && serviceAllowed.every((value) => serviceNotIn.includes(value)));
-
-  // Instance-type scope: an `in` clause keeps its values minus "(none)" and global not_in.
-  const excludedInstances = uniqueSorted([...instanceNotIn, NO_INSTANCE_TYPE]);
-  let instanceClause: FilterClause;
-  let instanceContradiction = false;
-
-  if (instanceIn.length > 0) {
-    const allowed = uniqueSorted(
-      instanceIn.filter(
-        (value) => value !== NO_INSTANCE_TYPE && !excludedInstances.includes(value),
-      ),
-    );
-    if (allowed.length === 0) instanceContradiction = true;
-    instanceClause = { key: "instance_type", op: "in", values: allowed };
-  } else {
-    instanceClause = { key: "instance_type", op: "not_in", values: excludedInstances };
-  }
-
-  if (serviceContradiction || instanceContradiction) {
-    instanceClause = { key: "instance_type", op: "in", values: [NO_MATCH_VALUE] };
-  }
-
-  const serviceClause: FilterClause = { key: "service", op: "in", values: [EC2_SERVICE] };
-
-  // Keep other clauses in place; emit each scoped key once, at its first original spot.
-  const result: FilterClause[] = [];
-  let serviceEmitted = false;
-  let instanceEmitted = false;
-  for (const clause of filters) {
-    if (clause.key === "service") {
-      if (!serviceEmitted) {
-        result.push(serviceClause);
-        serviceEmitted = true;
-      }
-      continue;
-    }
-    if (clause.key === "instance_type") {
-      if (!instanceEmitted) {
-        result.push(instanceClause);
-        instanceEmitted = true;
-      }
-      continue;
-    }
-    result.push({ ...clause, values: [...clause.values] });
-  }
-  if (!serviceEmitted) result.push(serviceClause);
-  if (!instanceEmitted) result.push(instanceClause);
-
-  return result;
+  const picked = filters.filter((clause) => clause.key === "service" && clause.op === "in");
+  const inScope =
+    picked.length === 0 || picked.some((clause) => clause.values.includes(EC2_SERVICE));
+  return mergeFilters([
+    ...filters.filter((clause) => !picked.includes(clause)),
+    { key: "service", op: "in", values: [inScope ? EC2_SERVICE : NO_MATCH_VALUE] },
+    { key: "instance_type", op: "not_in", values: [NO_INSTANCE_TYPE] },
+  ]);
 }
 
 /** `state` with the scope filters merged into its global filters. */

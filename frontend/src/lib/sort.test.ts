@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { PLACEHOLDER_NAMES, compareNames, compareText, isPlaceholderName } from "./sort";
+import { PLACEHOLDER_NAMES, compareNames, compareText, isPlaceholderName, sortedUnique } from "./sort";
 
 describe("compareNames", () => {
   it("orders CamelCase service names case-insensitively and naturally", () => {
@@ -34,5 +34,11 @@ describe("isPlaceholderName", () => {
 describe("compareText", () => {
   it("orders by code unit, whatever the locale", () => {
     expect(["b", "a", "B", "a"].sort(compareText)).toEqual(["B", "a", "a", "b"]);
+  });
+});
+
+describe("sortedUnique", () => {
+  it("drops repeats and sorts by code unit, keeping an empty value", () => {
+    expect(sortedUnique(["b", "a", "", "B", "a"])).toEqual(["", "B", "a", "b"]);
   });
 });

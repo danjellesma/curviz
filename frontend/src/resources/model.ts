@@ -21,9 +21,14 @@ import type { Meta, QueryFilter, QueryResult, QuerySpec } from "../data/source";
 import { normalizeSpec } from "../data/pivot";
 import {
   addDays,
-  daysInMonth,
+  addMonths,
   formatIsoDate,
+  inclusiveMonths,
+  monthSpan,
+  monthStart,
   parseIsoDate,
+  parseRange,
+  type DateRange,
 } from "../lib/dates";
 import { relativeChange } from "../lib/change";
 import { formatDelta } from "../lib/format";
@@ -42,67 +47,41 @@ export const ID_DISPLAY_CHARS = 40;
 /** The most ids a search can narrow the table to (the server's `values` limit). */
 export const SEARCH_LIMIT = 200;
 
-export interface MonthRange {
-  from: string;
-  to: string;
-}
-
-function monthIndex(year: number, month: number): number {
-  return year * 12 + (month - 1);
-}
-
-function isoFromMonthIndex(index: number, day: number | "last"): string {
-  const year = Math.floor(index / 12);
-  const month = (index % 12) + 1;
-  return formatIsoDate({ year, month, day: day === "last" ? daysInMonth(year, month) : day });
-}
-
 /**
  * `range` widened to whole months: the first day of the first month to the last day of the
  * last. `null` for an empty or unreadable range (an export with no dates).
  */
-export function snapToMonths(range: MonthRange): MonthRange | null {
-  const from = parseIsoDate(range.from);
-  const to = parseIsoDate(range.to);
-  if (!from || !to) return null;
-  return {
-    from: isoFromMonthIndex(monthIndex(from.year, from.month), 1),
-    to: isoFromMonthIndex(monthIndex(to.year, to.month), "last"),
-  };
+export function snapToMonths(range: DateRange): DateRange | null {
+  const first = monthSpan(range.from);
+  const last = monthSpan(range.to);
+  return first && last ? { from: first.from, to: last.to } : null;
 }
 
 /** Whole months in `range` (which must already be snapped). */
-export function monthCount(range: MonthRange): number {
-  const from = parseIsoDate(range.from);
-  const to = parseIsoDate(range.to);
-  if (!from || !to) return 0;
-  return Math.max(0, monthIndex(to.year, to.month) - monthIndex(from.year, from.month) + 1);
+export function monthCount(range: DateRange): number {
+  const span = parseRange(range.from, range.to);
+  return span ? inclusiveMonths(span.start, span.end) : 0;
 }
 
 /** The same number of months immediately before `range` (already snapped). */
-export function previousMonths(range: MonthRange): MonthRange | null {
-  const from = parseIsoDate(range.from);
-  const count = monthCount(range);
-  if (!from || count === 0) return null;
-  const start = monthIndex(from.year, from.month) - count;
+export function previousMonths(range: DateRange): DateRange | null {
+  const span = parseRange(range.from, range.to);
+  if (!span) return null;
   return {
-    from: isoFromMonthIndex(start, 1),
-    to: formatIsoDate(addDays(from, -1)),
+    from: formatIsoDate(addMonths(span.start, -monthCount(range))),
+    to: formatIsoDate(addDays(span.start, -1)),
   };
 }
 
 /** The `SPARK_MONTHS` months ending with the last month of `range`. */
-export function sparkWindow(range: MonthRange): MonthRange | null {
+export function sparkWindow(range: DateRange): DateRange | null {
   const to = parseIsoDate(range.to);
   if (!to) return null;
-  return {
-    from: isoFromMonthIndex(monthIndex(to.year, to.month) - (SPARK_MONTHS - 1), 1),
-    to: range.to,
-  };
+  return { from: formatIsoDate(addMonths(monthStart(to), -(SPARK_MONTHS - 1))), to: range.to };
 }
 
 /** True when snapping moved either end of the selected range. */
-export function isSnapped(selected: MonthRange, snapped: MonthRange): boolean {
+export function isSnapped(selected: DateRange, snapped: DateRange): boolean {
   return selected.from !== snapped.from || selected.to !== snapped.to;
 }
 
@@ -135,9 +114,9 @@ export function idFilter(ids: readonly string[]): QueryFilter | null {
 
 export interface ResourceContext {
   /** The selected range snapped to months, or `null` when the export has no dates. */
-  range: MonthRange | null;
+  range: DateRange | null;
   /** The selected range as the header shows it. */
-  selected: MonthRange;
+  selected: DateRange;
   dropped: string[];
   /** The global filters resources can honour, for the follow-up requests too. */
   kept: QueryFilter[];
@@ -190,13 +169,13 @@ export interface DetailSpecs {
  */
 export function detailSpecs(
   measure: string,
-  range: MonthRange | null,
+  range: DateRange | null,
   ids: readonly string[],
   kept: readonly QueryFilter[] = [],
 ): DetailSpecs {
   const narrowed = idFilter(ids);
   const filters = narrowed ? [...kept, narrowed] : [...kept];
-  const base = (extra: Partial<QuerySpec>, window: MonthRange | null): QuerySpec =>
+  const base = (extra: Partial<QuerySpec>, window: DateRange | null): QuerySpec =>
     normalizeSpec({
       measure,
       start: window?.from ?? null,
@@ -359,13 +338,10 @@ export function monthlyCosts(row: Pick<ResourceRow, "trend" | "trendMonths">): M
   const last = parseIsoDate(row.trendMonths[row.trendMonths.length - 1] ?? "");
   if (!first || !last) return [];
   const costs = new Map(row.trendMonths.map((month, index) => [month, row.trend[index]]));
-  const months: MonthlyCost[] = [];
-  const end = monthIndex(last.year, last.month);
-  for (let index = monthIndex(first.year, first.month); index <= end; index += 1) {
-    const month = isoFromMonthIndex(index, 1);
-    months.push({ month, cost: costs.get(month) ?? null });
-  }
-  return months;
+  return Array.from({ length: inclusiveMonths(first, last) }, (_, index) => {
+    const month = formatIsoDate(addMonths(monthStart(first), index));
+    return { month, cost: costs.get(month) ?? null };
+  });
 }
 
 /**

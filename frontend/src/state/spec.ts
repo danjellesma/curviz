@@ -40,11 +40,7 @@ export function buildSpec(
     measure: state.measure,
     start: orNull(from),
     end: orNull(to),
-    filters: state.filters.map((clause) => ({
-      key: clause.key,
-      op: clause.op,
-      values: [...clause.values],
-    })),
+    filters: state.filters,
     include_credits: state.includeCredits,
     include_marketplace: state.includeMarketplace,
   });

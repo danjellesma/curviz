@@ -18,6 +18,7 @@
  */
 import type { Meta } from "../data/source";
 import { filterDimensionOptions } from "../filters/filterLabels";
+import { inclusiveDays } from "../lib/dates";
 import type { ChartKind, GranularityChoice } from "../state/url";
 
 /** The select value that means "no grouping"; `groupBy` is empty for it. */
@@ -72,25 +73,9 @@ export const CHART_OPTIONS: readonly { key: ChartKind; label: string }[] = [
   { key: "area", label: "Stacked area" },
 ];
 
-const DAY_MS = 86_400_000;
-
-/**
- * Inclusive day count of `from`..`to`, both `YYYY-MM-DD`. Plain UTC millisecond maths, so
- * month and leap-year lengths cost nothing and the answer is timezone-free. 0 for an
- * unparseable or inverted span (and for the empty span of an export without dates).
- */
-export function daySpan(from: string, to: string): number {
-  if (!from || !to) return 0;
-  const start = Date.parse(`${from}T00:00:00Z`);
-  const end = Date.parse(`${to}T00:00:00Z`);
-  if (!Number.isFinite(start) || !Number.isFinite(end)) return 0;
-  const span = Math.round((end - start) / DAY_MS);
-  return span < 0 ? 0 : span + 1;
-}
-
 /** Day for ranges up to 62 days, month beyond that (the chunk's computed default). */
 export function defaultGranularity(from: string, to: string): "day" | "month" {
-  return daySpan(from, to) > GRANULARITY_MONTH_DAYS ? "month" : "day";
+  return inclusiveDays(from, to) > GRANULARITY_MONTH_DAYS ? "month" : "day";
 }
 
 /** The bucket the chart actually uses: an explicit choice, or the computed default. */
@@ -109,7 +94,7 @@ export function wantsDataZoom(
   from: string,
   to: string,
 ): boolean {
-  return granularity === "day" && daySpan(from, to) > DATA_ZOOM_DAYS;
+  return granularity === "day" && inclusiveDays(from, to) > DATA_ZOOM_DAYS;
 }
 
 /** The card subtitle's grouping phrase: `by service`, or `no grouping (total)`. */

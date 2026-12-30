@@ -13,9 +13,10 @@ import { EmptyState } from "../components/EmptyState";
 import { cardState, useSpecQuery } from "../data/hooks";
 import { toBreakdown } from "../data/pivot";
 import type { Meta } from "../data/source";
+import type { DateRange } from "../lib/dates";
 import { formatCount, formatMoneyExact } from "../lib/format";
 import { useViewState } from "../state/context";
-import { computeKpis, type DateRange, type Kpis } from "./kpi";
+import { computeKpis, type Kpis } from "./kpi";
 import { countSpenders } from "./rankings";
 import { buildOverviewQueries } from "./specs";
 

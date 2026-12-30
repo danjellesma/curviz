@@ -34,69 +34,73 @@ function clause(key: string, op: FilterClause["op"], values: string[]): FilterCl
   return { key, op, values };
 }
 
+/** Whether a row passes `filters`, by the server's rule: AND, with one key's `in` values added up. */
+function keeps(filters: FilterClause[], row: Record<string, string>): boolean {
+  return [...new Set(filters.map((entry) => entry.key))].every((key) => {
+    const own = filters.filter((entry) => entry.key === key);
+    const has = (op: FilterClause["op"]) =>
+      own.some((entry) => entry.op === op && entry.values.includes(row[key]));
+    return !has("not_in") && (own.every((entry) => entry.op === "not_in") || has("in"));
+  });
+}
+
 describe("scopeFilters", () => {
+  const SERVICES = [EC2_SERVICE, "AmazonS3", "AmazonRDS"];
+  const TYPES = ["m5.large", "t3.micro", NO_INSTANCE_TYPE];
+  const ROWS = SERVICES.flatMap((service) =>
+    TYPES.map((instance_type) => ({ service, instance_type, region: "eu-west-1" })),
+  );
+  const EC2 = clause("service", "in", [EC2_SERVICE]);
+  const HAS_TYPE = clause("instance_type", "not_in", [NO_INSTANCE_TYPE]);
+
   it("adds service in AmazonEC2 and instance_type not_in (none)", () => {
-    expect(scopeFilters([])).toEqual([
-      clause("service", "in", [EC2_SERVICE]),
-      clause("instance_type", "not_in", [NO_INSTANCE_TYPE]),
-    ]);
+    expect(scopeFilters([])).toEqual([HAS_TYPE, EC2]);
   });
 
   it("keeps other global filters and does not mutate its input", () => {
     const filters = [clause("region", "in", ["eu-west-1"]), clause("tag:team", "in", ["web"])];
     const snapshot = structuredClone(filters);
 
-    const scoped = scopeFilters(filters);
-
-    expect(scoped).toEqual([
-      ...snapshot,
-      clause("service", "in", [EC2_SERVICE]),
-      clause("instance_type", "not_in", [NO_INSTANCE_TYPE]),
-    ]);
+    expect(scopeFilters(filters)).toEqual([HAS_TYPE, snapshot[0], EC2, snapshot[1]]);
     expect(filters).toEqual(snapshot);
   });
 
-  it("narrows a global instance_type in clause to the scope and its exclusions", () => {
-    expect(
-      scopeFilters([
-        clause("instance_type", "in", ["t3.micro", "m5.large", "(none)"]),
-        clause("instance_type", "not_in", ["t3.micro"]),
-      ]),
-    ).toEqual([
-      clause("instance_type", "in", ["m5.large"]),
-      clause("service", "in", [EC2_SERVICE]),
-    ]);
-  });
-
-  it("unions a global instance_type not_in with (none)", () => {
-    expect(scopeFilters([clause("instance_type", "not_in", ["t3.micro"])])).toEqual([
-      clause("instance_type", "not_in", ["(none)", "t3.micro"]),
-      clause("service", "in", [EC2_SERVICE]),
-    ]);
-  });
-
-  it("keeps a service filter that still contains EC2, and replaces one that does not", () => {
+  it("replaces a service filter: EC2 when it was among the picks, else a value no row has", () => {
     expect(scopeFilters([clause("service", "in", ["AmazonEC2", "AmazonS3"])])).toEqual([
-      clause("service", "in", [EC2_SERVICE]),
-      clause("instance_type", "not_in", [NO_INSTANCE_TYPE]),
+      HAS_TYPE,
+      EC2,
     ]);
-
-    // A global filter to S3 cannot match an EC2 scope: the query must return no rows.
     expect(scopeFilters([clause("service", "in", ["AmazonS3"])])).toEqual([
-      clause("service", "in", [EC2_SERVICE]),
-      clause("instance_type", "in", [NO_MATCH_VALUE]),
+      HAS_TYPE,
+      clause("service", "in", [NO_MATCH_VALUE]),
     ]);
   });
 
-  it("treats an exclusion of EC2 or an empty instance_type intersection as no match", () => {
-    expect(scopeFilters([clause("service", "not_in", ["AmazonEC2"])])).toEqual([
-      clause("service", "in", [EC2_SERVICE]),
-      clause("instance_type", "in", [NO_MATCH_VALUE]),
-    ]);
-    expect(scopeFilters([clause("instance_type", "in", ["(none)"])])).toEqual([
-      clause("instance_type", "in", [NO_MATCH_VALUE]),
-      clause("service", "in", [EC2_SERVICE]),
-    ]);
+  it.each<[string, FilterClause[]]>([
+    ["no filter", []],
+    ["EC2 and another service", [clause("service", "in", [EC2_SERVICE, "AmazonS3"])]],
+    ["another service only", [clause("service", "in", ["AmazonS3"])]],
+    ["EC2 excluded", [clause("service", "not_in", [EC2_SERVICE])]],
+    ["another service excluded", [clause("service", "not_in", ["AmazonS3"])]],
+    [
+      "EC2 included and excluded",
+      [clause("service", "in", [EC2_SERVICE]), clause("service", "not_in", [EC2_SERVICE])],
+    ],
+    ["a type", [clause("instance_type", "in", ["m5.large", NO_INSTANCE_TYPE])]],
+    ["only the placeholder type", [clause("instance_type", "in", [NO_INSTANCE_TYPE])]],
+    ["a type excluded", [clause("instance_type", "not_in", ["t3.micro"])]],
+    [
+      "types included and excluded",
+      [
+        clause("instance_type", "in", ["m5.large", "t3.micro"]),
+        clause("instance_type", "not_in", ["t3.micro"]),
+      ],
+    ],
+  ])("keeps exactly the rows in both the user's filters and the scope: %s", (_name, filters) => {
+    const inBoth = ROWS.filter(
+      (row) => keeps(filters, row) && keeps([EC2], row) && keeps([HAS_TYPE], row),
+    );
+    expect(ROWS.filter((row) => keeps(scopeFilters(filters), row))).toEqual(inBoth);
   });
 });
 
@@ -124,8 +128,8 @@ describe("buildComputePlan", () => {
       meta(),
     );
     expect(plan.series.rank_filters).toEqual([
-      clause("service", "in", [EC2_SERVICE]),
       clause("instance_type", "not_in", ["(none)"]),
+      clause("service", "in", [EC2_SERVICE]),
     ]);
   });
 
@@ -167,7 +171,7 @@ describe("buildComputePlan", () => {
     ]);
   });
 
-  it("never leaves an instance_type in filter beside the scope not_in", () => {
+  it("narrows a picked instance type by the scope's exclusion", () => {
     const plan = buildComputePlan(
       view({
         filters: [clause("instance_type", "in", ["m5.large", "(none)"])],
@@ -178,7 +182,8 @@ describe("buildComputePlan", () => {
     const spec = buildSpec(plan.scopedState, meta(), plan.series);
 
     expect(spec.filters?.filter((entry) => entry.key === "instance_type")).toEqual([
-      clause("instance_type", "in", ["m5.large"]),
+      clause("instance_type", "in", ["(none)", "m5.large"]),
+      clause("instance_type", "not_in", ["(none)"]),
     ]);
     expect(spec.filters?.filter((entry) => entry.key === "service")).toEqual([
       clause("service", "in", [EC2_SERVICE]),

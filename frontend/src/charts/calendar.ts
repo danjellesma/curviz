@@ -12,6 +12,8 @@ import {
   compareIsoDates,
   formatIsoDate,
   parseIsoDate,
+  parseRange,
+  type DateRange,
   type IsoDate,
 } from "../lib/dates";
 import type { Palette } from "./palette";
@@ -62,12 +64,12 @@ export function weekdayIndex(date: IsoDate): number {
  * `null` for an empty or invalid span.
  */
 export function buildCalendarModel(
-  span: { from: string; to: string },
+  span: DateRange,
   costs: ReadonlyMap<string, number>,
 ): CalendarModel | null {
-  const start = parseIsoDate(span.from);
-  const end = parseIsoDate(span.to);
-  if (!start || !end || compareIsoDates(start, end) > 0) return null;
+  const parsed = parseRange(span.from, span.to);
+  if (!parsed) return null;
+  const { start, end } = parsed;
 
   const weeks: string[] = [];
   const cells: CalendarCell[] = [];

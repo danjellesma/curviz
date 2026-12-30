@@ -12,12 +12,12 @@
  */
 import type { Meta, QuerySpec } from "../data/source";
 import { filterDimensionOptions, type FilterDimensionOption } from "../filters/filterLabels";
-import { inclusiveDays } from "../lib/dates";
+import { inclusiveDays, type DateRange } from "../lib/dates";
 import { withRange } from "../overview/specs";
 import { buildSpec } from "../state/spec";
 import type { ViewState } from "../state/url";
 import { resolveRange } from "../state/url";
-import { comparisonRange, effectiveComparison, shiftIso, type ComparisonKind, type Span } from "./movers";
+import { comparisonRange, effectiveComparison, shiftIso, type ComparisonKind } from "./movers";
 
 /** What the movers card compares by until something else is picked. */
 export const DEFAULT_DIMENSION = "service";
@@ -30,16 +30,16 @@ export interface TrendsQueries {
   /** `null` when the comparison span is not a real range (an export without dates). */
   comparison: QuerySpec | null;
   daily: QuerySpec;
-  range: Span;
-  comparisonSpan: Span | null;
+  range: DateRange;
+  comparisonSpan: DateRange | null;
   /** The days the calendar covers: `range`, or its last 365 days. */
-  calendarSpan: Span;
+  calendarSpan: DateRange;
   /** True when `range` was longer than a year and the calendar shows its end. */
   calendarCapped: boolean;
 }
 
 /** `range` cut to its last `CALENDAR_MAX_DAYS` days. */
-export function capCalendarSpan(range: Span): { span: Span; capped: boolean } {
+export function capCalendarSpan(range: DateRange): { span: DateRange; capped: boolean } {
   if (inclusiveDays(range.from, range.to) <= CALENDAR_MAX_DAYS) {
     return { span: range, capped: false };
   }

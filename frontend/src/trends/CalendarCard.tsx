@@ -15,15 +15,15 @@ import type { DataTableColumn } from "../components/table";
 import { toSeries } from "../data/pivot";
 import type { QueryResult } from "../data/source";
 import { formatRangeLabel } from "../filters/dateRange";
+import type { DateRange } from "../lib/dates";
 import { useResolvedTheme } from "../theme";
-import type { Span } from "./movers";
 
 const TITLE = "Daily cost calendar";
 
 export interface CalendarCardProps extends CardStateProps {
   data: QueryResult | undefined;
   /** The days to draw: the range, or its last 365 days. */
-  span: Span;
+  span: DateRange;
   /** The first and last day the export has data for; days outside stay empty. */
   dataMin: string | null | undefined;
   dataMax: string | null | undefined;

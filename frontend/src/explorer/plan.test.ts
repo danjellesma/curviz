@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
 
 import type { Meta } from "../data/source";
+import { inclusiveDays } from "../lib/dates";
 import { defaultState } from "../state/url";
 import type { ViewState } from "../state/url";
-import { daySpan } from "./controls";
 import { EXPLORER_SERIES, buildExplorerPlan } from "./plan";
 
 function meta(overrides: Partial<Meta> = {}): Meta {
@@ -104,7 +104,7 @@ describe("buildExplorerPlan", () => {
       );
 
     // 120 days is still too short; 121 turns zoom on for explicit daily buckets.
-    expect(daySpan("2026-01-01", "2026-04-30")).toBe(120);
+    expect(inclusiveDays("2026-01-01", "2026-04-30")).toBe(120);
     expect(at({ from: "2026-01-01", to: "2026-04-30" }, "day").dataZoom).toBe(false);
     expect(at(LONG_DAY_RANGE, "day").dataZoom).toBe(true);
     // Auto on a range that long computes month, so there is nothing to zoom.
