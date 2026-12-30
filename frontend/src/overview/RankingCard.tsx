@@ -10,7 +10,8 @@ import { useCallback, useMemo, type ReactElement } from "react";
 
 import type { EChartsOption } from "../charts/Chart";
 import { insetForExport } from "../charts/options";
-import { buildRankingBarOption, overviewColors } from "../charts/overview";
+import { buildRankingBarOption } from "../charts/overview";
+import { chartColors } from "../charts/palette";
 import { ChartCard, type CardStateProps } from "../components/ChartCard";
 import { rankingNameValue, type DataTableColumn } from "../components/table";
 import type { BreakdownEntry } from "../data/pivot";
@@ -90,7 +91,7 @@ export function RankingCard({
         colorKey: row.name,
       })),
       ranking: [...ranking],
-      colors: overviewColors(),
+      colors: chartColors(),
       currency,
       seriesName: measure,
     }) as EChartsOption;

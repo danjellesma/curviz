@@ -23,7 +23,7 @@
  * open is the tab's own state, never part of the path. `rank_over` is the default `dataset`, so `QueryResult.ranking`
  * is the shown top level over the whole export and tile colors do not change with a filter.
  */
-import { OTHER_TILE } from "../charts/treemap";
+import { OTHER } from "../data/pivot";
 import type { Meta, QueryResult, QuerySpec } from "../data/source";
 import { groupColumnLabel, groupOptions, NO_GROUP } from "../explorer/controls";
 import { dimensionValueLabel } from "../overview/labels";
@@ -190,7 +190,7 @@ export function breadcrumbs(
     });
   });
   for (let other = 1; other <= otherDepth; other += 1) {
-    crumbs.push({ label: OTHER_TILE, path: [...path], other });
+    crumbs.push({ label: OTHER, path: [...path], other });
   }
   return crumbs;
 }

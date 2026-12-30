@@ -6,7 +6,7 @@ import { useMemo, type ReactElement } from "react";
 
 import type { EChartsOption } from "../charts/Chart";
 import { buildUtilizationOption } from "../charts/commitments";
-import { overviewColors } from "../charts/overview";
+import { chartColors } from "../charts/palette";
 import { ChartCard, type CardStateProps } from "../components/ChartCard";
 import type { DataTableColumn } from "../components/table";
 import type { CommitmentKind, CommitmentsResult } from "../data/source";
@@ -46,7 +46,7 @@ export function UtilizationCard({
     return buildUtilizationOption({
       periods,
       lines: lines.map((line) => ({ ...line, name: kindLabel(line.kind) })),
-      colors: { ...overviewColors() },
+      colors: chartColors(),
       granularity,
     }) as EChartsOption;
     // `theme` repaints the chart when the palette changes.

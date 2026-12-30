@@ -60,7 +60,7 @@
   --hover: rgba(120, 140, 160, 0.13);
   /* The selected range behind the monthly trend's bars: a cool tint of its own, so it reads
      as "this range is selected" rather than as the grey axis-pointer shadow that follows
-     the pointer (chunk 3.2). Read by `charts/overview.ts` through `--shade`. */
+     the pointer (chunk 3.2). Read by `charts/palette.ts` through `--shade`. */
   --shade: rgba(37, 125, 224, 0.1);
   /* Look and feel: the brand accent (the logo's blue) for selection marks and the active tab, and two elevation steps. Never used for data. */
   --accent: #257de0;

@@ -22,65 +22,18 @@ import {
   makeAxisMoneyFormatter,
 } from "../lib/format";
 import { isoMonth, type DateRange } from "../lib/dates";
-import { axisInterval, axisMax, divergingAxis, seriesBarMaxWidth } from "./options";
-import { colorFor, seriesColors, type Palette } from "./palette";
-
-/** The series palette plus the diverging colors and the shade behind a selected range. */
-export interface OverviewColors extends Palette {
-  up: string;
-  down: string;
-  shade: string;
-  /** Text-safe change colors, the empty part of a list bar and the hovered row. */
-  deltaUp: string;
-  deltaDown: string;
-  track: string;
-  hover: string;
-  /** Bars outside the selected range on a plain surface: a quiet step of the accent's hue. */
-  rest: string;
-}
-
-const FALLBACK_UP = "#f18a59";
-const FALLBACK_DOWN = "#257de0";
-const FALLBACK_SHADE = "rgba(37, 125, 224, 0.10)";
-const FALLBACK_LIST = {
-  deltaUp: "#b45309",
-  deltaDown: "#1a68c7",
-  track: "#edf1f7",
-  hover: "rgba(120, 140, 160, 0.13)",
-  rest: "#9dc8f7",
-};
-
-/**
- * The page palette for the Overview charts. Series colors come from `palette.ts`; the
- * diverging and shade colors are CSS variables too (§4.2), read here because `palette.ts`
- * predates them and the two must stay in one place for a theme switch to repaint.
- */
-export function overviewColors(): OverviewColors {
-  const colors = seriesColors();
-  if (typeof document === "undefined") {
-    return {
-      ...colors,
-      ...FALLBACK_LIST,
-      up: FALLBACK_UP,
-      down: FALLBACK_DOWN,
-      shade: FALLBACK_SHADE,
-    };
-  }
-  const style = getComputedStyle(document.documentElement);
-  const read = (name: string, fallback: string): string =>
-    style.getPropertyValue(name).trim() || fallback;
-  return {
-    ...colors,
-    up: read("--div-up", FALLBACK_UP),
-    down: read("--div-down", FALLBACK_DOWN),
-    shade: read("--shade", FALLBACK_SHADE),
-    deltaUp: read("--delta-up", FALLBACK_LIST.deltaUp),
-    deltaDown: read("--delta-down", FALLBACK_LIST.deltaDown),
-    track: read("--track", FALLBACK_LIST.track),
-    hover: read("--hover", FALLBACK_LIST.hover),
-    rest: read("--seq-2", FALLBACK_LIST.rest),
-  };
-}
+import {
+  categoryAxis,
+  divergingAxis,
+  maxAbsolute,
+  moneyScale,
+  seriesBarMaxWidth,
+  topLegend,
+  topSegment,
+  valueAxis,
+} from "./options";
+import { colorFor, themeReader, type ChartColors, type Palette } from "./palette";
+import { paramNumber } from "./tooltip";
 
 /** What the monthly totals chart is drawn with, on the navy header or on a plain surface. */
 export interface TotalsColors {
@@ -96,8 +49,7 @@ export interface TotalsColors {
 
 /** The colors of the navy header (`--nav-*`), which are the same family in both themes. */
 export function navTotalsColors(): TotalsColors {
-  const style = getComputedStyle(document.documentElement);
-  const read = (name: string): string => style.getPropertyValue(name).trim();
+  const read = themeReader();
   return {
     text: read("--nav-text"),
     muted: read("--nav-muted"),
@@ -109,7 +61,7 @@ export function navTotalsColors(): TotalsColors {
 }
 
 /** The same chart on the card surface: images and paper, where there is no navy behind it. */
-export function surfaceTotalsColors(colors: OverviewColors): TotalsColors {
+export function surfaceTotalsColors(colors: ChartColors): TotalsColors {
   return {
     text: colors.text,
     muted: colors.muted,
@@ -163,24 +115,13 @@ export function markAreaRange(
   return { from: inside[0], to: inside[inside.length - 1] };
 }
 
-/** Index of the top non-zero segment of one period: the one that wears the radius. */
-function topSegment(names: string[], series: TrendSeries[], index: number): number {
-  for (let slot = names.length - 1; slot >= 0; slot -= 1) {
-    if ((series[slot]?.values[index] ?? 0) !== 0) return slot;
-  }
-  return -1;
-}
-
 /** The stacked monthly bar chart, with the selected range shaded. */
 export function buildMonthlyTrendOption(input: MonthlyTrendInput): object {
   const names = input.series.map((entry) => entry.name);
   const totals = input.periods.map((_, index) =>
     input.series.reduce((sum, entry) => sum + (entry.values[index] ?? 0), 0),
   );
-  const maxAbs = totals.reduce((max, total) => Math.max(max, Math.abs(total)), 0);
-  const interval = axisInterval(maxAbs);
-  const max = axisMax(maxAbs, interval);
-  const axisMoney = makeAxisMoneyFormatter(maxAbs, { interval, currency: input.currency });
+  const scale = moneyScale(maxAbsolute(totals), input.currency);
   const shaded =
     input.selected && input.shade
       ? markAreaRange(input.periods, input.selected.from, input.selected.to)
@@ -201,7 +142,7 @@ export function buildMonthlyTrendOption(input: MonthlyTrendInput): object {
       itemStyle: {
         borderColor: input.colors.surface,
         borderWidth: 1,
-        borderRadius: topSegment(names, input.series, index) === slot ? [4, 4, 0, 0] : 0,
+        borderRadius: topSegment(input.series, index) === slot ? [4, 4, 0, 0] : 0,
       },
     })),
     ...(slot === 0 && shaded
@@ -225,35 +166,14 @@ export function buildMonthlyTrendOption(input: MonthlyTrendInput): object {
     animation: false,
     grid: { left: 8, right: 16, top: names.length >= 2 ? 48 : 12, bottom: 8, containLabel: true },
     legend: {
-      show: names.length >= 2,
-      top: 0,
-      type: "scroll",
-      textStyle: { color: input.colors.text },
+      ...topLegend(input.colors, names.length >= 2),
       ...(input.labelFor ? { formatter: (name: string) => input.labelFor!(name) } : {}),
     },
     tooltip: { trigger: "axis", axisPointer: { type: "shadow" } },
-    xAxis: {
-      type: "category",
-      data: [...input.periods],
-      axisTick: { show: false },
-      axisLine: { lineStyle: { color: input.colors.line } },
-      axisLabel: {
-        hideOverlap: true,
-        rotate: 0,
-        color: input.colors.muted,
-        formatter: (value: string) => formatPeriod(value, "month"),
-      },
-    },
-    yAxis: {
-      type: "value",
-      // Baseline at 0 always included (§4.3).
-      scale: false,
-      ...(interval > 0 ? { interval } : {}),
-      ...(max !== undefined ? { max } : {}),
-      axisLine: { lineStyle: { color: input.colors.line } },
-      axisLabel: { formatter: axisMoney, color: input.colors.muted },
-      splitLine: { lineStyle: { color: input.colors.line } },
-    },
+    xAxis: categoryAxis(input.colors, input.periods, {
+      formatter: (value: string) => formatPeriod(value, "month"),
+    }),
+    yAxis: valueAxis(input.colors, scale.format, scale),
     series,
   };
 }
@@ -272,18 +192,13 @@ export function buildMonthlyTotalsOption(input: MonthlyTotalsInput): object {
   const totals = periods.map((_, index) =>
     input.series.reduce((sum, entry) => sum + (entry.values[index] ?? 0), 0),
   );
-  const maxAbs = totals.reduce((max, total) => Math.max(max, Math.abs(total)), 0);
-  const interval = axisInterval(maxAbs);
-  const max = axisMax(maxAbs, interval);
-  const axisMoney = makeAxisMoneyFormatter(maxAbs, { interval, currency: input.currency });
+  const scale = moneyScale(maxAbsolute(totals), input.currency);
 
   const span = input.selected
     ? markAreaRange(periods, input.selected.from, input.selected.to)
     : null;
   const isSelected = (period: string): boolean =>
     span !== null && period >= span.from && period <= span.to;
-
-  const months = [...periods];
 
   return {
     animation: false,
@@ -295,37 +210,21 @@ export function buildMonthlyTotalsOption(input: MonthlyTotalsInput): object {
       axisPointer: { type: "shadow", shadowStyle: { color: colors.hover } },
     },
     xAxis: [
-      {
-        type: "category",
-        data: months,
-        axisTick: { show: false },
-        axisLine: { lineStyle: { color: colors.line } },
-        axisLabel: {
-          // ECharts picks its own interval from the raw text, markup included, and would skip
-          // months that fit. Labels that do collide are still hidden.
-          interval: 0,
-          hideOverlap: true,
-          rotate: 0,
-          margin: 12,
-          color: colors.muted,
-          formatter: (value: string) => {
-            const label = formatPeriod(value, "month");
-            return isSelected(value) ? `{on|${label}}` : label;
-          },
-          rich: { on: { color: colors.text, fontWeight: 600 } },
+      categoryAxis(colors, periods, {
+        // ECharts picks its own interval from the raw text, markup included, and would skip
+        // months that fit. Labels that do collide are still hidden.
+        interval: 0,
+        margin: 12,
+        formatter: (value: string) => {
+          const label = formatPeriod(value, "month");
+          return isSelected(value) ? `{on|${label}}` : label;
         },
-      },
+        rich: { on: { color: colors.text, fontWeight: 600 } },
+      }),
       // For the click targets, which would otherwise share the band with the bars.
-      { type: "category", data: months, show: false },
+      { type: "category", data: [...periods], show: false },
     ],
-    yAxis: {
-      type: "value",
-      scale: false,
-      ...(interval > 0 ? { interval } : {}),
-      ...(max !== undefined ? { max } : {}),
-      axisLabel: { formatter: axisMoney, color: colors.muted },
-      splitLine: { lineStyle: { color: colors.line } },
-    },
+    yAxis: valueAxis(colors, scale.format, scale),
     series: [
       {
         name: "Total",
@@ -340,7 +239,7 @@ export function buildMonthlyTotalsOption(input: MonthlyTotalsInput): object {
           color: colors.muted,
           fontSize: 12,
           formatter: (params: unknown) =>
-            formatMoneyCompact(numericValue((params as { value?: unknown })?.value), input.currency),
+            formatMoneyCompact(paramNumber((params as { value?: unknown })?.value), input.currency),
         },
         data: periods.map((period, index) => ({
           value: totals[index],
@@ -367,7 +266,7 @@ export function buildMonthlyTotalsOption(input: MonthlyTotalsInput): object {
         z: 3,
         itemStyle: { color: "transparent" },
         emphasis: { disabled: true },
-        data: periods.map(() => ({ value: max ?? 1, parts: [] })),
+        data: periods.map(() => ({ value: scale.max ?? 1, parts: [] })),
       },
     ],
   };
@@ -388,20 +287,10 @@ export interface RankingBarInput {
   entries: RankingBarEntry[];
   /** Dataset-wide ranking, so a bar keeps the entity's color. */
   ranking: string[];
-  colors: OverviewColors;
+  colors: ChartColors;
   currency?: string;
   /** The series name shown as the tooltip's row label, e.g. "Net amortized cost". */
   seriesName: string;
-}
-
-/** A numeric value from an ECharts label param (plain number or data item). */
-function numericValue(value: unknown): number {
-  if (typeof value === "number") return Number.isFinite(value) ? value : 0;
-  if (Array.isArray(value)) return numericValue(value[value.length - 1]);
-  if (value && typeof value === "object" && "value" in value) {
-    return numericValue((value as { value: unknown }).value);
-  }
-  return 0;
 }
 
 /** Room, in px, for the widest of `labels` drawn at 11 px past the end of a bar. */
@@ -424,7 +313,7 @@ const NAME_MAX_PX = { narrowChart: 440, narrow: 120, wide: 260 };
 /** The ranked list: name, thin bar on a track, then the value and optional change columns. */
 export function buildRankingBarOption(input: RankingBarInput): object {
   const { entries, colors } = input;
-  const maxAbs = entries.reduce((max, entry) => Math.max(max, Math.abs(entry.value)), 0);
+  const maxAbs = maxAbsolute(entries.map((entry) => entry.value));
   const hasChange = entries.some((entry) => entry.change !== undefined);
   const names = entries.map((entry) => entry.name);
   const end = maxAbs > 0 ? maxAbs : 1;
@@ -539,13 +428,13 @@ export interface MoversBarInput {
 
 /** The diverging movers bar: red-orange for an increase, blue for a decrease. */
 export function buildMoversBarOption(input: MoversBarInput): object {
-  const maxAbs = input.moves.reduce((max, move) => Math.max(max, Math.abs(move.change)), 0);
   const changes = input.moves.map((move) => move.change);
   const axis = divergingAxis(changes);
-  const axisMoney = makeAxisMoneyFormatter(maxAbs, {
+  const axisMoney = makeAxisMoneyFormatter(maxAbsolute(changes), {
     interval: axis?.interval,
     currency: input.currency,
   });
+  const xAxis = valueAxis(input.colors, axisMoney, axis ?? {});
 
   // Labels sit past the end of a bar. What the axis end does not already leave free is added
   // outside the plot: right of it for increases, between it and the names for decreases.
@@ -562,22 +451,14 @@ export function buildMoversBarOption(input: MoversBarInput): object {
     animation: false,
     grid: { left: 8, right, top: 8, bottom: 8, containLabel: true },
     tooltip: { trigger: "item" },
-    xAxis: {
-      type: "value",
-      // Zero is always on the axis; each side fits its own data.
-      scale: false,
-      ...(axis ?? {}),
-      axisLine: { lineStyle: { color: input.colors.line } },
-      axisLabel: { hideOverlap: true, formatter: axisMoney, color: input.colors.muted },
-      splitLine: { lineStyle: { color: input.colors.line } },
-    },
+    xAxis: { ...xAxis, axisLabel: { ...xAxis.axisLabel, hideOverlap: true } },
     yAxis: {
-      type: "category",
+      ...categoryAxis(
+        input.colors,
+        input.moves.map((move) => move.name),
+        { margin: nameGap },
+      ),
       inverse: true,
-      data: input.moves.map((move) => move.name),
-      axisTick: { show: false },
-      axisLine: { lineStyle: { color: input.colors.line } },
-      axisLabel: { hideOverlap: true, margin: nameGap, color: input.colors.muted },
     },
     series: [
       {
@@ -599,7 +480,7 @@ export function buildMoversBarOption(input: MoversBarInput): object {
           color: input.colors.text,
           fontSize: 11,
           formatter: (params: unknown) =>
-            formatMoneyCompactSigned(numericValue((params as { value?: unknown })?.value), input.currency),
+            formatMoneyCompactSigned(paramNumber((params as { value?: unknown })?.value), input.currency),
         },
         markLine: {
           silent: true,

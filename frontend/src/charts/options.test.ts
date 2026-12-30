@@ -9,10 +9,15 @@ import {
   insetForExport,
   axisInterval,
   axisMax,
+  categoryAxis,
   decorateBars,
   divergingAxis,
   estimatedBarWidth,
+  maxAbsolute,
+  moneyScale,
   seriesBarMaxWidth,
+  topSegment,
+  valueAxis,
 } from "./options";
 import { makeAxisMoneyFormatter } from "../lib/format";
 
@@ -137,6 +142,42 @@ describe("chart height classes (§4.3)", () => {
   it("sizes a row at 28 px plus 48 px of padding", () => {
     expect(themeCss).toContain(".chart-rows-1 {\n  height: 76px;");
     expect(themeCss).toContain(".chart-rows-12 {\n  height: 384px;");
+  });
+});
+
+describe("shared axes", () => {
+  const colors = { muted: "#1", line: "#2" };
+
+  it("fits a money scale to the largest value, whatever its sign", () => {
+    expect(maxAbsolute([3, -7, Number.NaN])).toBe(7);
+    expect(maxAbsolute([])).toBe(0);
+    const scale = moneyScale(1_500, "USD");
+    expect(scale).toMatchObject({ interval: 500, max: 1_500 });
+    expect(scale.format(1_500)).toBe("$1.5K");
+  });
+
+  it("leaves an empty chart's range to ECharts", () => {
+    const axis = valueAxis(colors, String, moneyScale(0));
+    expect(axis).toMatchObject({ type: "value", scale: false });
+    for (const key of ["min", "max", "interval"]) expect(axis).not.toHaveProperty(key);
+    // A minimum of 0 is a real bound, not a missing one.
+    expect(valueAxis(colors, String, { min: 0, max: 1 })).toMatchObject({ min: 0, max: 1 });
+  });
+
+  it("mutes category labels, and lets a chart override them", () => {
+    expect(categoryAxis(colors, ["a"]).axisLabel).toEqual({
+      hideOverlap: true,
+      rotate: 0,
+      color: "#1",
+    });
+    expect(categoryAxis(colors, ["a"], { color: "#3" }).axisLabel.color).toBe("#3");
+  });
+});
+
+describe("topSegment", () => {
+  it("is the last series with a value in the period, or -1", () => {
+    const series = [{ values: [1, 0, 0] }, { values: [2, -3, 0] }, { values: [0] }];
+    expect([0, 1, 2].map((index) => topSegment(series, index))).toEqual([1, 1, -1]);
   });
 });
 

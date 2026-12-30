@@ -1,4 +1,6 @@
-/** Bar and value-axis rules every chart shares (§4.3). */
+/** Bar, axis and legend rules every chart shares (§4.3). */
+import { makeAxisMoneyFormatter } from "../lib/format";
+import type { Palette } from "./palette";
 
 /** Narrowest bar that can carry the §4.3 1 px border without the border eating the fill. */
 export const MIN_DECORATED_BAR_PX = 8;
@@ -93,6 +95,82 @@ export function divergingAxis(
       }
     }
   }
+}
+
+/** The largest absolute value, 0 for none. */
+export function maxAbsolute(values: readonly number[]): number {
+  return values.reduce(
+    (max, value) => (Number.isFinite(value) ? Math.max(max, Math.abs(value)) : max),
+    0,
+  );
+}
+
+/** The tick interval, the top and the one-unit label formatter of a money axis up to `maxAbs`. */
+export function moneyScale(
+  maxAbs: number,
+  currency?: string,
+): { interval: number; max: number | undefined; format: (value: number) => string } {
+  const interval = axisInterval(maxAbs);
+  return {
+    interval,
+    max: axisMax(maxAbs, interval),
+    format: makeAxisMoneyFormatter(maxAbs, { interval, currency }),
+  };
+}
+
+type AxisColors = Pick<Palette, "muted" | "line">;
+
+export interface ValueAxisRange {
+  min?: number;
+  max?: number;
+  /** Left to ECharts when it is 0, as for an empty chart. */
+  interval?: number;
+}
+
+/** A value axis: zero always on it, hairline gridlines, muted labels. */
+export function valueAxis(
+  colors: AxisColors,
+  format: (value: number) => string,
+  { min, max, interval }: ValueAxisRange,
+) {
+  const line = { lineStyle: { color: colors.line } };
+  return {
+    type: "value",
+    scale: false,
+    ...(interval ? { interval } : {}),
+    ...(min !== undefined ? { min } : {}),
+    ...(max !== undefined ? { max } : {}),
+    axisLine: line,
+    axisLabel: { formatter: format, color: colors.muted },
+    splitLine: line,
+  };
+}
+
+/** A category axis: no ticks, muted labels that are skipped, never rotated, when they collide. */
+export function categoryAxis(colors: AxisColors, data: readonly string[], label: object = {}) {
+  return {
+    type: "category",
+    data: [...data],
+    axisTick: { show: false },
+    axisLine: { lineStyle: { color: colors.line } },
+    axisLabel: { hideOverlap: true, rotate: 0, color: colors.muted, ...label },
+  };
+}
+
+/** The scrolling legend above a plot. */
+export function topLegend(colors: Pick<Palette, "text">, show: boolean) {
+  return { show, top: 0, type: "scroll", textStyle: { color: colors.text } };
+}
+
+/** Index of a period's top non-zero segment in a stack: the one with the radius, or -1. */
+export function topSegment(
+  series: readonly { values: readonly number[] }[],
+  index: number,
+): number {
+  for (let slot = series.length - 1; slot >= 0; slot -= 1) {
+    if ((series[slot]?.values[index] ?? 0) !== 0) return slot;
+  }
+  return -1;
 }
 
 /** Room an image needs around a chart whose card, on screen, already provides it. */

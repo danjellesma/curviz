@@ -6,9 +6,9 @@ import {
   coverageLabel,
   coverageLabelColor,
 } from "./coverage";
+import { contrastRatio } from "./color";
 import { seriesColors } from "./palette";
 import { tooltipHtml } from "./tooltip";
-import { contrastRatio } from "./treemap";
 
 type Series = {
   name: string;

@@ -18,7 +18,7 @@
  * The server's `values` search finds the ids a search box matches (`searchFilter`).
  */
 import type { Meta, QueryFilter, QueryResult, QuerySpec } from "../data/source";
-import { normalizeSpec } from "../data/pivot";
+import { normalizeSpec, OTHER } from "../data/pivot";
 import {
   addDays,
   addMonths,
@@ -286,7 +286,7 @@ export function resourceIds(current: QueryResult | undefined): string[] {
   const idCol = current.columns.indexOf("resource_id");
   const costCol = current.columns.indexOf("cost");
   return current.rows
-    .filter((row) => !(row[idCol] === "Other" && current.folded > 0))
+    .filter((row) => !(row[idCol] === OTHER && current.folded > 0))
     .map((row) => ({ id: String(row[idCol]), cost: Number(row[costCol]) }))
     .sort((a, b) => b.cost - a.cost || (a.id < b.id ? -1 : 1))
     .map((row) => row.id);

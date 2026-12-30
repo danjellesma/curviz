@@ -11,7 +11,7 @@ import { useQueries } from "@tanstack/react-query";
 
 import type { EChartsOption } from "../charts/Chart";
 import { buildCoverageBarOption, COVERAGE_TOOLTIP } from "../charts/coverage";
-import { overviewColors } from "../charts/overview";
+import { chartColors } from "../charts/palette";
 import { ChartCard } from "../components/ChartCard";
 import type { DataTableColumn } from "../components/table";
 import { useDataSource } from "../data/context";
@@ -75,7 +75,7 @@ export function CoverageCard({
     return buildCoverageBarOption({
       tagged: selected.tagged,
       untagged: selected.untagged,
-      colors: { ...overviewColors() },
+      colors: chartColors(),
       currency,
     }) as EChartsOption;
     // `theme` is a dependency so a light/dark switch repaints with the new palette.

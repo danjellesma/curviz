@@ -16,12 +16,11 @@ import {
   formatMoneySmart,
   formatMoneySmartSigned,
   formatPercent,
-  makeAxisMoneyFormatter,
 } from "../lib/format";
 import type { WaterfallRow } from "../discounts/waterfall";
-import { axisInterval, axisMax } from "./options";
-import { escapeHtml, truncateName } from "./tooltip";
-import type { OverviewColors } from "./overview";
+import { axisMax, categoryAxis, maxAbsolute, moneyScale, valueAxis } from "./options";
+import type { ChartColors } from "./palette";
+import { tooltipRow, tooltipTitle, truncateName } from "./tooltip";
 
 export interface WaterfallBar {
   /** The invisible spacer from zero to the near end of the bar. */
@@ -43,7 +42,7 @@ export function waterfallBar(from: number, to: number): WaterfallBar {
 
 export interface WaterfallInput {
   rows: readonly WaterfallRow[];
-  colors: OverviewColors;
+  colors: ChartColors;
   currency?: string;
 }
 
@@ -54,19 +53,15 @@ export function waterfallLabel(row: WaterfallRow, currency?: string): string {
     : formatMoneyCompactSigned(row.value, currency);
 }
 
-export function waterfallColor(row: WaterfallRow, colors: OverviewColors): string {
+export function waterfallColor(row: WaterfallRow, colors: ChartColors): string {
   if (row.kind === "total") return colors.other;
   return row.value > 0 ? colors.up : colors.down;
 }
 
 /** The tooltip body for one row: class-only markup, every value escaped (§4.4). */
 export function waterfallTooltipHtml(row: WaterfallRow, currency?: string): string {
-  const line = (value: string, name: string): string =>
-    `<div class="curviz-tooltip-row">` +
-    `<span class="curviz-tooltip-value">${escapeHtml(value)}</span>` +
-    `<span class="curviz-tooltip-name">${escapeHtml(name)}</span>` +
-    `</div>`;
-  const parts = [`<div class="curviz-tooltip-title">${escapeHtml(truncateName(row.label))}</div>`];
+  const line = (value: string, name: string): string => tooltipRow({ value, name });
+  const parts = [tooltipTitle(truncateName(row.label))];
   if (row.kind === "total") {
     parts.push(line(formatMoneySmart(row.value, currency), "Amount"));
     if (row.share !== null && row.id !== "on_demand") {
@@ -85,11 +80,9 @@ export function buildWaterfallOption(input: WaterfallInput): object {
   const bars = rows.map((row) => waterfallBar(row.from, row.to));
   const highest = Math.max(0, ...bars.map((bar) => bar.base + bar.above));
   const lowest = Math.min(0, ...bars.map((bar) => bar.base + bar.below));
-  const maxAbs = Math.max(highest, -lowest);
-  const interval = axisInterval(maxAbs);
+  const { interval, format } = moneyScale(maxAbsolute([highest, lowest]), currency);
   const max = axisMax(highest, interval);
   const min = lowest < 0 ? -(axisMax(-lowest, interval) ?? 0) : undefined;
-  const axisMoney = makeAxisMoneyFormatter(maxAbs, { interval, currency });
 
   // A label sits on the part of the bar that is larger, so it never lands in empty space.
   const part = (pick: "above" | "below") => (row: WaterfallRow, bar: WaterfallBar) => {
@@ -129,23 +122,14 @@ export function buildWaterfallOption(input: WaterfallInput): object {
         return row ? waterfallTooltipHtml(row, currency) : "";
       },
     },
-    xAxis: {
-      type: "value",
-      scale: false,
-      ...(interval > 0 ? { interval } : {}),
-      ...(max !== undefined ? { max } : {}),
-      ...(min !== undefined ? { min } : {}),
-      axisLine: { lineStyle: { color: colors.line } },
-      axisLabel: { formatter: axisMoney, color: colors.muted },
-      splitLine: { lineStyle: { color: colors.line } },
-    },
+    xAxis: valueAxis(colors, format, { interval, min, max }),
     yAxis: {
-      type: "category",
+      ...categoryAxis(
+        colors,
+        rows.map((row) => row.label),
+        { color: colors.text, width: 180, overflow: "truncate" },
+      ),
       inverse: true,
-      data: rows.map((row) => row.label),
-      axisTick: { show: false },
-      axisLine: { lineStyle: { color: colors.line } },
-      axisLabel: { hideOverlap: true, color: colors.text, width: 180, overflow: "truncate" },
     },
     series: [
       bar("Base", bars.map((entry) => entry.base), {

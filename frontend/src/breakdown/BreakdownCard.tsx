@@ -10,7 +10,7 @@
 import { useMemo, type ReactElement } from "react";
 
 import type { EChartsOption } from "../charts/Chart";
-import { overviewColors } from "../charts/overview";
+import { chartColors } from "../charts/palette";
 import {
   buildTreemapOption,
   buildTreemapTree,
@@ -84,7 +84,7 @@ export function BreakdownCard({
         ? buildTreemapTree({
             leaves: rows,
             ranking: data.ranking,
-            colors: { ...overviewColors() },
+            colors: chartColors(),
             labelFor,
           })
         : null,
@@ -99,7 +99,7 @@ export function BreakdownCard({
         : (buildTreemapOption({
             nodes: tree.nodes,
             total: tree.total,
-            colors: { ...overviewColors() },
+            colors: chartColors(),
             currency,
           }) as EChartsOption),
     [tree, currency, theme],

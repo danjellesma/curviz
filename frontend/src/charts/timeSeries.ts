@@ -22,8 +22,17 @@
  */
 import { spansYears } from "../lib/dates";
 import { OTHER } from "../data/pivot";
-import { formatMoneyCompact, formatPeriod, makeAxisMoneyFormatter } from "../lib/format";
-import { axisInterval, axisMax, decorateBars, seriesBarMaxWidth } from "./options";
+import { formatMoneyCompact, formatPeriod } from "../lib/format";
+import {
+  categoryAxis,
+  decorateBars,
+  maxAbsolute,
+  moneyScale,
+  seriesBarMaxWidth,
+  topLegend,
+  topSegment,
+  valueAxis,
+} from "./options";
 import { colorFor, type Palette } from "./palette";
 
 export type TimeSeriesKind = "bar" | "line" | "area";
@@ -89,18 +98,12 @@ export function stackedTotals(series: readonly TimeSeriesSeries[]): number[] {
 
 /** The largest absolute stacked total, 0 for an empty chart. */
 export function maxStackedTotal(series: readonly TimeSeriesSeries[]): number {
-  return stackedTotals(series).reduce((max, total) => Math.max(max, Math.abs(total)), 0);
+  return maxAbsolute(stackedTotals(series));
 }
 
 /** The largest absolute single value across every series, 0 for an empty chart. */
 export function maxSeriesValue(series: readonly TimeSeriesSeries[]): number {
-  let max = 0;
-  for (const entry of series) {
-    for (const value of entry.values) {
-      if (Number.isFinite(value)) max = Math.max(max, Math.abs(value));
-    }
-  }
-  return max;
+  return maxAbsolute(series.map((entry) => maxAbsolute(entry.values)));
 }
 
 /**
@@ -117,14 +120,6 @@ export function symbolVisible(values: readonly number[]): boolean {
 
 function isStacked(kind: TimeSeriesKind): boolean {
   return kind === "bar" || kind === "area";
-}
-
-/** Index of a period's top non-zero segment: the one that wears the radius, or -1. */
-function topSegment(series: readonly TimeSeriesSeries[], index: number): number {
-  for (let slot = series.length - 1; slot >= 0; slot -= 1) {
-    if ((series[slot]?.values[index] ?? 0) !== 0) return slot;
-  }
-  return -1;
 }
 
 /**
@@ -145,9 +140,7 @@ export function buildTimeSeriesOption(input: TimeSeriesInput): object {
   const stacked = isStacked(input.kind);
   // A line is not stacked, so its axis must fit the largest line, not their sum (§4.3).
   const maxAbs = stacked ? maxStackedTotal(ordered) : maxSeriesValue(ordered);
-  const interval = axisInterval(maxAbs);
-  const max = axisMax(maxAbs, interval);
-  const axisMoney = makeAxisMoneyFormatter(maxAbs, { interval, currency: input.currency });
+  const scale = moneyScale(maxAbs, input.currency);
   const legend = names.length >= 2;
   const decorated = decorateBars(input.periods.length, input.width);
   const hidden = new Set(input.hidden ?? []);
@@ -214,10 +207,7 @@ export function buildTimeSeriesOption(input: TimeSeriesInput): object {
     animation: false,
     grid: { left: 8, right: 16, top: legend ? 48 : labelled ? 26 : 12, bottom: 8, containLabel: true },
     legend: {
-      show: legend,
-      top: 0,
-      type: "scroll",
-      textStyle: { color: input.colors.text },
+      ...topLegend(input.colors, legend),
       ...(hidden.size > 0
         ? { selected: Object.fromEntries([...hidden].map((name) => [name, false])) }
         : {}),
@@ -225,29 +215,13 @@ export function buildTimeSeriesOption(input: TimeSeriesInput): object {
     },
     tooltip: { trigger: "axis", axisPointer: { type: "shadow" } },
     xAxis: {
-      type: "category",
-      data: [...input.periods],
-      boundaryGap: input.kind === "bar",
-      axisTick: { show: false },
-      axisLine: { lineStyle: { color: input.colors.line } },
-      axisLabel: {
-        hideOverlap: true,
-        rotate: 0,
-        color: input.colors.muted,
+      ...categoryAxis(input.colors, input.periods, {
         formatter: (value: string) =>
           formatPeriod(value, input.granularity, { spansMultipleYears: multiYear }),
-      },
+      }),
+      boundaryGap: input.kind === "bar",
     },
-    yAxis: {
-      type: "value",
-      // Baseline at 0 always included (§4.3).
-      scale: false,
-      ...(interval > 0 ? { interval } : {}),
-      ...(max !== undefined ? { max } : {}),
-      axisLine: { lineStyle: { color: input.colors.line } },
-      axisLabel: { formatter: axisMoney, color: input.colors.muted },
-      splitLine: { lineStyle: { color: input.colors.line } },
-    },
+    yAxis: valueAxis(input.colors, scale.format, scale),
     series,
     ...(input.dataZoom ? { dataZoom: [{ type: "inside" }] } : {}),
   };

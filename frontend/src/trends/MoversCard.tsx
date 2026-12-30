@@ -12,7 +12,8 @@
 import { useCallback, useMemo, type ReactElement } from "react";
 
 import type { EChartsOption } from "../charts/Chart";
-import { buildMoversBarOption, overviewColors } from "../charts/overview";
+import { buildMoversBarOption } from "../charts/overview";
+import { chartColors } from "../charts/palette";
 import { ChartCard } from "../components/ChartCard";
 import { rankingNameValue, type DataTableColumn } from "../components/table";
 import { cardState, useSpecQuery } from "../data/hooks";
@@ -94,7 +95,7 @@ export function TrendMoversCard({
 
   const option = useMemo<EChartsOption | null>(() => {
     if (bars.length === 0) return null;
-    const colors = overviewColors();
+    const colors = chartColors();
     const built = buildMoversBarOption({
       moves: bars.map((mover) => ({
         name: mover.status ? `${labelFor(mover.name)} (${statusLabel(mover.status).toLowerCase()})` : labelFor(mover.name),

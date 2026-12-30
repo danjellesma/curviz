@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 
+import { contrastRatio, mix } from "./color";
 import type { Palette } from "./palette";
 import {
   CHILD_TILES,
@@ -10,18 +11,13 @@ import {
   buildTreemapOption,
   buildTreemapTree,
   childTint,
-  contrastRatio,
   excludedNote,
   hasFoldedOther,
   labelColorFor,
   leavesInOther,
-  luminance,
-  mix,
   neutralFor,
   neutralShades,
-  parseHex,
   slotFor,
-  tint,
   treemapLabelVisible,
   treemapTooltipHtml,
 } from "./treemap";
@@ -43,19 +39,7 @@ function tree(leaves: { keys: string[]; cost: number }[], ranking = RANKING) {
   return buildTreemapTree({ leaves, ranking, colors: COLORS, labelFor: label });
 }
 
-describe("color helpers", () => {
-  it("parses short and long hex and rejects the rest", () => {
-    expect(parseHex("#fff")).toEqual([255, 255, 255]);
-    expect(parseHex("#257de0")).toEqual([0x25, 0x7d, 0xe0]);
-    expect(parseHex("rgb(1,2,3)")).toBeNull();
-  });
-
-  it("computes luminance and contrast like WCAG", () => {
-    expect(luminance("#ffffff")).toBeCloseTo(1, 5);
-    expect(luminance("#000000")).toBeCloseTo(0, 5);
-    expect(contrastRatio("#ffffff", "#000000")).toBeCloseTo(21, 1);
-  });
-
+describe("tile colors", () => {
   it("picks white text on dark tiles and dark text on light ones", () => {
     expect(labelColorFor("#1a2027")).toBe(LABEL_LIGHT);
     expect(labelColorFor("#6a4ce2")).toBe(LABEL_LIGHT);
@@ -76,13 +60,6 @@ describe("color helpers", () => {
     for (const slot of slots) {
       expect(contrastRatio(slot, labelColorFor(slot))).toBeGreaterThanOrEqual(3);
     }
-  });
-
-  it("tints toward white and leaves a non-hex color alone", () => {
-    expect(tint("#000000", 0.5)).toBe("#808080");
-    expect(tint("#000000", 0)).toBe("#000000");
-    expect(tint("#000000", 2)).toBe("#ffffff");
-    expect(tint("red", 0.5)).toBe("red");
   });
 
   it("steps the child tint up to a cap", () => {
@@ -244,7 +221,7 @@ describe("buildTreemapTree", () => {
       ]).nodes[0].children ?? [];
 
     expect(children[0].itemStyle.color).toBe("#000001");
-    expect(children[1].itemStyle.color).toBe(tint("#000001", childTint(1)));
+    expect(children[1].itemStyle.color).toBe(mix("#000001", "#ffffff", childTint(1)));
   });
 
   it("chooses each label color from its own tile", () => {

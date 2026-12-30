@@ -7,7 +7,7 @@ import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 
 import type { Palette } from "./palette";
-import { colorFor, SERIES_SLOTS, seriesColors } from "./palette";
+import { chartColors, colorFor, SERIES_SLOTS, seriesColors, seriesSlot } from "./palette";
 
 const themeCss = readFileSync(new URL("../theme.css", import.meta.url), "utf8");
 
@@ -205,5 +205,24 @@ describe("theme.css palette", () => {
 
     for (const selector of classes) expect(themeCss).toContain(selector);
     expect(themeCss).toContain(".curviz-key-other {");
+  });
+});
+
+describe("seriesSlot", () => {
+  it("counts from 1 and is null past the last slot or outside the ranking", () => {
+    const ranking = ["a", "b", "c", "d", "e", "f", "g", "h", "i"];
+    expect(seriesSlot("a", ranking)).toBe(1);
+    expect(seriesSlot("h", ranking)).toBe(SERIES_SLOTS);
+    expect(seriesSlot("i", ranking)).toBeNull();
+    expect(seriesSlot("z", ranking)).toBeNull();
+  });
+});
+
+describe("chartColors", () => {
+  it("adds to the series palette, and shades with a tint that is not the hover wash", () => {
+    const colors = chartColors();
+    expect(colors).toMatchObject(seriesColors());
+    expect(colors.shade).toBe("rgba(37, 125, 224, 0.10)");
+    expect(colors.shade).not.toBe(colors.hover);
   });
 });
