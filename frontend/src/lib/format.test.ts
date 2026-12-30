@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import {
   formatChangePercent,
@@ -317,5 +317,37 @@ describe("formatChangePercent", () => {
     expect(formatChangePercent(-0.14)).toBe("−14%");
     expect(formatChangePercent(0)).toBe("0.0%");
     expect(formatChangePercent(null)).toBe("new");
+  });
+});
+
+describe("formatter reuse", () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it("builds an Intl formatter once per locale, currency and digits", () => {
+    formatMoneyExact(1, "SEK", "sv-SE");
+    formatPercent(0.5, "sv-SE");
+    formatPeriod("2026-09-01", "month", { locale: "sv-SE" });
+    const number = vi.spyOn(Intl, "NumberFormat");
+    const date = vi.spyOn(Intl, "DateTimeFormat");
+
+    formatMoneyExact(2, "SEK", "sv-SE");
+    formatPercent(0.6, "sv-SE");
+    formatPeriod("2026-10-01", "month", { locale: "sv-SE" });
+    expect(number).not.toHaveBeenCalled();
+    expect(date).not.toHaveBeenCalled();
+
+    formatMoneyExact(2, "NOK", "sv-SE");
+    expect(number).toHaveBeenCalled();
+  });
+
+  it("keeps currencies, locales and digits apart", () => {
+    expect(formatMoneyExact(1_234.5, "USD")).toBe("$1,234.50");
+    expect(formatMoneyExact(1_234.5, "EUR")).toBe("€1,234.50");
+    expect(formatMoneySmart(1_234.5, "USD")).toBe("$1,235");
+    expect(formatMoneyExact(1_234.5, "ZZZ")).toBe("1,234.50");
+    expect(formatMoneyExact(1_234.5, "USD", "de-DE")).toBe("1.234,50\u00a0$");
+    expect(formatMoneyExact(1_234.5, "USD")).toBe("$1,234.50");
   });
 });
