@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { csvFiles } from "./exportAll";
 
 const target = (card: string) => ({ tab: "overview", card, from: "2026-07-01", to: "2026-09-30" });
-const table = (n: number) => ({ header: ["n"], rows: [[n]] });
+const table = (n: number) => () => ({ header: ["n"], rows: [[n]] });
 
 describe("csvFiles", () => {
   it("makes one file per card, named like the single-card export", () => {

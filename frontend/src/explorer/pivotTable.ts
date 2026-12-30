@@ -28,6 +28,9 @@ import { dimensionValueLabel } from "../overview/labels";
 /** Period columns the pivot table shows; older periods are hidden and counted. */
 export const PIVOT_PERIODS_MAX = 24;
 
+/** Rows the card shows before "Show all N"; printing and the CSV keep every row. */
+export const PIVOT_ROWS_MAX = 50;
+
 export interface CappedPeriods {
   /** The newest `max` periods, in the input order (oldest first, newest last). */
   periods: string[];

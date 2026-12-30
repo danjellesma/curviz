@@ -3,7 +3,7 @@
  * numbers as a table behind the "Table" toggle with CSV and copy, and the error and empty
  * states. A card that uses it only builds an option and describes its columns.
  */
-import { useMemo, useRef, type ReactElement, type ReactNode } from "react";
+import { useCallback, useRef, type ReactElement, type ReactNode } from "react";
 
 import { chartAriaLabel } from "../charts/aria";
 import { Chart, type ChartHandle, type ChartProps } from "../charts/Chart";
@@ -74,7 +74,7 @@ export function ChartCard<T>({
   const target = useExportPath(exportCard);
   const chartRef = useRef<ChartHandle>(null);
   const { columns, rows } = table;
-  const csv = useMemo(
+  const csv = useCallback(
     () => exportTable ?? toCsvTable(columns, rows, currency),
     [exportTable, columns, rows, currency],
   );
