@@ -177,6 +177,14 @@ describe("rows", () => {
     expect(rows[0]).toMatchObject({ change: 30, changePercent: null, trend: [] });
   });
 
+  it("reads a rise from a negative cost as a rise", () => {
+    const [row] = buildResourceRows({
+      current: result(["resource_id", "cost", "line_items"], [["a", 50, 1]]),
+      previous: result(["resource_id", "cost", "line_items"], [["a", -100, 1]]),
+    });
+    expect(row).toMatchObject({ change: 150, changePercent: 1.5 });
+  });
+
   it("leaves the change empty until the previous range answers", () => {
     const [row] = buildResourceRows({ current });
     expect(row).toMatchObject({ previous: null, change: null, changePercent: null });

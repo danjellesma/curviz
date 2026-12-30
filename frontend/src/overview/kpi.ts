@@ -14,6 +14,7 @@
  * The forecast window is also what `overview/specs.ts` asks the server for, so the
  * condition lives in exactly one place.
  */
+import { relativeChange } from "../lib/change";
 import type { IsoDate } from "../lib/dates";
 import {
   compareIsoDates,
@@ -106,8 +107,9 @@ export interface Delta {
 
 /** Absolute and relative change of `total` against `previous`. */
 export function computeDelta(total: number, previous: number): Delta {
-  const value = (Number.isFinite(total) ? total : 0) - (Number.isFinite(previous) ? previous : 0);
-  return { value, percent: previous === 0 ? null : value / previous };
+  const before = Number.isFinite(previous) ? previous : 0;
+  const value = (Number.isFinite(total) ? total : 0) - before;
+  return { value, percent: relativeChange(value, before) };
 }
 
 export interface KpiInput {

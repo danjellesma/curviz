@@ -49,6 +49,8 @@ line or the cache format.
 - Excluding a value now narrows an include filter on the same dimension. Together they showed
   everything except the excluded value, for example after drilling into a service in Breakdown
   with another service excluded. Saved links and reports that combine both show new totals.
+- When the previous period was negative (more credits than cost), the percent change on the
+  Overview total and in the Resources tab had the wrong sign, for example "▲ $150 (−150%)".
 - The net measure is no longer offered, as $0, for an account without discounts, whose export has
   the net columns but no values in them.
 - Changes show a plus sign for increases in the Resources and movers tables and tooltips.
