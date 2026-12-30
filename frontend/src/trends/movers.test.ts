@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   availableComparisons,
   comparisonCovered,
+  comparisonOptions,
   comparisonRange,
   effectiveComparison,
   statusLabel,
@@ -50,6 +51,13 @@ describe("comparison coverage", () => {
     expect(availableComparisons(range, "2025-01-01")).toEqual(["previous", "year"]);
     expect(availableComparisons(range, "2025-12-01")).toEqual(["previous"]);
     expect(availableComparisons(range, "2026-06-01")).toEqual([]);
+  });
+
+  it("disables a choice the data does not cover, but never the default", () => {
+    const disabled = (dateMin: string) =>
+      comparisonOptions(range, dateMin).map((option) => [option.key, option.disabled]);
+    expect(disabled("2025-01-01")).toEqual([["previous", false], ["year", false]]);
+    expect(disabled("2026-06-01")).toEqual([["previous", false], ["year", true]]);
   });
 
   it("falls back to the previous period when last year is not covered", () => {

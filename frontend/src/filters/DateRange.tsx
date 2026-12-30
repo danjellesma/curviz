@@ -2,18 +2,17 @@
  * The date range button and its popover (plan chunk 2.4, §4.1).
  *
  * A thin controlled component: `dateRange.ts` owns every label and the validation, and
- * the popover only holds the open flag and a draft of the custom span. No portal and no
- * inline positioning (CSP `default-src 'self'`): the popover is an absolutely positioned
- * sibling inside `.date-range`, styled entirely by theme.css.
+ * the popover (`usePopover`) only holds a draft of the custom span.
  */
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { JSX } from "react";
 
 import { Chevron } from "../components/Chevron";
+import { usePopover } from "../components/usePopover";
+import { nextRovingIndex } from "../lib/roving";
 import { RANGE_PRESETS, resolveRange } from "../state/url";
 import type { RangePreset, ViewRange } from "../state/url";
 import { presetLabel, rangeLabel, validateCustomRange } from "./dateRange";
-import { nextRadioIndex } from "./radio";
 
 export interface DateRangeProps {
   value: ViewRange;
@@ -23,12 +22,10 @@ export interface DateRangeProps {
 }
 
 export function DateRange({ value, onChange, dateMin, dateMax }: DateRangeProps): JSX.Element {
-  const [open, setOpen] = useState(false);
   const [draft, setDraft] = useState(() => resolveRange(value, dateMax, dateMin));
-
-  const popoverId = useId();
-  const wrapperRef = useRef<HTMLDivElement>(null);
-  const triggerRef = useRef<HTMLButtonElement>(null);
+  const { open, close, rootRef, triggerProps, popoverProps } = usePopover({
+    onOpen: () => setDraft(resolveRange(value, dateMax, dateMin)),
+  });
   const presetRefs = useRef<Array<HTMLButtonElement | null>>([]);
 
   const preset: RangePreset | null = "preset" in value ? value.preset : null;
@@ -43,40 +40,6 @@ export function DateRange({ value, onChange, dateMin, dateMax }: DateRangeProps)
     target?.focus();
   }, [open]);
 
-  // Escape closes and returns to the trigger; a pointer press anywhere outside the
-  // wrapper closes without moving focus. Both live on `document` only while open.
-  useEffect(() => {
-    if (!open) return;
-
-    const onKeyDown = (event: KeyboardEvent): void => {
-      if (event.key !== "Escape") return;
-      setOpen(false);
-      triggerRef.current?.focus();
-    };
-
-    const onPointerDown = (event: PointerEvent): void => {
-      const wrapper = wrapperRef.current;
-      if (wrapper && !wrapper.contains(event.target as Node)) setOpen(false);
-    };
-
-    document.addEventListener("keydown", onKeyDown);
-    document.addEventListener("pointerdown", onPointerDown);
-    return () => {
-      document.removeEventListener("keydown", onKeyDown);
-      document.removeEventListener("pointerdown", onPointerDown);
-    };
-  }, [open]);
-
-  const close = (): void => {
-    setOpen(false);
-    triggerRef.current?.focus();
-  };
-
-  const openPopover = (): void => {
-    setDraft(resolveRange(value, dateMax, dateMin));
-    setOpen(true);
-  };
-
   const selectPreset = (next: RangePreset): void => {
     onChange({ preset: next });
     close();
@@ -89,19 +52,12 @@ export function DateRange({ value, onChange, dateMin, dateMax }: DateRangeProps)
   };
 
   return (
-    <div className="date-range" ref={wrapperRef}>
+    <div className="date-range" ref={rootRef}>
       <button
         type="button"
         className="button date-range-button"
         title={preset ? presetLabel(preset) : "Custom range"}
-        aria-haspopup="dialog"
-        aria-expanded={open}
-        aria-controls={open ? popoverId : undefined}
-        ref={triggerRef}
-        onClick={() => {
-          if (open) setOpen(false);
-          else openPopover();
-        }}
+        {...triggerProps}
       >
         <span>{rangeLabel(value, dateMin, dateMax)}</span>
         <span className="date-range-caret" aria-hidden="true">
@@ -110,12 +66,7 @@ export function DateRange({ value, onChange, dateMin, dateMax }: DateRangeProps)
       </button>
 
       {open ? (
-        <div
-          id={popoverId}
-          role="dialog"
-          aria-label="Date range"
-          className="date-range-popover"
-        >
+        <div {...popoverProps} aria-label="Date range" className="date-range-popover">
           <div role="radiogroup" aria-label="Presets" className="date-range-presets">
             {RANGE_PRESETS.map((option, index) => {
               const selected = preset === option;
@@ -132,7 +83,7 @@ export function DateRange({ value, onChange, dateMin, dateMax }: DateRangeProps)
                     presetRefs.current[index] = node;
                   }}
                   onKeyDown={(event) => {
-                    const next = nextRadioIndex(event.key, index, RANGE_PRESETS.length);
+                    const next = nextRovingIndex(event.key, index, RANGE_PRESETS.length, "both");
                     if (next === null) return;
                     event.preventDefault();
                     presetRefs.current[next]?.focus();
@@ -182,7 +133,7 @@ export function DateRange({ value, onChange, dateMin, dateMax }: DateRangeProps)
             {check.ok ? null : <p className="date-range-reason">{check.reason}</p>}
 
             <div className="date-range-actions">
-              <button type="button" className="button" onClick={close}>
+              <button type="button" className="button" onClick={() => close()}>
                 Cancel
               </button>
               <button

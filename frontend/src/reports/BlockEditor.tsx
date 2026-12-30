@@ -7,6 +7,7 @@
 import { useId, useMemo, type ReactElement } from "react";
 
 import { levelOptions, resolveDims, withLevel } from "../breakdown/plan";
+import { SelectControl } from "../components/SelectControl";
 import type { Meta } from "../data/source";
 import {
   CHART_OPTIONS,
@@ -17,11 +18,7 @@ import {
 } from "../explorer/controls";
 import { filterDimensionOptions } from "../filters/filterLabels";
 import { resolveRange } from "../state/url";
-import {
-  COMPARISON_OPTIONS,
-  availableComparisons,
-  effectiveComparison,
-} from "../trends/movers";
+import { comparisonOptions, effectiveComparison } from "../trends/movers";
 import {
   BLOCK_LABELS,
   LIMITS,
@@ -159,22 +156,12 @@ function GranularitySelect({
   );
 
   return (
-    <label className="explorer-control">
-      <span>Granularity</span>
-      <select
-        aria-label="Granularity"
-        value={effective}
-        onChange={(event) =>
-          onChange(withBlockSettings(block, { granularity: event.target.value }))
-        }
-      >
-        {GRANULARITY_OPTIONS.map((option) => (
-          <option key={option.key} value={option.key}>
-            {option.label}
-          </option>
-        ))}
-      </select>
-    </label>
+    <SelectControl
+      label="Granularity"
+      value={effective}
+      options={GRANULARITY_OPTIONS}
+      onChange={(granularity) => onChange(withBlockSettings(block, { granularity }))}
+    />
   );
 }
 
@@ -188,29 +175,16 @@ function GroupBySelect({
   onChange: (next: Block) => void;
 }): ReactElement {
   const options = useMemo(() => groupOptions(meta), [meta]);
-  const value = block.settings.groupBy[0] ?? NO_GROUP;
 
   return (
-    <label className="explorer-control">
-      <span>Group by</span>
-      <select
-        aria-label="Group by"
-        value={value}
-        onChange={(event) =>
-          onChange(
-            withBlockSettings(block, {
-              groupBy: event.target.value === NO_GROUP ? [] : [event.target.value],
-            }),
-          )
-        }
-      >
-        {options.map((option) => (
-          <option key={option.key} value={option.key}>
-            {option.label}
-          </option>
-        ))}
-      </select>
-    </label>
+    <SelectControl
+      label="Group by"
+      value={block.settings.groupBy[0] ?? NO_GROUP}
+      options={options}
+      onChange={(key) =>
+        onChange(withBlockSettings(block, { groupBy: key === NO_GROUP ? [] : [key] }))
+      }
+    />
   );
 }
 
@@ -229,20 +203,12 @@ function ExplorerChartSettings({
     <div className="report-block-settings">
       <GroupBySelect meta={meta} block={block} onChange={onChange} />
       <GranularitySelect meta={meta} report={report} block={block} onChange={onChange} />
-      <label className="explorer-control">
-        <span>Chart</span>
-        <select
-          aria-label="Chart"
-          value={block.settings.chart}
-          onChange={(event) => onChange(withBlockSettings(block, { chart: event.target.value }))}
-        >
-          {CHART_OPTIONS.map((option) => (
-            <option key={option.key} value={option.key}>
-              {option.label}
-            </option>
-          ))}
-        </select>
-      </label>
+      <SelectControl
+        label="Chart"
+        value={block.settings.chart}
+        options={CHART_OPTIONS}
+        onChange={(chart) => onChange(withBlockSettings(block, { chart }))}
+      />
     </div>
   );
 }
@@ -285,7 +251,6 @@ function MoversSettings({
     () => resolveRange(report.view.range, meta.date_max, meta.date_min),
     [report.view.range, meta.date_max, meta.date_min],
   );
-  const offered = availableComparisons(range, meta.date_min);
   const comparison = effectiveComparison(block.settings.comparison, range, meta.date_min);
 
   if (options.length === 0) {
@@ -294,40 +259,18 @@ function MoversSettings({
 
   return (
     <div className="report-block-settings">
-      <label className="explorer-control">
-        <span>Dimension</span>
-        <select
-          aria-label="Dimension"
-          value={dimension}
-          onChange={(event) => onChange(withBlockSettings(block, { dimension: event.target.value }))}
-        >
-          {options.map((option) => (
-            <option key={option.key} value={option.key}>
-              {option.label}
-            </option>
-          ))}
-        </select>
-      </label>
-      <label className="explorer-control">
-        <span>Compare with</span>
-        <select
-          aria-label="Compare with"
-          value={comparison}
-          onChange={(event) =>
-            onChange(withBlockSettings(block, { comparison: event.target.value }))
-          }
-        >
-          {COMPARISON_OPTIONS.map((option) => (
-            <option
-              key={option.key}
-              value={option.key}
-              disabled={option.key !== "previous" && !offered.includes(option.key)}
-            >
-              {option.label}
-            </option>
-          ))}
-        </select>
-      </label>
+      <SelectControl
+        label="Dimension"
+        value={dimension}
+        options={options}
+        onChange={(next) => onChange(withBlockSettings(block, { dimension: next }))}
+      />
+      <SelectControl
+        label="Compare with"
+        value={comparison}
+        options={comparisonOptions(range, meta.date_min)}
+        onChange={(next) => onChange(withBlockSettings(block, { comparison: next }))}
+      />
     </div>
   );
 }
@@ -352,26 +295,15 @@ function TreemapSettings({
   return (
     <div className="report-block-settings">
       {levels.map((index) => (
-        <label key={index} className="explorer-control">
-          <span>Level {index + 1}</span>
-          <select
-            aria-label={`Level ${index + 1}`}
-            value={dims[index]}
-            onChange={(event) =>
-              onChange(
-                withBlockSettings(block, {
-                  levels: withLevel(dims, index, event.target.value),
-                }),
-              )
-            }
-          >
-            {options.map((option) => (
-              <option key={option.key} value={option.key}>
-                {option.label}
-              </option>
-            ))}
-          </select>
-        </label>
+        <SelectControl
+          key={index}
+          label={`Level ${index + 1}`}
+          value={dims[index]}
+          options={options}
+          onChange={(key) =>
+            onChange(withBlockSettings(block, { levels: withLevel(dims, index, key) }))
+          }
+        />
       ))}
     </div>
   );
@@ -394,20 +326,12 @@ function TagsCoverageSettings({
 
   return (
     <div className="report-block-settings">
-      <label className="explorer-control">
-        <span>Tag key</span>
-        <select
-          aria-label="Tag key"
-          value={key}
-          onChange={(event) => onChange(withBlockSettings(block, { tagKey: event.target.value }))}
-        >
-          {keys.map((tagKey) => (
-            <option key={tagKey} value={tagKey}>
-              {tagKey}
-            </option>
-          ))}
-        </select>
-      </label>
+      <SelectControl
+        label="Tag key"
+        value={key}
+        options={keys.map((tagKey) => ({ key: tagKey, label: tagKey }))}
+        onChange={(tagKey) => onChange(withBlockSettings(block, { tagKey }))}
+      />
     </div>
   );
 }

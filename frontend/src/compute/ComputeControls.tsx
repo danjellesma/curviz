@@ -9,6 +9,7 @@
  */
 import { useId, type ReactElement } from "react";
 
+import { SelectControl } from "../components/SelectControl";
 import type { Meta } from "../data/source";
 import type { FilterClause, ComputeGroupKey } from "../state/url";
 import { InstanceTypePicker } from "./InstanceTypePicker";
@@ -43,20 +44,12 @@ export function ComputeControls({
 
   return (
     <div className="explorer-controls">
-      <label className="explorer-control">
-        <span>Group by</span>
-        <select
-          aria-label="Group by"
-          value={groupBy}
-          onChange={(event) => onGroupChange(event.target.value as ComputeGroupKey)}
-        >
-          {COMPUTE_GROUP_OPTIONS.map((option) => (
-            <option key={option.key} value={option.key}>
-              {option.label}
-            </option>
-          ))}
-        </select>
-      </label>
+      <SelectControl
+        label="Group by"
+        value={groupBy}
+        options={COMPUTE_GROUP_OPTIONS}
+        onChange={onGroupChange}
+      />
 
       <div className="explorer-control compute-purchase-control">
         <span id={purchaseLabelId}>Purchase option</span>

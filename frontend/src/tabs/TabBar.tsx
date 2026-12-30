@@ -2,7 +2,7 @@
  * The tab bar (plan chunk 2.3, WAI-ARIA tabs pattern).
  *
  * A pure roster: it renders the tabs it is given and reports the one the user picked.
- * The same mechanism drives the keyboard — `nextTabIndex` decides where a key goes, and
+ * The same mechanism drives the keyboard — `nextRovingIndex` decides where a key goes, and
  * this component focuses that button and selects it, so arrow keys move focus *and*
  * selection while Tab leaves the bar entirely (roving `tabindex`).
  *
@@ -12,7 +12,7 @@ import { useRef } from "react";
 import type { KeyboardEvent } from "react";
 
 import type { TabId } from "../state/url";
-import { nextTabIndex } from "./keyboard";
+import { nextRovingIndex } from "../lib/roving";
 import { groupStarts } from "./registry";
 import type { TabDefinition } from "./registry";
 
@@ -29,7 +29,7 @@ export function TabBar({ tabs, active, onSelect }: TabBarProps): React.JSX.Eleme
   const starts = groupStarts(tabs.map((tab) => tab.id));
 
   function handleKeyDown(event: KeyboardEvent<HTMLButtonElement>, from: number): void {
-    const next = nextTabIndex(event.key, from, tabs.length);
+    const next = nextRovingIndex(event.key, from, tabs.length, "horizontal");
     if (next === null) return;
     const target = tabs[next];
     if (!target) return;

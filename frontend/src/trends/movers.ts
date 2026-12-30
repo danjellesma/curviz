@@ -7,6 +7,7 @@
  * card picks five increases and five decreases from it. Here the cut is different (the ten
  * largest *absolute* changes, either direction), so only the pairing is reused.
  */
+import type { SelectOption } from "../components/SelectControl";
 import type { RankingCost } from "../overview/rankings";
 import { relativeChange } from "../lib/change";
 import { compareText } from "../lib/sort";
@@ -67,6 +68,18 @@ export function availableComparisons(
   return COMPARISON_OPTIONS.map((option) => option.key).filter((kind) =>
     comparisonCovered(comparisonRange(kind, range), dateMin),
   );
+}
+
+/** The "Compare with" choices; one the data does not cover is disabled, except the default. */
+export function comparisonOptions(
+  range: DateRange,
+  dateMin: string | null | undefined,
+): SelectOption<ComparisonKind>[] {
+  const offered = availableComparisons(range, dateMin);
+  return COMPARISON_OPTIONS.map((option) => ({
+    ...option,
+    disabled: option.key !== "previous" && !offered.includes(option.key),
+  }));
 }
 
 /**

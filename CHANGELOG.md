@@ -56,6 +56,8 @@ line or the cache format.
   with another service excluded. Saved links and reports that combine both show new totals.
 - When the previous period was negative (more credits than cost), the percent change on the
   Overview total and in the Resources tab had the wrong sign, for example "▲ $150 (−150%)".
+- After "Apply" in the Compute tab's instance type picker, keyboard focus returns to its button
+  instead of being lost.
 - The net measure is no longer offered, as $0, for an account without discounts, whose export has
   the net columns but no values in them.
 - Changes show a plus sign for increases in the Resources and movers tables and tooltips.

@@ -288,6 +288,46 @@ async function checkExportMenu(page) {
 }
 
 /**
+ * The ways out of a menu and of a popover, on the header's Export menu and date range: Escape
+ * returns focus to the button, a press outside only closes, and the arrow keys move and wrap.
+ */
+async function checkOverlayKeys(page) {
+  const expect = async (what, locator, wanted) => {
+    const has = await locator.evaluate((node) => node === document.activeElement);
+    if (!has) throw new Error(`${what}: focus is not on ${wanted}`);
+  };
+  const overlays = [
+    {
+      name: "Export menu",
+      trigger: page.getByRole("button", { name: "Export", exact: true }),
+      overlay: page.getByRole("menu"),
+      last: page.getByRole("menuitem").last(),
+    },
+    {
+      name: "date range",
+      trigger: page.locator(".date-range-button"),
+      overlay: page.getByRole("dialog", { name: "Date range" }),
+      last: page.getByRole("dialog", { name: "Date range" }).getByRole("radio").last(),
+    },
+  ];
+  for (const { name, trigger, overlay, last } of overlays) {
+    await trigger.click();
+    await overlay.waitFor({ state: "visible", timeout: TAB_TIMEOUT_MS });
+    await page.keyboard.press("Home");
+    await page.keyboard.press("ArrowUp");
+    await expect(`${name}: Up from the first item`, last, "the last item");
+    await page.keyboard.press("Escape");
+    await overlay.waitFor({ state: "hidden", timeout: TAB_TIMEOUT_MS });
+    await expect(`${name}: Escape`, trigger, "its button");
+
+    await trigger.click();
+    await overlay.waitFor({ state: "visible", timeout: TAB_TIMEOUT_MS });
+    await page.mouse.click(4, 4); // the empty corner of the header
+    await overlay.waitFor({ state: "hidden", timeout: TAB_TIMEOUT_MS });
+  }
+}
+
+/**
  * Breakdown: click a tile near the chart's top-left corner (a child of the biggest top-level
  * tile), check the breadcrumb grew a step, keep a screenshot of the drilled view as
  * `<tab-id>-drilled-<theme>-<viewport>.png`, then return through the root crumb.
@@ -463,6 +503,7 @@ async function runTheme(browser, url, theme, viewport) {
     where = `export-menu/${theme}/${viewport.name}`;
     try {
       await checkExportMenu(page);
+      await checkOverlayKeys(page);
     } catch (error) {
       problems.push(`[${where}] ${error.message}`);
     }

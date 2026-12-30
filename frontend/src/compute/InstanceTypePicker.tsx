@@ -6,13 +6,14 @@
  * that keeps already-ticked values visible (`mergeSelected`), Cancel/Apply, Escape and
  * outside-click closing. "(none)" is left out because the Compute tab's scope excludes it.
  */
-import { useEffect, useId, useRef, useState, type ReactElement } from "react";
+import { useState, type ReactElement } from "react";
 
 import { Chevron } from "../components/Chevron";
+import { usePopover } from "../components/usePopover";
 import { useValues } from "../data/hooks";
 import { mergeSelected } from "../filters/filterLabels";
+import { ValueChecklist } from "../filters/ValueChecklist";
 import { useDebouncedValue } from "../filters/debounce";
-import { formatMoneyCompact } from "../lib/format";
 
 const SEARCH_LIMIT = 100;
 const NONE_VALUE = "(none)";
@@ -35,14 +36,16 @@ export function InstanceTypePicker({
   currency,
   onApply,
 }: InstanceTypePickerProps): ReactElement {
-  const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [draft, setDraft] = useState<string[]>([]);
   const debouncedQuery = useDebouncedValue(query);
 
-  const popoverId = useId();
-  const wrapperRef = useRef<HTMLDivElement>(null);
-  const triggerRef = useRef<HTMLButtonElement>(null);
+  const { open, close, rootRef, triggerProps, popoverProps } = usePopover({
+    onOpen: () => {
+      setDraft([...selected]);
+      setQuery("");
+    },
+  });
 
   const values = useValues(open ? "instance_type" : "", debouncedQuery, SEARCH_LIMIT);
   const rows = mergeSelected(values.data?.values ?? [], draft).filter(
@@ -50,38 +53,6 @@ export function InstanceTypePicker({
   );
   const loading =
     open && rows.length === 0 && (values.isLoading || values.isFetching);
-
-  useEffect(() => {
-    if (!open) return;
-
-    const onKeyDown = (event: KeyboardEvent): void => {
-      if (event.key !== "Escape") return;
-      setOpen(false);
-      triggerRef.current?.focus();
-    };
-    const onPointerDown = (event: PointerEvent): void => {
-      const wrapper = wrapperRef.current;
-      if (wrapper && wrapper.contains(event.target as Node)) return;
-      setOpen(false);
-    };
-    document.addEventListener("keydown", onKeyDown);
-    document.addEventListener("pointerdown", onPointerDown);
-    return () => {
-      document.removeEventListener("keydown", onKeyDown);
-      document.removeEventListener("pointerdown", onPointerDown);
-    };
-  }, [open]);
-
-  const openPicker = (): void => {
-    setDraft([...selected]);
-    setQuery("");
-    setOpen(true);
-  };
-
-  const close = (): void => {
-    setOpen(false);
-    triggerRef.current?.focus();
-  };
 
   const toggle = (value: string): void => {
     setDraft((current) =>
@@ -93,7 +64,7 @@ export function InstanceTypePicker({
 
   const apply = (): void => {
     onApply(draft);
-    setOpen(false);
+    close();
   };
 
   const label = triggerLabel(selected);
@@ -101,20 +72,13 @@ export function InstanceTypePicker({
     selected.length === 0 ? "All instance types" : `Instance types: ${selected.join(", ")}`;
 
   return (
-    <div className="add-filter" ref={wrapperRef}>
+    <div className="add-filter" ref={rootRef}>
       <button
         type="button"
         className="button add-filter-button compute-picker-trigger"
-        aria-haspopup="dialog"
-        aria-expanded={open}
-        aria-controls={open ? popoverId : undefined}
         aria-label="Instance types"
         title={title}
-        ref={triggerRef}
-        onClick={() => {
-          if (open) close();
-          else openPicker();
-        }}
+        {...triggerProps}
       >
         <span className="compute-picker-label">{label}</span>
         <span className="date-range-caret" aria-hidden="true">
@@ -124,8 +88,7 @@ export function InstanceTypePicker({
 
       {open ? (
         <div
-          id={popoverId}
-          role="dialog"
+          {...popoverProps}
           aria-label="Choose instance types"
           className="date-range-popover add-filter-popover"
         >
@@ -139,38 +102,19 @@ export function InstanceTypePicker({
               onChange={(event) => setQuery(event.target.value)}
             />
 
-            {values.error ? (
-              <p className="filter-empty">{values.error.message}</p>
-            ) : loading ? (
-              <p className="filter-empty">Loading…</p>
-            ) : rows.length === 0 ? (
-              <p className="filter-empty">No instance types match.</p>
-            ) : (
-              <ul className="filter-values">
-                {rows.map((row) => (
-                  <li key={row.value}>
-                    <label className="filter-value">
-                      <input
-                        type="checkbox"
-                        checked={draft.includes(row.value)}
-                        onChange={() => toggle(row.value)}
-                      />
-                      <span className="filter-value-name">{row.value}</span>
-                      <span className="filter-value-cost">
-                        {formatMoneyCompact(row.cost, currency)}
-                      </span>
-                    </label>
-                  </li>
-                ))}
-              </ul>
-            )}
-
-            {values.data?.more ? (
-              <p className="filter-empty">More values match — keep typing to narrow.</p>
-            ) : null}
+            <ValueChecklist
+              rows={rows}
+              selected={draft}
+              onToggle={toggle}
+              currency={currency}
+              loading={loading}
+              error={values.error}
+              emptyText="No instance types match."
+              more={values.data?.more ?? false}
+            />
 
             <div className="date-range-actions">
-              <button type="button" className="button" onClick={close}>
+              <button type="button" className="button" onClick={() => close()}>
                 Cancel
               </button>
               <button type="button" className="button date-range-apply" onClick={apply}>

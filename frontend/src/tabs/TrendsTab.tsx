@@ -10,13 +10,14 @@
  */
 import { useMemo, useState, type ReactElement } from "react";
 
+import { SelectControl } from "../components/SelectControl";
 import { cardState, useSpecQuery } from "../data/hooks";
 import { clickedRange, formatRangeLabel } from "../filters/dateRange";
 import { measureLabel } from "../lib/measure";
 import { useViewState } from "../state/context";
 import { CalendarCard } from "../trends/CalendarCard";
 import { TrendMoversCard } from "../trends/MoversCard";
-import { COMPARISON_OPTIONS, availableComparisons, type ComparisonKind } from "../trends/movers";
+import { comparisonOptions, type ComparisonKind } from "../trends/movers";
 import { DEFAULT_DIMENSION, buildTrendsQueries, moversChoice } from "../trends/specs";
 import type { TabProps } from "./registry";
 
@@ -35,7 +36,6 @@ export function TrendsTab({ meta }: TabProps): ReactElement {
     () => buildTrendsQueries(state, meta, dimension, comparison),
     [state, meta, dimension, comparison],
   );
-  const offered = availableComparisons(queries.range, meta.date_min);
   const daily = useSpecQuery(queries.daily);
   const measure = measureLabel(state.measure);
   const selectDay = (day: string) => {
@@ -47,38 +47,18 @@ export function TrendsTab({ meta }: TabProps): ReactElement {
   return (
     <>
       <div className="explorer-controls">
-        <label className="explorer-control">
-          <span>Dimension</span>
-          <select
-            aria-label="Dimension"
-            value={dimension}
-            onChange={(event) => setDimension(event.target.value)}
-          >
-            {options.map((option) => (
-              <option key={option.key} value={option.key}>
-                {option.label}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label className="explorer-control">
-          <span>Compare with</span>
-          <select
-            aria-label="Compare with"
-            value={comparison}
-            onChange={(event) => setComparison(event.target.value as ComparisonKind)}
-          >
-            {COMPARISON_OPTIONS.map((option) => (
-              <option
-                key={option.key}
-                value={option.key}
-                disabled={option.key !== "previous" && !offered.includes(option.key)}
-              >
-                {option.label}
-              </option>
-            ))}
-          </select>
-        </label>
+        <SelectControl
+          label="Dimension"
+          value={dimension}
+          options={options}
+          onChange={setDimension}
+        />
+        <SelectControl
+          label="Compare with"
+          value={comparison}
+          options={comparisonOptions(queries.range, meta.date_min)}
+          onChange={setComparison}
+        />
       </div>
 
       <TrendMoversCard meta={meta} dimension={dimension} comparison={comparison} interactive />

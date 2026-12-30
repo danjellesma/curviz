@@ -24,6 +24,7 @@ import { CoverageCard } from "../tags/CoverageCard";
 import { tagGroupKey, taggedEntries, untaggedCost } from "../tags/coverage";
 import { TAG_BAR_ROWS, buildTagQueries } from "../tags/specs";
 import { EmptyState } from "../components/EmptyState";
+import { SelectControl } from "../components/SelectControl";
 import type { TabProps } from "./registry";
 
 export function TagsTab({ meta }: TabProps): ReactElement {
@@ -71,16 +72,12 @@ export function TagsTab({ meta }: TabProps): ReactElement {
   return (
     <>
       <div className="explorer-controls">
-        <label className="explorer-control">
-          <span>Tag key</span>
-          <select aria-label="Tag key" value={key} onChange={(event) => setChosen(event.target.value)}>
-            {tagKeys.map((tagKey) => (
-              <option key={tagKey} value={tagKey}>
-                {tagKey}
-              </option>
-            ))}
-          </select>
-        </label>
+        <SelectControl
+          label="Tag key"
+          value={key}
+          options={tagKeys.map((tagKey) => ({ key: tagKey, label: tagKey }))}
+          onChange={setChosen}
+        />
       </div>
 
       <CoverageCard meta={meta} tagKey={key} onSelectKey={setChosen} />
