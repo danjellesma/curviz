@@ -14,6 +14,10 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from typing import Literal
 
+from curviz.dimensions import DIMENSIONS
+
+Clauses = tuple[list[str], list]  # conditions to join with AND, and their params in order
+
 GroupKey = str  # a dimension name from DIMENSIONS, or "tag:<key>"
 
 
@@ -43,28 +47,10 @@ class QuerySpec:
 
 # Fixed identifier whitelists. Everything interpolated into SQL is looked up here by a
 # name that has already been validated; the request never supplies the text itself.
-DIMENSION_COLUMNS: dict[str, str] = {
-    "service": "service",
-    "account": "account",
-    "region": "region",
-    "charge_type": "charge_type",
-    "account_name": "account_name",
-    "payer_account": "payer_account",
-    "usage_type": "usage_type",
-    "operation": "operation",
-    "product_family": "product_family",
-    "instance_type": "instance_type",
-    "purchase_option": "purchase_option",
-    "pricing_term": "pricing_term",
-    "billing_entity": "billing_entity",
-}
-
+DIMENSION_COLUMNS: dict[str, str] = {d.key: d.key for d in DIMENSIONS}
 RESOURCE_COLUMNS: dict[str, str] = {
     "resource_id": "resource_id",
-    "service": "service",
-    "account": "account",
-    "region": "region",
-    "usage_type": "usage_type",
+    **{d.key: d.key for d in DIMENSIONS if d.resources},
 }
 
 # "monthly" is internal (never a request's `source`): `Dataset.query` routes a query there
@@ -98,6 +84,16 @@ _STRING_FIELDS = {
 def literal(value: str) -> str:
     """Quote a constant that is ours, never a request value."""
     return "'" + value.replace("'", "''") + "'"
+
+
+def all_of(*parts: Clauses) -> Clauses:
+    """Every condition of `parts`, with the params in the same textual order."""
+    return [text for texts, _ in parts for text in texts], [v for _, values in parts for v in values]
+
+
+def where(clauses: list[str]) -> str:
+    """The text after `where`: every condition, or `true` when there is none."""
+    return " and ".join(clauses) if clauses else "true"
 
 
 def toggle_clauses(include_credits: bool, include_marketplace: bool) -> list[str]:
@@ -151,9 +147,7 @@ def dimension_expression(key: str, source: str) -> tuple[str, list]:
     return columns[key], []
 
 
-def date_clauses(
-    source: str, start: dt.date | None, end: dt.date | None
-) -> tuple[list[str], list]:
+def date_clauses(source: str, start: dt.date | None, end: dt.date | None) -> Clauses:
     """Inclusive date bounds; resource rows snap to whole months."""
     if source == "daily":
         ge = "day >= cast(? as date)"
@@ -172,7 +166,7 @@ def date_clauses(
     return clauses, params
 
 
-def filter_clauses(filters: tuple[Filter, ...], source: str) -> tuple[list[str], list]:
+def filter_clauses(filters: tuple[Filter, ...], source: str) -> Clauses:
     """One clause per key and op, to be joined with AND.
 
     A row passes when every key it is filtered on has one of the `in` values (if any) and
@@ -380,42 +374,141 @@ def parse_spec(raw: dict, dataset_has: set[str], measures: list[str]) -> QuerySp
     return spec
 
 
-def _selection_clauses(spec: QuerySpec) -> tuple[list[str], list]:
-    """Date, credits/marketplace and filter clauses, with params in textual order."""
-    clauses: list[str] = []
-    params: list = []
-    texts, values = date_clauses(spec.source, spec.start, spec.end)
-    clauses.extend(texts)
-    params.extend(values)
-    if spec.source in DAILY_LIKE:
-        clauses.extend(toggle_clauses(spec.include_credits, spec.include_marketplace))
-    texts, values = filter_clauses(spec.filters, spec.source)
-    clauses.extend(texts)
-    params.extend(values)
-    return clauses, params
+def _toggles(spec: QuerySpec) -> Clauses:
+    if spec.source not in DAILY_LIKE:  # `resource_monthly` has neither column
+        return [], []
+    return toggle_clauses(spec.include_credits, spec.include_marketplace), []
 
 
-def _ranking_clauses(spec: QuerySpec) -> tuple[list[str], list]:
+def selection_clauses(spec: QuerySpec) -> Clauses:
+    """The dates, credits and marketplace toggles and filters of `spec`."""
+    return all_of(
+        date_clauses(spec.source, spec.start, spec.end),
+        _toggles(spec),
+        filter_clauses(spec.filters, spec.source),
+    )
+
+
+def _ranking_clauses(spec: QuerySpec) -> Clauses:
     """The ranking selection: toggles and ``rank_filters``, with ``selection`` also dates and filters."""
-    clauses: list[str] = []
-    params: list = []
-    if spec.source in DAILY_LIKE:
-        clauses.extend(toggle_clauses(spec.include_credits, spec.include_marketplace))
+    ranked = filter_clauses(spec.rank_filters, spec.source)
     if spec.rank_over == "selection":
-        texts, values = date_clauses(spec.source, spec.start, spec.end)
-        clauses.extend(texts)
-        params.extend(values)
-        texts, values = filter_clauses(spec.filters, spec.source)
-        clauses.extend(texts)
-        params.extend(values)
-    texts, values = filter_clauses(spec.rank_filters, spec.source)
-    clauses.extend(texts)
-    params.extend(values)
-    return clauses, params
+        return all_of(selection_clauses(spec), ranked)
+    return all_of(_toggles(spec), ranked)
 
 
-def _where(clauses: list[str]) -> str:
-    return " and ".join(clauses) if clauses else "true"
+def _select(expressions: list[str]) -> str:
+    """A select list, one expression per line, for a CTE body."""
+    return "    select " + ",\n           ".join(expressions)
+
+
+def _has_period(spec: QuerySpec) -> bool:
+    return spec.granularity != "none"
+
+
+def _keys(spec: QuerySpec) -> list[str]:
+    """The names of the group columns inside the query: k0, k1."""
+    return [f"k{index}" for index in range(len(spec.group_by))]
+
+
+def _amounts(spec: QuerySpec) -> list[str]:
+    """The summed columns of the answer. Only the daily tables have a usage amount."""
+    return ["cost", *(["usage_amount"] if spec.source in DAILY_LIKE else []), "line_items"]
+
+
+def _span_cte(spec: QuerySpec) -> tuple[str, list]:
+    """The first and last day of the answer: the range asked for, else the data's own."""
+    table, column = TABLES[spec.source], TIME_COLUMNS[spec.source]
+    text = (
+        "span as (\n"
+        f"    select coalesce(cast(? as date), (select min({column}) from {table})) as lo,\n"
+        f"           coalesce(cast(? as date), (select max({column}) from {table})) as hi\n"
+        ")"
+    )
+    return text, [day.isoformat() if day else None for day in (spec.start, spec.end)]
+
+
+def _periods_cte(spec: QuerySpec) -> tuple[str, list]:
+    """Every period of the span, so that one without costs still gets a row."""
+    unit = TRUNC_UNITS[spec.granularity] or spec.granularity  # "day" for the raw column
+    step = STEP_INTERVALS[spec.granularity]
+    text = (
+        "periods as (\n"
+        f"    select cast(date_trunc('{unit}', span.lo) + (t.i * interval '{step}') as date) "
+        "as period\n"
+        f"    from span, range(0, coalesce(date_diff('{unit}', span.lo, span.hi), 0) + 1) "
+        "as t(i)\n"
+        "    where span.lo is not null and span.hi is not null\n"
+        ")"
+    )
+    return text, []
+
+
+def _base_cte(spec: QuerySpec, measure_column: str) -> tuple[str, list]:
+    """The selected rows, with their period and group keys."""
+    expressions: list[str] = []
+    params: list = []
+    if _has_period(spec):
+        expressions.append(f"{period_expression(spec.source, spec.granularity)} as period")
+    for name, key in zip(_keys(spec), spec.group_by):
+        text, values = dimension_expression(key, spec.source)
+        expressions.append(f"{text} as {name}")
+        params.extend(values)
+    expressions.append(f"{measure_column} as cost")
+    expressions.extend(_amounts(spec)[1:])
+    clauses, values = selection_clauses(spec)
+    text = (
+        f"base as (\n{_select(expressions)}\n"
+        f"    from {TABLES[spec.source]}\n    where {where(clauses)}\n)"
+    )
+    return text, params + values
+
+
+def _agg_cte(spec: QuerySpec, ranking: Sequence[str]) -> tuple[str, list]:
+    """The sums per period and group, with the groups past the first `top_n` as "Other"."""
+    grouped = ["period"] if _has_period(spec) else []
+    grouped.extend(_keys(spec))
+    expressions = list(grouped)
+    params: list = []
+    if spec.top_n is not None and spec.group_by:
+        params = list(ranking[: spec.top_n])
+        test = f"k0 in ({', '.join('?' for _ in params)})" if params else "false"
+        expressions[grouped.index("k0")] = (
+            f"case when {test} then k0 else {literal(OTHER)} end as k0"
+        )
+    expressions.extend(f"coalesce(sum({name}), 0) as {name}" for name in _amounts(spec))
+    text = f"agg as (\n{_select(expressions)}\n    from base\n"
+    if grouped:
+        text += f"    group by {', '.join(str(n) for n in range(1, len(grouped) + 1))}\n"
+    return text + ")", params
+
+
+def _groups_cte(spec: QuerySpec) -> tuple[str, list]:
+    return f"groups as (\n    select distinct {', '.join(_keys(spec))} from agg\n)", []
+
+
+def _final_select(spec: QuerySpec) -> str:
+    """The answer: a row for every period and group, 0 where `agg` has none."""
+    amounts = _amounts(spec)
+    frames = []  # (table, alias, its key columns)
+    if _has_period(spec):
+        frames.append(("periods", "p", ["period"]))
+    if spec.group_by:
+        frames.append(("groups", "g", _keys(spec)))
+    if not frames:
+        return f"select {', '.join(f'a.{name}' for name in amounts)}\nfrom agg a"
+
+    columns = [(alias, name) for _, alias, names in frames for name in names]
+    keys = [f"{alias}.{name}" for alias, name in columns]
+    output = keys + [f"coalesce(a.{name}, 0) as {name}" for name in amounts]
+    source = "\ncross join ".join(f"{table} {alias}" for table, alias, _ in frames)
+    joined = " and ".join(f"a.{name} = {alias}.{name}" for alias, name in columns)
+    return (
+        f"select {', '.join(output)}\n"
+        f"from {source}\n"
+        f"left join agg a on {joined}\n"
+        f"order by {', '.join(keys)}"
+    )
 
 
 def build_sql(
@@ -426,144 +519,15 @@ def build_sql(
     `ranking` is the result of `build_ranking_sql`, best first; with `top_n` the groups past
     its first `top_n` entries are folded into "Other".
 
-    CTEs are emitted in a fixed textual order (span, periods, base, agg, groups) and every param is appended right after the text that uses it, so the
-    positional ``?`` placeholders stay aligned.
+    Each CTE comes with the params of its own text, and both are joined in the same order, so
+    the positional ``?`` placeholders stay aligned.
     """
-    table = TABLES[spec.source]
-    has_period = spec.granularity != "none"
-    group = list(spec.group_by)
-    expressions = [dimension_expression(key, spec.source) for key in group]
-
-    ctes: list[str] = []
-    params: list = []
-
-    if has_period:
-        time_column = TIME_COLUMNS[spec.source]
-        low = f"    select coalesce(cast(? as date), (select min({time_column}) from {table}))"
-        high = f"           coalesce(cast(? as date), (select max({time_column}) from {table}))"
-        ctes.append(
-            "span as (\n"
-            f"{low} as lo,\n"
-            f"{high} as hi\n"
-            ")"
-        )
-        params.append(spec.start.isoformat() if spec.start else None)
-        params.append(spec.end.isoformat() if spec.end else None)
-        unit = TRUNC_UNITS[spec.granularity] or spec.granularity  # "day" for the raw column
-        step = STEP_INTERVALS[spec.granularity]
-        ctes.append(
-            "periods as (\n"
-            f"    select cast(date_trunc('{unit}', span.lo) + (t.i * interval '{step}') as date) "
-            "as period\n"
-            f"    from span, range(0, coalesce(date_diff('{unit}', span.lo, span.hi), 0) + 1) "
-            "as t(i)\n"
-            "    where span.lo is not null and span.hi is not null\n"
-            ")"
-        )
-
-    base_expressions: list[str] = []
-    if has_period:
-        base_expressions.append(
-            f"{period_expression(spec.source, spec.granularity)} as period"
-        )
-    for index in range(len(group)):
-        base_expressions.append(f"{expressions[index][0]} as k{index}")
-    base_expressions.append(f"{measure_column} as cost")
-    if spec.source in DAILY_LIKE:
-        base_expressions.append("usage_amount")
-    base_expressions.append("line_items")
-
-    selection, selection_params = _selection_clauses(spec)
-    base_text = "base as (\n    select " + base_expressions[0]
-    if len(base_expressions) > 1:
-        base_text += ",\n" + ",\n".join(
-            "           " + expression for expression in base_expressions[1:]
-        )
-    base_text += f"\n    from {table}\n    where {_where(selection)}\n)"
-    ctes.append(base_text)
-    for _, values in expressions:
-        params.extend(values)
-    params.extend(selection_params)
-
-    agg_expressions: list[str] = []
-    dimension_count = 0
-    if has_period:
-        agg_expressions.append("period")
-        dimension_count += 1
-    for index in range(len(group)):
-        if index == 0 and spec.top_n is not None:
-            kept = list(ranking[: spec.top_n])
-            test = f"k0 in ({', '.join('?' for _ in kept)})" if kept else "false"
-            agg_expressions.append(f"case when {test} then k0 else {literal(OTHER)} end as k0")
-            params.extend(kept)
-        else:
-            agg_expressions.append(f"k{index}")
-        dimension_count += 1
-    agg_expressions.append("coalesce(sum(cost), 0) as cost")
-    if spec.source in DAILY_LIKE:
-        agg_expressions.append("coalesce(sum(usage_amount), 0) as usage_amount")
-    agg_expressions.append("coalesce(sum(line_items), 0) as line_items")
-
-    agg_text = "agg as (\n    select " + agg_expressions[0]
-    if len(agg_expressions) > 1:
-        agg_text += ",\n" + ",\n".join(
-            "           " + expression for expression in agg_expressions[1:]
-        )
-    agg_text += "\n    from base\n"
-    if dimension_count:
-        agg_text += "    group by " + ", ".join(
-            str(index) for index in range(1, dimension_count + 1)
-        ) + "\n"
-    agg_text += ")"
-    ctes.append(agg_text)
-
-    if group:
-        keys = ["k0"] + (["k1"] if len(group) > 1 else [])
-        ctes.append(
-            "groups as (\n    select distinct " + ", ".join(keys) + " from agg\n)"
-        )
-
-    output = ["p.period"] if has_period else []
-    output.extend(f"g.k{index}" for index in range(len(group)))
-    output.append("coalesce(a.cost, 0) as cost")
-    if spec.source in DAILY_LIKE:
-        output.append("coalesce(a.usage_amount, 0) as usage_amount")
-    output.append("coalesce(a.line_items, 0) as line_items")
-
-    join_parts = ["a.period = p.period"] if has_period else []
-    join_parts += [f"a.k{index} = g.k{index}" for index in range(len(group))]
-    joined = " and ".join(join_parts)
-
-    if has_period and group:
-        final = (
-            "select " + ", ".join(output) + "\n"
-            "from periods p\n"
-            "cross join groups g\n"
-            f"left join agg a on {joined}\n"
-            "order by " + ", ".join(["p.period"] + [f"g.k{index}" for index in range(len(group))])
-        )
-    elif has_period:
-        final = (
-            "select " + ", ".join(output) + "\n"
-            "from periods p\n"
-            "left join agg a on a.period = p.period\n"
-            "order by p.period"
-        )
-    elif group:
-        final = (
-            "select " + ", ".join(output) + "\n"
-            "from groups g\n"
-            f"left join agg a on {joined}\n"
-            "order by " + ", ".join(f"g.k{index}" for index in range(len(group)))
-        )
-    else:
-        direct = ["a.cost"]
-        if spec.source in DAILY_LIKE:
-            direct.append("a.usage_amount")
-        direct.append("a.line_items")
-        final = "select " + ", ".join(direct) + "\nfrom agg a"
-
-    return "with " + ",\n".join(ctes) + "\n" + final, params
+    ctes = [_span_cte(spec), _periods_cte(spec)] if _has_period(spec) else []
+    ctes += [_base_cte(spec, measure_column), _agg_cte(spec, ranking)]
+    if spec.group_by:
+        ctes.append(_groups_cte(spec))
+    sql = "with " + ",\n".join(text for text, _ in ctes) + "\n" + _final_select(spec)
+    return sql, [value for _, values in ctes for value in values]
 
 
 def build_ranking_sql(
@@ -576,10 +540,10 @@ def build_ranking_sql(
         raise ValueError("ranking needs a group by")
     expression, expression_params = dimension_expression(spec.group_by[0], spec.source)
     clauses, params = _ranking_clauses(spec)
-    where = "" if not clauses else " where " + " and ".join(clauses)
     sql = (
         f"select {expression} as k0, sum({measure_column}) as cost, count(*) over () as found\n"
-        f"from {TABLES[spec.source]}{where}\n"
+        f"from {TABLES[spec.source]}\n"
+        f"where {where(clauses)}\n"
         "group by 1\n"
         "order by cost desc, k0"
     )
@@ -592,11 +556,11 @@ def build_ranking_sql(
 
 def build_total_sql(spec: QuerySpec, measure_column: str) -> tuple[str, list]:
     """The overall total for the same selection `build_sql` uses."""
-    clauses, params = _selection_clauses(spec)
+    clauses, params = selection_clauses(spec)
     sql = (
         f"select coalesce(sum({measure_column}), 0) as cost, "
         "coalesce(sum(line_items), 0) as line_items\n"
         f"from {TABLES[spec.source]}\n"
-        f"where {_where(clauses)}"
+        f"where {where(clauses)}"
     )
     return sql, params

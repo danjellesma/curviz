@@ -157,7 +157,7 @@ START_DATES = {
     "BoxUsage:r6g.2xlarge": "2026-03-01",
 }
 
-# The line item types the amortized cost formulas in curviz/data.py switch on.
+# The line item types the amortized cost formulas in curviz/billing.py switch on.
 CHARGE_TYPES = (
     "Usage",
     "Tax",

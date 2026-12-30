@@ -8,7 +8,8 @@ from pathlib import Path
 import duckdb
 import pytest
 
-from curviz.data import DIMENSIONS, Dataset
+from curviz.data import Dataset
+from curviz.dimensions import DIMENSIONS
 from curviz.sources import discover
 from report import report
 
@@ -213,7 +214,7 @@ def test_meta_reports_the_range_accounts_and_dimension_counts(demo_dataset, demo
     assert meta["account_names"] == {key: value for key, value in pairs if value}
 
     assert [d["key"] for d in meta["dimensions"]] == [
-        d for d in DIMENSIONS if d == "service" or d in demo_dataset.has
+        d.key for d in DIMENSIONS if d.key == "service" or d.key in demo_dataset.has
     ]
     assert all(d["label"] for d in meta["dimensions"])
     counts = {d["key"]: d["count"] for d in meta["dimensions"]}

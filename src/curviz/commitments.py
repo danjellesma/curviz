@@ -26,7 +26,7 @@ The model, per commitment kind:
                   unused = reservation_unused_amortized_upfront_fee_for_billing_period
                            + reservation_unused_recurring_fee on RIFee
 
-Both unused definitions are the ones `data.AMORTIZED` already uses for amortized cost, so
+Both unused definitions are the ones `billing.AMORTIZED` already uses for amortized cost, so
 `sum(effective_cost + unused_cost)` here equals the amortized cost of the same lines.
 `savings_plan_total_commitment_to_date` is not summed on its own: AWS documents it as the
 commitment "for that hour", and using used + unused keeps utilization inside 0..1 even
@@ -48,12 +48,15 @@ from __future__ import annotations
 from collections.abc import Callable
 
 from curviz.query import (
+    Clauses,
     Filter,
     QuerySpec,
+    all_of,
     date_clauses,
     filter_clauses,
     period_expression,
     region_sources,
+    where,
 )
 
 KINDS = ("savings_plan", "reservation")
@@ -234,30 +237,23 @@ def coverage(covered_on_demand: float, eligible_on_demand: float) -> float | Non
     return covered_on_demand / total if total > 0 else None
 
 
-def split_filters(filters: tuple[Filter, ...]) -> tuple[tuple[Filter, ...], list[str]]:
-    """The filters on service/account/region, and the keys of the rest (ignored)."""
-    kept = tuple(f for f in filters if f.key in FILTER_KEYS)
-    ignored = sorted({f.key for f in filters if f.key not in FILTER_KEYS})
-    return kept, ignored
+def ignored_keys(filters: tuple[Filter, ...]) -> list[str]:
+    """The filter keys other than service, account and region, which this table cannot honour."""
+    return sorted({f.key for f in filters if f.key not in FILTER_KEYS})
 
 
-def _selection(spec, table_has_fee: bool) -> tuple[list[str], list]:
+def _selection(spec, table_has_fee: bool) -> Clauses:
     """Date and filter clauses for `commitment_daily` (fee rows skip the service filter) or
-    for `daily`. Params follow the textual order of the clauses."""
-    clauses, params = date_clauses("daily", spec.start, spec.end)
-    kept, _ = split_filters(spec.filters)
+    for `daily`."""
+    parts = [date_clauses("daily", spec.start, spec.end)]
     for key in FILTER_KEYS:
-        texts, values = filter_clauses(tuple(f for f in kept if f.key == key), "daily")
-        for text in texts:
+        texts, values = filter_clauses(tuple(f for f in spec.filters if f.key == key), "daily")
+        if table_has_fee and key == "service":
             # An unused-commitment fee line carries the commitment's product code, not the
             # service of the usage it could not absorb, so a service filter cannot apply.
-            clauses.append(f"(is_fee or {text})" if table_has_fee and key == "service" else text)
-        params.extend(values)
-    return clauses, params
-
-
-def _where(clauses: list[str]) -> str:
-    return " and ".join(clauses) if clauses else "true"
+            texts = [f"(is_fee or {text})" for text in texts]
+        parts.append((texts, values))
+    return all_of(*parts)
 
 
 SUMS = (
@@ -269,7 +265,7 @@ SUMS = (
 
 def kind_totals_sql(spec) -> tuple[str, list]:
     clauses, params = _selection(spec, True)
-    return f"select kind, {SUMS} from commitment_daily where {_where(clauses)} group by kind", params
+    return f"select kind, {SUMS} from commitment_daily where {where(clauses)} group by kind", params
 
 
 def series_sql(spec) -> tuple[str, list]:
@@ -278,7 +274,7 @@ def series_sql(spec) -> tuple[str, list]:
     period = period_expression("daily", granularity)
     sql = (
         f"select {period} as period, kind, {SUMS} from commitment_daily "
-        f"where {_where(clauses)} group by 1, 2 order by 1, 2"
+        f"where {where(clauses)} group by 1, 2 order by 1, 2"
     )
     return sql, params
 
@@ -288,7 +284,7 @@ def arn_sql(spec, limit: int) -> tuple[str, list]:
     sql = (
         "select arn, kind, coalesce(max(nullif(term, '')), ''), "
         f"coalesce(max(nullif(offering, '')), ''), {SUMS} from commitment_daily "
-        f"where {_where(clauses)} group by arn, kind order by sum(commitment) desc, arn, kind "
+        f"where {where(clauses)} group by arn, kind order by sum(commitment) desc, arn, kind "
         "limit ?"
     )
     return sql, params + [limit]
@@ -301,7 +297,7 @@ def covered_by_service_sql(spec) -> tuple[str, list]:
     clauses.append("not is_fee")
     sql = (
         "select service, kind, coalesce(sum(covered_on_demand_cost), 0) from commitment_daily "
-        f"where {_where(clauses)} group by service, kind"
+        f"where {where(clauses)} group by service, kind"
     )
     return sql, params
 
@@ -332,7 +328,7 @@ def eligible_sql(spec, kinds: list[str], on_demand_column: str) -> tuple[str, li
         "usage as (\n"
         f"    select service, product_family, coalesce(sum({on_demand_column}), 0) as cost "
         "from daily\n"
-        f"    where charge_type = 'Usage' and pricing_term = 'OnDemand' and {_where(clauses)}\n"
+        f"    where charge_type = 'Usage' and pricing_term = 'OnDemand' and {where(clauses)}\n"
         "    group by service, product_family\n"
         ")\n"
         "select 'all' as label, u.service, sum(u.cost)\n"
@@ -353,7 +349,7 @@ def report(
     `rows` runs a query; `kinds` are the commitment kinds with rows and `has` the capabilities
     of the export.
     """
-    _, ignored = split_filters(spec.filters)
+    ignored = ignored_keys(spec.filters)
     has_od = "public_on_demand_cost" in has
     coverage_ok = {"charge_type", "pricing_term"} <= has
     od_column = "public_on_demand_cost" if has_od else "cost"
