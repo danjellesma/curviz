@@ -70,8 +70,8 @@ export function normalizeSpec(spec: QuerySpec): QuerySpec {
 }
 
 /**
- * Filters merged, deduplicated, sorted and stripped of empty ones. Filters on one key with
- * the same op combine with OR server-side, so merging their values is lossless.
+ * Filters merged, deduplicated, sorted and stripped of empty ones. The server merges the
+ * values of filters with the same key and op too, so merging them here is lossless.
  */
 function normalizeFilters(filters: QueryFilter[]): QueryFilter[] {
   const merged = new Map<string, { key: GroupKey; op: QueryFilter["op"]; values: Set<string> }>();

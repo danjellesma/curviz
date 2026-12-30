@@ -13,8 +13,8 @@
  *
  * **Drill.** A path of N values means "level 1 = path[0], ..., level N = path[N-1]" and the
  * treemap shows the next two levels: `dims.slice(N, N + 2)`. Each path value is a filter of
- * the query, merged with the global ones by intersection (the server ORs filters of one key,
- * and a drill must narrow, never widen, what the header selected). The path stops one level
+ * the query, merged with the global ones by intersection (the server adds up the `in` values
+ * of one key, and a drill must narrow, never widen, what the header selected). The path stops one level
  * short of the last dimension: the last level is always drawn.
  *
  * **Query.** `group_by` the shown levels, no period (`granularity` stays `none`), no `top_n`:

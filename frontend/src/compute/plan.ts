@@ -7,12 +7,12 @@
  * the global filters, date range, measure and toggles through `buildSpec`; the tab passes
  * the scoped state and each partial to `useCostQuery`.
  *
- * Merging is intersection, not concatenation: the server ORs clauses that share a key, so
- * appending `instance_type not_in ["(none)"]` beside a user's `instance_type in ["m5.large"]`
- * would widen the selection to every non-null type. A global `in` clause is therefore
- * narrowed to the scope (and its excluded values removed), while a global `not_in` clause
- * is unioned with the scope's exclusion. If a global filter leaves no service or instance
- * type inside the scope, one impossible filter keeps the query empty instead of widening.
+ * Merging is intersection, not concatenation: the server adds up the `in` values of one key,
+ * so appending `service in ["AmazonEC2"]` beside a user's `service in ["AmazonS3"]` would
+ * widen the selection to both. A global `in` clause is therefore narrowed to the scope (and
+ * its excluded values removed), while a global `not_in` clause is unioned with the scope's
+ * exclusion. If a global filter leaves no service or instance type inside the scope, one
+ * impossible filter keeps the query empty instead of widening.
  */
 import type { Meta, QuerySpec } from "../data/source";
 import { effectiveGranularity, wantsDataZoom } from "../explorer/controls";

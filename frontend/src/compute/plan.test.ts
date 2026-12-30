@@ -167,7 +167,7 @@ describe("buildComputePlan", () => {
     ]);
   });
 
-  it("never leaves an instance_type in filter beside the scope not_in (server ORs one key)", () => {
+  it("never leaves an instance_type in filter beside the scope not_in", () => {
     const plan = buildComputePlan(
       view({
         filters: [clause("instance_type", "in", ["m5.large", "(none)"])],

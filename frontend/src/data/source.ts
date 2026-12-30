@@ -56,8 +56,8 @@ export type RankOver = "dataset" | "selection";
 export type QuerySource = "daily" | "resources";
 
 /**
- * One filter: values of `key` to keep (`in`) or drop (`not_in`). Filters on the same key
- * combine with OR, filters on different keys with AND.
+ * One filter: values of `key` to keep (`in`) or drop (`not_in`). A row passes when each
+ * filtered key has one of its `in` values, if any, and none of its `not_in` values.
  */
 export interface QueryFilter {
   key: GroupKey;

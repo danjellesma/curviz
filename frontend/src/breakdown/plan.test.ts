@@ -145,6 +145,15 @@ describe("drillFilters", () => {
     ]);
   });
 
+  it("keeps an exclusion on the drilled key beside the step", () => {
+    const filters = [{ key: "service", op: "not_in" as const, values: ["Tax"] }];
+
+    expect(drillFilters(filters, ["service"], ["EC2"])).toEqual([
+      { key: "service", op: "not_in", values: ["Tax"] },
+      { key: "service", op: "in", values: ["EC2"] },
+    ]);
+  });
+
   it("does not change its input", () => {
     const filters = [{ key: "service", op: "in" as const, values: ["EC2", "S3"] }];
     drillFilters(filters, ["service"], ["EC2"]);

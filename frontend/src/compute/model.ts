@@ -65,7 +65,7 @@ export function activePurchaseOptions(filters: readonly FilterClause[]): string[
 /**
  * Toggle one purchase option in the global filters. While all four are active the key has
  * no clause; otherwise the inactive ones become a single `not_in` clause, which keeps
- * "Other" visible and never widens the server's per-key OR semantics.
+ * "Other" visible.
  */
 export function togglePurchaseOption(
   filters: FilterClause[],
