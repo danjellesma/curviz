@@ -7,7 +7,8 @@ import re
 import pytest
 
 from curviz import query
-from curviz.data import DIMENSIONS, Dataset
+from curviz.data import Dataset
+from curviz.dimensions import DIMENSIONS
 from curviz.query import Filter, QuerySpec
 from report import report
 from helpers import write_export
@@ -320,6 +321,12 @@ def test_pure_helpers():
         "account in (?)",
     ]
     assert params == ["a", "b", "c", "x"]
+
+    assert query.all_of((["a = ?"], [1]), ([], []), (["b", "c = ?"], [2])) == (
+        ["a = ?", "b", "c = ?"], [1, 2]
+    )
+    assert query.where([]) == "true"
+    assert query.where(["a = ?", "b"]) == "a = ? and b"
 
     with pytest.raises(ValueError, match="ranking needs a group by"):
         query.build_ranking_sql(QuerySpec(), "cost")
@@ -684,7 +691,7 @@ def test_result_is_json_and_cells_keep_their_types(tiny):
 
 
 def test_whitelists_match_the_summary_tables(tiny):
-    assert set(query.DIMENSION_COLUMNS) == set(DIMENSIONS)
+    assert set(query.DIMENSION_COLUMNS) == {d.key for d in DIMENSIONS}
     assert all(key == value for key, value in query.DIMENSION_COLUMNS.items())
     assert set(query.RESOURCE_COLUMNS) == {
         "resource_id", "service", "account", "region", "usage_type",

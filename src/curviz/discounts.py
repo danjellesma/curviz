@@ -30,14 +30,16 @@ on-demand cost (a Marketplace line, say) counts at its own amortized cost as its
 equivalent, so it adds nothing to savings or discounts instead of looking like a loss. That
 fallback is applied per `daily` row (one day and dimension combination), not per line item.
 
-Net amortized cost follows `data.NET_AMORTIZED`: it is 0 for the discount charge types, whose
+Net amortized cost follows `billing.NET_AMORTIZED`: it is 0 for the discount charge types, whose
 amounts are already folded into the usage lines' net cost, and for SavingsPlanNegation and
 SavingsPlanUpfrontFee. A plain `Fee` (support, say) is not itemised above, so it lands in `other`.
 """
 
 from __future__ import annotations
 
-from curviz.query import QuerySpec, date_clauses, filter_clauses, toggle_clauses
+from dataclasses import replace
+
+from curviz.query import QuerySpec, selection_clauses, where
 
 USAGE_TYPES = ("Usage",)
 COVERED_TYPES = ("DiscountedUsage", "SavingsPlanCoveredUsage")
@@ -116,11 +118,7 @@ def waterfall(rows: list[dict]) -> dict:
 def charge_type_sql(spec: QuerySpec) -> tuple[str, list]:
     """Per charge type: the on-demand basis, amortized and net amortized cost of `spec`'s
     selection (date range, filters, credits and marketplace toggles of every other query)."""
-    clauses, params = date_clauses("daily", spec.start, spec.end)
-    clauses.extend(toggle_clauses(spec.include_credits, spec.include_marketplace))
-    texts, values = filter_clauses(spec.filters, "daily")
-    clauses.extend(texts)
-    params.extend(values)
+    clauses, params = selection_clauses(replace(spec, source="daily"))
     types = ", ".join("'" + t + "'" for t in ON_DEMAND_TYPES)  # our constants, never a request value
     sql = (
         "select charge_type,\n"
@@ -131,7 +129,7 @@ def charge_type_sql(spec: QuerySpec) -> tuple[str, list]:
         "       coalesce(sum(cost_amortized), 0) as amortized,\n"
         "       coalesce(sum(cost_net_amortized), 0) as net_amortized\n"
         "from daily\n"
-        f"where {' and '.join(clauses) if clauses else 'true'}\n"
+        f"where {where(clauses)}\n"
         "group by charge_type\n"
         "order by charge_type"
     )
