@@ -13,7 +13,8 @@ import { exportFilename } from "./filename";
 export const DOWNLOAD_GAP_MS = 250;
 
 export interface TableExport {
-  table: CsvTable;
+  /** Builds the table's cells; called only when a file is written. */
+  table: () => CsvTable;
   target: ExportPath;
 }
 
@@ -24,7 +25,7 @@ export interface CsvFile {
 
 /** One CSV per distinct filename, in registration order. */
 export function csvFiles(entries: Iterable<TableExport>): CsvFile[] {
-  const files = new Map<string, CsvFile>();
+  const tables = new Map<string, () => CsvTable>();
   for (const { table, target } of entries) {
     const filename = exportFilename({
       tab: target.tab,
@@ -33,7 +34,7 @@ export function csvFiles(entries: Iterable<TableExport>): CsvFile[] {
       to: target.to,
       ext: "csv",
     });
-    files.set(filename, { filename, text: toCsvText(table) });
+    tables.set(filename, table);
   }
-  return [...files.values()];
+  return [...tables].map(([filename, table]) => ({ filename, text: toCsvText(table()) }));
 }

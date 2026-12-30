@@ -1,8 +1,9 @@
 /**
  * "Download CSV" and "Copy as table" for one table (plan chunk 4.1, §4.6).
  *
- * The table arrives already flattened to raw cells, so this component only does I/O: build
- * the CSV text and download it, or put the TSV on the clipboard and show a short status.
+ * The table arrives as a function that flattens it to raw cells, called only when the user
+ * exports, so drawing a card never pays for a CSV nobody asked for. This component does the
+ * I/O: download the CSV text, or put the TSV on the clipboard and show a short status.
  * A clipboard failure is reported in place instead of throwing. Inside a Card it contributes
  * those items to the card's single "⋯" menu; on its own it renders that menu itself.
  */
@@ -32,8 +33,8 @@ import "./export.css";
 const STATUS_RESET_MS = 2000;
 
 export interface TableActionsProps {
-  /** The table's raw cells (CSV numbers stay numbers). */
-  table: CsvTable;
+  /** Builds the table's raw cells (CSV numbers stay numbers); keep it stable between renders. */
+  table: () => CsvTable;
   /** Tab, card and range the filename is built from. */
   target: ExportPath;
   /** Accessible name of the table, e.g. the card title. */
@@ -73,7 +74,7 @@ export function TableActions({
   };
 
   const downloadCsv = (): void => {
-    const blob = new Blob([toCsvText(table)], { type: "text/csv;charset=utf-8" });
+    const blob = new Blob([toCsvText(table())], { type: "text/csv;charset=utf-8" });
     downloadBlob(
       blob,
       exportFilename({
@@ -87,7 +88,7 @@ export function TableActions({
   };
 
   const copyTable = async (): Promise<void> => {
-    showStatus((await copyText(toTsvText(table))) ? "copied" : "failed");
+    showStatus((await copyText(toTsvText(table()))) ? "copied" : "failed");
   };
 
   const contribution: CardExportContribution = {

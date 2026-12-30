@@ -44,6 +44,8 @@ line or the cache format.
   spend, which is why they can be higher than on other tabs.
 - Named Breakdown tiles without a series color no longer look like "Other".
 - Large tables, such as the Explorer cost table grouped by usage type, draw and search faster.
+- The Explorer cost table shows the 50 largest values first, with "Show all" for the rest. Printed
+  pages, reports saved as PDF and CSV files still hold every row.
 - The Resources tab no longer downloads the id of every resource with each request, so it stays
   fast on an export with many resources.
 

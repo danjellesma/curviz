@@ -1,4 +1,5 @@
 import {
+  useCallback,
   useContext,
   useEffect,
   useId,
@@ -96,7 +97,7 @@ export function DataTable<T,>({
   );
 
   const exportPath = useExportPath(exportCard ?? ariaLabel ?? "table");
-  const exportData = useMemo(
+  const exportData = useCallback(
     () => toCsvTable(columns, rows, currency),
     [columns, rows, currency],
   );
