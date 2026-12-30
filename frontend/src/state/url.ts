@@ -44,16 +44,18 @@
  * Decoding never throws. Unknown or malformed parameters fall back to their defaults
  * silently, as §3.3 asks: a hand-edited or stale URL still opens a usable view.
  */
-import type { FilterOp, GroupKey, Meta } from "../data/source";
+import { cleanFilter, compareFilters } from "../data/filters";
+import type { GroupKey, Meta, QueryFilter } from "../data/source";
 import {
   addMonths,
-  compareIsoDates,
   daysInMonth,
   formatIsoDate,
+  inclusiveMonths,
   parseIsoDate,
+  parseRange,
+  type DateRange,
   type IsoDate,
 } from "../lib/dates";
-import { compareText } from "../lib/sort";
 
 /**
  * Every tab the plan defines (§3.1), not only the ones built so far, so a URL never
@@ -108,7 +110,7 @@ export const RANGE_PRESETS: readonly RangePreset[] = [
 ];
 
 /** A preset, or an explicit inclusive `YYYY-MM-DD` span. */
-export type ViewRange = { preset: RangePreset } | { from: string; to: string };
+export type ViewRange = { preset: RangePreset } | DateRange;
 
 export type ChartKind = "bar" | "line" | "area";
 
@@ -123,11 +125,7 @@ export const CHART_KINDS: readonly ChartKind[] = ["bar", "line", "area"];
 export type GranularityChoice = "auto" | "day" | "week" | "month";
 
 /** One filter clause; the same shape `QuerySpec.filters` takes. */
-export interface FilterClause {
-  key: GroupKey;
-  op: FilterOp;
-  values: string[];
-}
+export type FilterClause = QueryFilter;
 
 export interface ExplorerState {
   groupBy: GroupKey[];
@@ -210,13 +208,6 @@ const GRANULARITY_SET = new Set<string>(["day", "week", "month"]);
 const CHART_SET = new Set<string>(CHART_KINDS);
 const COMPUTE_GROUP_SET = new Set<string>(COMPUTE_GROUP_KEYS);
 
-/** Codepoint order: locale-independent, so equal values always sort the same way. */
-/** Calendar months touched by `start`..`end`, inclusive; `null` when unparseable. */
-function countMonths(start: IsoDate | null, end: IsoDate | null): number | null {
-  if (!start || !end) return null;
-  return (end.year * 12 + end.month) - (start.year * 12 + start.month) + 1;
-}
-
 // ---------------------------------------------------------------------------
 // Defaults read from `Meta`.
 // ---------------------------------------------------------------------------
@@ -241,9 +232,8 @@ export function defaultMeasure(meta: Meta): string {
 export function defaultPreset(meta: Meta): RangePreset {
   const start = parseIsoDate(meta.date_min);
   const end = parseIsoDate(meta.date_max);
-  const months = countMonths(start, end);
-  if (months === null) return "all";
-  return months < 3 ? "all" : DEFAULT_PRESET;
+  if (!start || !end) return "all";
+  return inclusiveMonths(start, end) < 3 ? "all" : DEFAULT_PRESET;
 }
 
 /**
@@ -293,13 +283,7 @@ function encodePart(value: string): string {
 
 /** Filters in canonical form: values deduplicated and sorted, clauses sorted. */
 function canonicalFilters(filters: FilterClause[]): FilterClause[] {
-  const canonical = filters.map((filter) => ({
-    key: filter.key,
-    op: filter.op,
-    values: [...new Set(filter.values)].sort(compareText),
-  }));
-  canonical.sort((a, b) => compareText(a.key, b.key) || compareText(a.op, b.op));
-  return canonical;
+  return filters.map(cleanFilter).sort(compareFilters);
 }
 
 function isPresetRange(range: ViewRange): range is { preset: RangePreset } {
@@ -463,11 +447,9 @@ function readTab(raw: string | undefined): TabId {
 }
 
 function readRange(single: Map<string, string>, meta: Meta): ViewRange {
-  const from = parseIsoDate(decodePart(single.get("from") ?? ""));
-  const to = parseIsoDate(decodePart(single.get("to") ?? ""));
-  if (from && to && compareIsoDates(from, to) <= 0) {
-    return { from: formatIsoDate(from), to: formatIsoDate(to) };
-  }
+  const from = decodePart(single.get("from") ?? "");
+  const to = decodePart(single.get("to") ?? "");
+  if (parseRange(from, to)) return { from, to };
 
   const preset = decodePart(single.get("range") ?? "");
   if (PRESET_SET.has(preset)) return { preset: preset as RangePreset };
@@ -544,31 +526,27 @@ export function resolveRange(
   range: ViewRange,
   dateMax?: string | null,
   dateMin?: string | null,
-): { from: string; to: string } {
+): DateRange {
   const start = parseIsoDate(dateMin);
   // An export with only one date still has a day to anchor on.
   const end = parseIsoDate(dateMax) ?? start;
 
   if (isCustomRange(range)) {
-    const from = parseIsoDate(range.from);
-    const to = parseIsoDate(range.to);
-    if (from && to && compareIsoDates(from, to) <= 0) {
-      return { from: formatIsoDate(from), to: formatIsoDate(to) };
-    }
+    if (parseRange(range.from, range.to)) return { from: range.from, to: range.to };
     return resolvePreset("all", { start, end });
   }
 
   return resolvePreset(range.preset, { start, end });
 }
 
-function isCustomRange(range: ViewRange): range is { from: string; to: string } {
+function isCustomRange(range: ViewRange): range is DateRange {
   return !isPresetRange(range);
 }
 
 function resolvePreset(
   preset: RangePreset,
   dates: { start: IsoDate | null; end: IsoDate | null },
-): { from: string; to: string } {
+): DateRange {
   const end = dates.end;
   const start = dates.start;
   if (!end) return { from: "", to: "" };
@@ -601,7 +579,7 @@ function resolvePreset(
 }
 
 /** The `count` calendar months ending with `end`'s month, first day to last day. */
-function trailingMonths(end: IsoDate, count: number): { from: string; to: string } {
+function trailingMonths(end: IsoDate, count: number): DateRange {
   const first = addMonths({ ...end, day: 1 }, -(count - 1));
   return {
     from: formatIsoDate({ ...first, day: 1 }),

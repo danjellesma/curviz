@@ -59,7 +59,7 @@ describe("setDimensionFilterValues", () => {
       setDimensionFilterValues(clauses, "service", "not_in", ["Spot", "Spot", "", "Reserved"]),
     ).toEqual([
       clause("region", "in", ["eu-west-1"]),
-      clause("service", "not_in", ["Spot", "Reserved"]),
+      clause("service", "not_in", ["Reserved", "Spot"]),
     ]);
   });
 

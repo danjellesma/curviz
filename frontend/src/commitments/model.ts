@@ -14,7 +14,7 @@ import type {
   Meta,
   QuerySpec,
 } from "../data/source";
-import { daySpan } from "../explorer/controls";
+import { inclusiveDays } from "../lib/dates";
 import { buildSpec } from "../state/spec";
 import { resolveRange, type ViewState } from "../state/url";
 
@@ -36,7 +36,7 @@ export function kindLabel(kind: CommitmentKind): string {
 
 /** Day up to 62 days, week up to about six months, month beyond: a line needs several points. */
 export function commitmentGranularity(from: string, to: string): "day" | "week" | "month" {
-  const days = daySpan(from, to);
+  const days = inclusiveDays(from, to);
   if (days <= DAILY_MAX_DAYS) return "day";
   return days <= WEEKLY_MAX_DAYS ? "week" : "month";
 }

@@ -7,7 +7,8 @@
  */
 import { exportHeader, type CsvTable } from "../lib/csv";
 import { compareText } from "../lib/sort";
-import type { CellValue, GroupKey, QueryFilter, QueryResult, QuerySpec } from "./source";
+import { mergeFilters } from "./filters";
+import type { CellValue, QueryResult, QuerySpec } from "./source";
 
 /** The bucket the server folds `top_n` overflow into. Always the last series and row. */
 export const OTHER = "Other";
@@ -27,7 +28,6 @@ const DEFAULTS = {
   source: "daily",
 } as const;
 
-/** Codepoint order: locale-independent, so equal values always sort the same way. */
 /**
  * `spec` with every default left out and every filter canonical, so two specs that mean the
  * same view serialize to the same string (React Query cache keys depend on that).
@@ -43,7 +43,7 @@ export function normalizeSpec(spec: QuerySpec): QuerySpec {
   if (spec.start) normalized.start = spec.start;
   if (spec.end) normalized.end = spec.end;
 
-  const filters = normalizeFilters(spec.filters ?? []);
+  const filters = mergeFilters(spec.filters ?? []);
   if (filters.length) normalized.filters = filters;
 
   if (spec.include_credits === false) normalized.include_credits = false;
@@ -60,42 +60,12 @@ export function normalizeSpec(spec: QuerySpec): QuerySpec {
   const rankOver = spec.rank_over ?? DEFAULTS.rank_over;
   if (rankOver !== DEFAULTS.rank_over) normalized.rank_over = rankOver;
 
-  const rankFilters = normalizeFilters(spec.rank_filters ?? []);
+  const rankFilters = mergeFilters(spec.rank_filters ?? []);
   if (rankFilters.length) normalized.rank_filters = rankFilters;
 
   const source = spec.source ?? DEFAULTS.source;
   if (source !== DEFAULTS.source) normalized.source = source;
 
-  return normalized;
-}
-
-/**
- * Filters merged, deduplicated, sorted and stripped of empty ones. The server merges the
- * values of filters with the same key and op too, so merging them here is lossless.
- */
-function normalizeFilters(filters: QueryFilter[]): QueryFilter[] {
-  const merged = new Map<string, { key: GroupKey; op: QueryFilter["op"]; values: Set<string> }>();
-  for (const filter of filters) {
-    if (!filter?.key || !filter.values?.length) continue;
-    const id = `${filter.op}\u0000${filter.key}`;
-    let entry = merged.get(id);
-    if (!entry) {
-      entry = { key: filter.key, op: filter.op, values: new Set() };
-      merged.set(id, entry);
-    }
-    for (const value of filter.values) entry.values.add(value);
-  }
-
-  const normalized: QueryFilter[] = [];
-  for (const entry of merged.values()) {
-    if (!entry.values.size) continue;
-    normalized.push({
-      key: entry.key,
-      op: entry.op,
-      values: [...entry.values].sort(compareText),
-    });
-  }
-  normalized.sort((a, b) => compareText(a.key, b.key) || compareText(a.op, b.op));
   return normalized;
 }
 

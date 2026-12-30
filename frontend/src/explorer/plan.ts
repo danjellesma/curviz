@@ -25,18 +25,13 @@
  * cards from one cache entry.
  */
 import type { Meta, QuerySpec } from "../data/source";
+import type { DateRange } from "../lib/dates";
 import type { ViewState } from "../state/url";
 import { resolveRange } from "../state/url";
 import { effectiveGranularity, wantsDataZoom } from "./controls";
 
 /** Named series before the server folds the rest into "Other" (§4.2, §4.3). */
 export const EXPLORER_SERIES = 8;
-
-/** The resolved day range as `YYYY-MM-DD`, either end may be empty without dates. */
-export interface ExplorerRange {
-  from: string;
-  to: string;
-}
 
 export interface ExplorerPlan {
   /** Per-tab fields `useCostQuery` merges into the global spec. */
@@ -50,7 +45,7 @@ export interface ExplorerPlan {
   groupKey: string | null;
   /** What the chart actually buckets by (never `auto`). */
   granularity: "day" | "week" | "month";
-  range: ExplorerRange;
+  range: DateRange;
   /** Whether long daily series get inside zoom. */
   dataZoom: boolean;
 }

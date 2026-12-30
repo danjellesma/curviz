@@ -17,8 +17,8 @@
  * and sorted in codepoint order, so an equal view always holds an equal list. Clauses
  * are addressed by `(key, op)`, matching how the server treats them.
  */
+import { cleanFilter } from "../data/filters";
 import type { FilterOp, GroupKey } from "../data/source";
-import { compareText } from "../lib/sort";
 import type {
   ComputeState,
   ExplorerState,
@@ -41,13 +41,6 @@ export type ViewAction =
   | { type: "setCompute"; compute: Partial<ComputeState> }
   | { type: "setBreakdownPath"; path: string[] }
   | { type: "setBreakdownLevels"; levels: string[] };
-
-/** Codepoint order: locale-independent, so equal values always sort the same way. */
-/** One clause with empty values dropped and the rest deduplicated and sorted. */
-function canonicalClause(clause: FilterClause): FilterClause {
-  const values = [...new Set(clause.values)].filter((value) => value !== "").sort(compareText);
-  return { key: clause.key, op: clause.op, values };
-}
 
 /** A drill path with empty steps dropped and repeats removed, first-seen order kept. */
 function canonicalPath(path: string[]): string[] {
@@ -116,7 +109,7 @@ export function viewStateReducer(state: ViewState, action: ViewAction): ViewStat
     }
 
     case "addFilter": {
-      const clause = canonicalClause(action.filter);
+      const clause = cleanFilter(action.filter);
       if (!clause.values.length) return state;
 
       const index = state.filters.findIndex(
@@ -142,7 +135,7 @@ export function viewStateReducer(state: ViewState, action: ViewAction): ViewStat
 
     case "replaceFilters": {
       const filters = action.filters
-        .map(canonicalClause)
+        .map(cleanFilter)
         .filter((clause) => clause.values.length > 0);
       if (sameFilters(filters, state.filters)) return state;
       return { ...state, filters };

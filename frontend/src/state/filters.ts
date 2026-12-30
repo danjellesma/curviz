@@ -1,6 +1,7 @@
 /**
  * Small helpers over the view state's filter clauses (plan chunk 2.2).
  */
+import { cleanFilter } from "../data/filters";
 import type { GroupKey } from "../data/source";
 import type { FilterClause } from "./url";
 
@@ -23,8 +24,8 @@ export function setDimensionFilter(
 }
 
 /**
- * `clauses` with every clause for `key` replaced by one clause with `values` (deduplicated,
- * empty values dropped), or removed when nothing is left. Other clauses keep their order;
+ * `clauses` with every clause for `key` replaced by one clause with `values` (cleaned by
+ * `cleanFilter`), or removed when nothing is left. Other clauses keep their order;
  * the new clause goes last. The input array is never mutated.
  */
 export function setDimensionFilterValues(
@@ -34,7 +35,6 @@ export function setDimensionFilterValues(
   values: readonly string[],
 ): FilterClause[] {
   const kept = clauses.filter((clause) => clause.key !== key);
-  const unique = [...new Set(values)].filter((value) => value !== "");
-  if (unique.length === 0) return kept;
-  return [...kept, { key, op, values: unique }];
+  const clause = cleanFilter({ key, op, values: [...values] });
+  return clause.values.length === 0 ? kept : [...kept, clause];
 }

@@ -26,9 +26,8 @@ import { normalizeSpec } from "../data/pivot";
 import { buildSpec } from "../state/spec";
 import type { ViewState } from "../state/url";
 import { resolveRange } from "../state/url";
-import type { DateRange } from "./kpi";
 import { forecastWindow } from "./kpi";
-import { previousRange } from "../lib/dates";
+import { previousRange, type DateRange } from "../lib/dates";
 
 /** Named series in the monthly trend before the rest folds into "Other" (§4.2, §4.3). */
 export const TREND_SERIES = 8;

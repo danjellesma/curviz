@@ -15,7 +15,6 @@
  * condition lives in exactly one place.
  */
 import { relativeChange } from "../lib/change";
-import type { IsoDate } from "../lib/dates";
 import {
   compareIsoDates,
   daysInMonth,
@@ -23,13 +22,10 @@ import {
   inclusiveDays,
   monthStart,
   parseIsoDate,
+  parseRange,
   sameMonth,
+  type DateRange,
 } from "../lib/dates";
-
-export interface DateRange {
-  from: string;
-  to: string;
-}
 
 export interface ForecastWindow extends DateRange {
   /** Days of the last month that have data, i.e. `dateMax`'s day of month. */
@@ -76,13 +72,12 @@ export function coveredDays(
   dateMin?: string | null,
   dateMax?: string | null,
 ): number {
-  const start = parseIsoDate(range.from);
-  const end = parseIsoDate(range.to);
-  if (!start || !end) return 0;
+  const span = parseRange(range.from, range.to);
+  if (!span) return 0;
   const low = parseIsoDate(dateMin);
   const high = parseIsoDate(dateMax);
-  let coveredFrom: IsoDate = start;
-  let coveredTo: IsoDate = end;
+  let coveredFrom = span.start;
+  let coveredTo = span.end;
   if (low && compareIsoDates(coveredFrom, low) < 0) coveredFrom = low;
   if (high && compareIsoDates(coveredTo, high) > 0) coveredTo = high;
   return inclusiveDays(formatIsoDate(coveredFrom), formatIsoDate(coveredTo));

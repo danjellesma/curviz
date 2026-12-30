@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest";
 
 import type { Meta } from "../data/source";
+import { inclusiveDays } from "../lib/dates";
 import {
   CHART_OPTIONS,
   GRANULARITY_OPTIONS,
   NO_GROUP,
-  daySpan,
   defaultGranularity,
   effectiveGranularity,
   groupColumnLabel,
@@ -85,29 +85,13 @@ describe("menu options", () => {
   });
 });
 
-describe("daySpan", () => {
-  it("counts both ends of the span", () => {
-    expect(daySpan("2026-01-01", "2026-01-01")).toBe(1);
-    expect(daySpan("2026-01-01", "2026-01-31")).toBe(31);
-    // January 31 + February 28 + March 1.
-    expect(daySpan("2026-01-01", "2026-03-01")).toBe(60);
-    expect(daySpan("2024-02-01", "2024-02-29")).toBe(29);
-  });
-
-  it("is 0 for an inverted, unparseable or empty span", () => {
-    expect(daySpan("2026-03-01", "2026-02-01")).toBe(0);
-    expect(daySpan("yesterday", "2026-02-01")).toBe(0);
-    expect(daySpan("", "")).toBe(0);
-  });
-});
-
 describe("defaultGranularity", () => {
   it("uses day up to 62 days and month beyond it", () => {
     // 62 days: Jan 1 + 62 days lands on Mar 3 (31 + 28 + 3).
-    expect(daySpan("2026-01-01", "2026-03-03")).toBe(62);
+    expect(inclusiveDays("2026-01-01", "2026-03-03")).toBe(62);
     expect(defaultGranularity("2026-01-01", "2026-03-03")).toBe("day");
 
-    expect(daySpan("2026-01-01", "2026-03-04")).toBe(63);
+    expect(inclusiveDays("2026-01-01", "2026-03-04")).toBe(63);
     expect(defaultGranularity("2026-01-01", "2026-03-04")).toBe("month");
   });
 
@@ -132,7 +116,7 @@ describe("effectiveGranularity", () => {
 describe("wantsDataZoom", () => {
   it("is false at 120 daily days and true above it", () => {
     // Jan 31 + Feb 28 + Mar 31 + Apr 30 = 120.
-    expect(daySpan("2026-01-01", "2026-04-30")).toBe(120);
+    expect(inclusiveDays("2026-01-01", "2026-04-30")).toBe(120);
     expect(wantsDataZoom("day", "2026-01-01", "2026-04-30")).toBe(false);
     expect(wantsDataZoom("day", "2026-01-01", "2026-05-01")).toBe(true);
   });

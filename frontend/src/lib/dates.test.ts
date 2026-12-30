@@ -7,10 +7,13 @@ import {
   daysInMonth,
   formatIsoDate,
   inclusiveDays,
+  inclusiveMonths,
+  isoMonth,
   monthSpan,
   monthStart,
   monthsOverlap,
   parseIsoDate,
+  parseRange,
   previousRange,
   sameMonth,
   spansYears,
@@ -84,11 +87,47 @@ describe("inclusiveDays", () => {
     expect(inclusiveDays("2026-09-01", "2026-09-30")).toBe(30);
     expect(inclusiveDays("2026-09-01", "2026-09-01")).toBe(1);
     expect(inclusiveDays("2026-01-01", "2026-12-31")).toBe(365);
+    expect(inclusiveDays("2024-02-01", "2024-02-29")).toBe(29);
+    // January 31 + February 28 + March 1.
+    expect(inclusiveDays("2026-01-01", "2026-03-01")).toBe(60);
   });
 
   it("is 0 for an inverted or unparseable span", () => {
     expect(inclusiveDays("2026-09-30", "2026-09-01")).toBe(0);
     expect(inclusiveDays("", "2026-09-30")).toBe(0);
+    expect(inclusiveDays("yesterday", "2026-02-01")).toBe(0);
+  });
+});
+
+describe("parseRange", () => {
+  it("reads both ends of a span, a single day included", () => {
+    const day = { year: 2026, month: 9, day: 1 };
+    expect(parseRange("2026-09-01", "2026-09-30")).toEqual({ start: day, end: { ...day, day: 30 } });
+    expect(parseRange("2026-09-01", "2026-09-01")).toEqual({ start: day, end: day });
+  });
+
+  it("is null for an inverted span or an end that is not a real day", () => {
+    expect(parseRange("2026-09-30", "2026-09-01")).toBeNull();
+    expect(parseRange("2026-02-01", "2026-02-30")).toBeNull();
+    expect(parseRange("", "2026-09-30")).toBeNull();
+    expect(parseRange("2026-09-01", null)).toBeNull();
+  });
+});
+
+describe("inclusiveMonths", () => {
+  it("counts every month the span touches", () => {
+    const at = (year: number, month: number, day: number) => ({ year, month, day });
+    expect(inclusiveMonths(at(2026, 3, 31), at(2026, 3, 31))).toBe(1);
+    expect(inclusiveMonths(at(2025, 12, 31), at(2026, 2, 1))).toBe(3);
+  });
+});
+
+describe("isoMonth", () => {
+  it("is the month of a day or a month, and null for anything else", () => {
+    expect(isoMonth("2026-09-15")).toBe("2026-09");
+    expect(isoMonth("2026-09")).toBe("2026-09");
+    expect(isoMonth("")).toBeNull();
+    expect(isoMonth("Total")).toBeNull();
   });
 });
 

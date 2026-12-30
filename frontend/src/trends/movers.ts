@@ -13,11 +13,12 @@ import { compareText } from "../lib/sort";
 import { toMovers, type Mover } from "../overview/rankings";
 import {
   addDays,
-  compareIsoDates,
+  addMonths,
   formatIsoDate,
   parseIsoDate,
+  parseRange,
   previousRange,
-  type IsoDate,
+  type DateRange,
 } from "../lib/dates";
 
 export type ComparisonKind = "previous" | "year";
@@ -35,39 +36,32 @@ export const COMPARISON_OPTIONS: readonly ComparisonOption[] = [
 /** Bars in the diverging chart (§4.3 caps a horizontal bar at 12 rows). */
 export const MOVER_BARS = 10;
 
-export interface Span {
-  from: string;
-  to: string;
-}
-
-/** `date` one year earlier; 29 February lands on 28 February. */
-function yearBefore(date: IsoDate): IsoDate {
-  const year = date.year - 1;
-  const day = date.month === 2 && date.day === 29 ? 28 : date.day;
-  return { year, month: date.month, day };
-}
-
-/** The span `range` is compared with, or `null` when either end is not a real day. */
-export function comparisonRange(kind: ComparisonKind, range: Span): Span | null {
+/**
+ * The span `range` is compared with, or `null` when either end is not a real day. A year
+ * before 29 February is 28 February.
+ */
+export function comparisonRange(kind: ComparisonKind, range: DateRange): DateRange | null {
   if (kind === "previous") return previousRange(range.from, range.to);
-  const start = parseIsoDate(range.from);
-  const end = parseIsoDate(range.to);
-  if (!start || !end || compareIsoDates(start, end) > 0) return null;
-  return { from: formatIsoDate(yearBefore(start)), to: formatIsoDate(yearBefore(end)) };
+  const span = parseRange(range.from, range.to);
+  if (!span) return null;
+  return {
+    from: formatIsoDate(addMonths(span.start, -12)),
+    to: formatIsoDate(addMonths(span.end, -12)),
+  };
 }
 
 /**
  * True when the export has data for the whole comparison span: it starts on or after the
  * first day of the export. An export without dates covers nothing.
  */
-export function comparisonCovered(span: Span | null, dateMin: string | null | undefined): boolean {
+export function comparisonCovered(span: DateRange | null, dateMin: string | null | undefined): boolean {
   if (!span || !dateMin) return false;
   return span.from >= dateMin;
 }
 
 /** The comparison kinds the data supports for `range`, in menu order. */
 export function availableComparisons(
-  range: Span,
+  range: DateRange,
   dateMin: string | null | undefined,
 ): ComparisonKind[] {
   return COMPARISON_OPTIONS.map((option) => option.key).filter((kind) =>
@@ -81,7 +75,7 @@ export function availableComparisons(
  */
 export function effectiveComparison(
   chosen: ComparisonKind,
-  range: Span,
+  range: DateRange,
   dateMin: string | null | undefined,
 ): ComparisonKind {
   if (chosen === "previous") return "previous";

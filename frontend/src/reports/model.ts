@@ -26,6 +26,8 @@
  * falls back to that kind's defaults, so a stale definition still opens.
  */
 import type { FilterOp } from "../data/source";
+import { parseRange } from "../lib/dates";
+import { sortedUnique } from "../lib/sort";
 import { COMPARISON_OPTIONS, type ComparisonKind } from "../trends/movers";
 import {
   CHART_KINDS,
@@ -337,28 +339,16 @@ export function reportViewSearch(view: ReportView, tab: ViewState["tab"] = "over
   });
 }
 
-const ISO_DAY = /^(\d{4})-(\d{2})-(\d{2})$/;
 const PRESETS: readonly string[] = RANGE_PRESETS;
-
-function isIsoDay(value: unknown): value is string {
-  if (typeof value !== "string") return false;
-  const match = ISO_DAY.exec(value);
-  if (!match) return false;
-  const [year, month, day] = [Number(match[1]), Number(match[2]), Number(match[3])];
-  const date = new Date(Date.UTC(year, month - 1, day));
-  return (
-    date.getUTCFullYear() === year && date.getUTCMonth() === month - 1 && date.getUTCDate() === day
-  );
-}
 
 function readRange(value: unknown): ViewRange {
   if (isRecord(value)) {
     if (typeof value.preset === "string" && PRESETS.includes(value.preset)) {
       return { preset: value.preset as RangePreset };
     }
-    if (isIsoDay(value.from) && isIsoDay(value.to) && value.from <= value.to) {
-      return { from: value.from, to: value.to };
-    }
+    const from = readText(value.from);
+    const to = readText(value.to);
+    if (from !== undefined && to !== undefined && parseRange(from, to)) return { from, to };
   }
   return { preset: DEFAULT_PRESET };
 }
@@ -372,13 +362,11 @@ function readFilters(value: unknown): FilterClause[] {
     const key = readText(entry.key);
     if (key === undefined || (entry.op !== "in" && entry.op !== "not_in")) continue;
     if (!Array.isArray(entry.values)) continue;
-    const values = [
-      ...new Set(
-        entry.values
-          .slice(0, LIMITS.maxFilterValues)
-          .filter((v): v is string => typeof v === "string" && v !== "" && v.length <= LIMITS.maxStringLength),
-      ),
-    ].sort((a, b) => (a === b ? 0 : a < b ? -1 : 1));
+    const values = sortedUnique(
+      entry.values
+        .slice(0, LIMITS.maxFilterValues)
+        .filter((value): value is string => readText(value) !== undefined),
+    );
     if (values.length) clauses.push({ key, op: entry.op as FilterOp, values });
   }
   return clauses;

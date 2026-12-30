@@ -10,6 +10,12 @@ export interface IsoDate {
   day: number;
 }
 
+/** An inclusive span of `YYYY-MM-DD` days; both ends are `""` for an export without dates. */
+export interface DateRange {
+  from: string;
+  to: string;
+}
+
 const ISO_DATE = /^(\d{4})-(\d{2})-(\d{2})$/;
 
 function isLeapYear(year: number): boolean {
@@ -74,7 +80,7 @@ export function monthStart(date: IsoDate): IsoDate {
 }
 
 /** The first and last day of the month `iso` falls in, or `null` when it is not a real day. */
-export function monthSpan(iso: string): { from: string; to: string } | null {
+export function monthSpan(iso: string): DateRange | null {
   const date = parseIsoDate(iso);
   if (!date) return null;
   const last = daysInMonth(date.year, date.month);
@@ -92,31 +98,49 @@ export function compareIsoDates(a: IsoDate, b: IsoDate): number {
   return a.day - b.day;
 }
 
-/** Inclusive day count of `from`..`to`; 0 for an inverted or unparseable span. */
-export function inclusiveDays(from: string, to: string): number {
+/**
+ * Both ends of `from`..`to` as dates, or `null` unless each is a real day and they are in
+ * order. The date picker checks the ends itself, because it names what is wrong.
+ */
+export function parseRange(
+  from: string | null | undefined,
+  to: string | null | undefined,
+): { start: IsoDate; end: IsoDate } | null {
   const start = parseIsoDate(from);
   const end = parseIsoDate(to);
-  if (!start || !end) return 0;
-  const span =
+  return start && end && compareIsoDates(start, end) <= 0 ? { start, end } : null;
+}
+
+/** Inclusive day count of `from`..`to`; 0 for an inverted or unparseable span. */
+export function inclusiveDays(from: string, to: string): number {
+  const span = parseRange(from, to);
+  if (!span) return 0;
+  const { start, end } = span;
+  return (
     (Date.UTC(end.year, end.month - 1, end.day) - Date.UTC(start.year, start.month - 1, start.day)) /
-    86_400_000;
-  return span < 0 ? 0 : span + 1;
+      86_400_000 +
+    1
+  );
+}
+
+/** Calendar months touched by `start`..`end`, both included; below 1 when they are inverted. */
+export function inclusiveMonths(start: IsoDate, end: IsoDate): number {
+  return end.year * 12 + end.month - (start.year * 12 + start.month) + 1;
+}
+
+/** The `YYYY-MM` that `text` starts with, or `null` when it starts with something else. */
+export function isoMonth(text: string): string | null {
+  const month = text.slice(0, 7);
+  return /^\d{4}-\d{2}$/.test(month) ? month : null;
 }
 
 /**
  * True when the two spans share at least one calendar month. The Overview uses it to
  * mention the shaded area only when the selected range is on the trend chart at all.
  */
-export function monthsOverlap(
-  a: { from: string; to: string },
-  b: { from: string; to: string },
-): boolean {
-  const aLow = a.from.slice(0, 7);
-  const aHigh = a.to.slice(0, 7);
-  const bLow = b.from.slice(0, 7);
-  const bHigh = b.to.slice(0, 7);
-  if (!/^\d{4}-\d{2}$/.test(aLow) || !/^\d{4}-\d{2}$/.test(aHigh)) return false;
-  if (!/^\d{4}-\d{2}$/.test(bLow) || !/^\d{4}-\d{2}$/.test(bHigh)) return false;
+export function monthsOverlap(a: DateRange, b: DateRange): boolean {
+  const [aLow, aHigh, bLow, bHigh] = [a.from, a.to, b.from, b.to].map(isoMonth);
+  if (!aLow || !aHigh || !bLow || !bHigh) return false;
   return aLow <= bHigh && bLow <= aHigh;
 }
 
@@ -126,12 +150,10 @@ export function monthsOverlap(
  *
  * Example: `2026-09-01..2026-09-30` (30 days) → `2026-08-02..2026-08-31`.
  */
-export function previousRange(from: string, to: string): { from: string; to: string } | null {
-  const start = parseIsoDate(from);
-  const end = parseIsoDate(to);
-  if (!start || !end || compareIsoDates(start, end) > 0) return null;
-  const length = inclusiveDays(from, to);
+export function previousRange(from: string, to: string): DateRange | null {
+  const start = parseRange(from, to)?.start;
+  if (!start) return null;
   const previousTo = addDays(start, -1);
-  const previousFrom = addDays(previousTo, -(length - 1));
+  const previousFrom = addDays(previousTo, -(inclusiveDays(from, to) - 1));
   return { from: formatIsoDate(previousFrom), to: formatIsoDate(previousTo) };
 }

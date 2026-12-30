@@ -21,6 +21,7 @@ import {
   formatPeriod,
   makeAxisMoneyFormatter,
 } from "../lib/format";
+import { isoMonth, type DateRange } from "../lib/dates";
 import { axisInterval, axisMax, divergingAxis, seriesBarMaxWidth } from "./options";
 import { colorFor, seriesColors, type Palette } from "./palette";
 
@@ -134,7 +135,7 @@ export interface MonthlyTrendInput {
   colors: Palette;
   currency?: string;
   /** The selected range; its months are shaded. */
-  selected?: { from: string; to: string } | null;
+  selected?: DateRange | null;
   /** `markArea` fill. */
   shade?: string;
   /** Optional display-name mapper for the legend; series names and colors stay raw. */
@@ -149,10 +150,10 @@ export function markAreaRange(
   periods: readonly string[],
   from: string,
   to: string,
-): { from: string; to: string } | null {
-  const low = from.slice(0, 7);
-  const high = to.slice(0, 7);
-  if (!/^\d{4}-\d{2}$/.test(low) || !/^\d{4}-\d{2}$/.test(high)) return null;
+): DateRange | null {
+  const low = isoMonth(from);
+  const high = isoMonth(to);
+  if (!low || !high) return null;
 
   const inside = periods.filter((period) => {
     const month = period.slice(0, 7);
