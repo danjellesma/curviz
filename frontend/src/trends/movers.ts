@@ -8,6 +8,7 @@
  * largest *absolute* changes, either direction), so only the pairing is reused.
  */
 import type { RankingCost } from "../overview/rankings";
+import { relativeChange } from "../lib/change";
 import { compareText } from "../lib/sort";
 import { toMovers, type Mover } from "../overview/rankings";
 import {
@@ -90,7 +91,7 @@ export function effectiveComparison(
 export type MoverStatus = "new" | "gone" | null;
 
 export interface TrendMover extends Mover {
-  /** `change / previous`, or `null` when the previous period had no cost ("new"). */
+  /** `relativeChange`, or `null` when the previous period had no cost ("new"). */
   changePct: number | null;
   /** "new": nothing before, cost now; "gone": cost before, nothing now. */
   status: MoverStatus;
@@ -104,7 +105,7 @@ export function trendMovers(
   return toMovers(current, previous)
     .map<TrendMover>((mover) => ({
       ...mover,
-      changePct: mover.previous === 0 ? null : mover.change / Math.abs(mover.previous),
+      changePct: relativeChange(mover.change, mover.previous),
       status: mover.previous === 0 ? "new" : mover.current === 0 ? "gone" : null,
     }))
     .sort((a, b) => Math.abs(b.change) - Math.abs(a.change) || compareText(a.name, b.name));

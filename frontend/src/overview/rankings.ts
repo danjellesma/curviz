@@ -10,6 +10,7 @@
  * increases and the five largest decreases, "new" and "gone" services included. A service
  * whose cost is unchanged is not a mover and is left out.
  */
+import { relativeChange } from "../lib/change";
 import { compareText } from "../lib/sort";
 
 export interface RankingCost {
@@ -19,7 +20,7 @@ export interface RankingCost {
 
 /**
  * Each entry with its change against `previous`: the amount, and the ratio to the previous cost
- * (`null` when there was none, which reads "new"). A ratio follows the sign of the change.
+ * (`null` when there was none, which reads "new").
  */
 export function withChanges<T extends RankingCost>(
   entries: readonly T[],
@@ -29,7 +30,7 @@ export function withChanges<T extends RankingCost>(
   return entries.map((entry) => {
     const base = before.get(entry.name) ?? 0;
     const change = entry.cost - base;
-    return { ...entry, change, changeRatio: base === 0 ? null : change / Math.abs(base) };
+    return { ...entry, change, changeRatio: relativeChange(change, base) };
   });
 }
 

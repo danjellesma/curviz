@@ -96,6 +96,10 @@ describe("computeDelta", () => {
     expect(computeDelta(80, 100).value).toBe(-20);
   });
 
+  it("reads a rise from a negative total as a rise", () => {
+    expect(computeDelta(50, -100)).toEqual({ value: 150, percent: 1.5 });
+  });
+
   it("has no percent when the previous total is 0", () => {
     expect(computeDelta(52, 0)).toEqual({ value: 52, percent: null });
     expect(computeDelta(0, 0)).toEqual({ value: 0, percent: null });

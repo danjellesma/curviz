@@ -25,6 +25,7 @@ import {
   formatIsoDate,
   parseIsoDate,
 } from "../lib/dates";
+import { relativeChange } from "../lib/change";
 import { formatDelta } from "../lib/format";
 import type { FilterClause, ViewState } from "../state/url";
 import { resolveRange } from "../state/url";
@@ -225,7 +226,7 @@ export interface ResourceRow {
   previous: number | null;
   /** `cost - previous`; `null` while the previous range loads. */
   change: number | null;
-  /** `change / previous`; `null` when the previous cost is 0 or unknown. */
+  /** `relativeChange`; `null` when the previous cost is 0 or unknown. */
   changePercent: number | null;
   /** Monthly costs, oldest first; empty when the sparkline has not loaded. */
   trend: number[];
@@ -333,7 +334,7 @@ export function buildResourceRows(answers: ResourceAnswers): ResourceRow[] {
       cost,
       previous: before,
       change,
-      changePercent: before === null || before === 0 || change === null ? null : change / before,
+      changePercent: before === null || change === null ? null : relativeChange(change, before),
       trend: trends.get(id)?.costs ?? [],
       trendMonths: trends.get(id)?.months ?? [],
     };
