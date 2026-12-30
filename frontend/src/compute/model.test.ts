@@ -4,10 +4,12 @@ import type { QueryResult } from "../data/source";
 import type { FilterClause } from "../state/url";
 import {
   ALL_PURCHASE_OPTIONS,
+  PICKER_ROWS,
   PURCHASE_OPTIONS,
   activePurchaseOptions,
   buildMatrix,
   buildPurchaseKpi,
+  instanceTypeChoices,
   selectedInstanceTypes,
   togglePurchaseOption,
 } from "./model";
@@ -102,6 +104,44 @@ describe("selectedInstanceTypes", () => {
       ]),
     ).toEqual(["m5.large", "t3.micro"]);
     expect(selectedInstanceTypes([clause("instance_type", "not_in", ["t3.micro"])])).toEqual([]);
+  });
+});
+
+describe("instanceTypeChoices", () => {
+  const types = (...pairs: Array<[string, number]>) =>
+    result({
+      columns: ["instance_type", "cost"],
+      rows: pairs,
+      ranking: pairs.map(([name]) => name).sort(),
+    });
+
+  it("lists the types by their own cost, whatever the dataset ranking says", () => {
+    expect(instanceTypeChoices(types(["c5.large", 5], ["m5.large", 9]), "", [])).toEqual({
+      rows: [{ value: "m5.large", cost: 9 }, { value: "c5.large", cost: 5 }],
+      more: false,
+    });
+  });
+
+  it("searches without regard to case, and keeps ticked types the search or scope leaves out", () => {
+    const { rows } = instanceTypeChoices(types(["c5.large", 5], ["m5.large", 9]), "M5", [
+      "db.r5.large",
+      "m5.large",
+    ]);
+    expect(rows).toEqual([{ value: "db.r5.large", cost: 0 }, { value: "m5.large", cost: 9 }]);
+  });
+
+  it("says when more types match than it lists", () => {
+    const many = types(
+      ...Array.from({ length: PICKER_ROWS + 1 }, (_, i): [string, number] => [`t${i}`, i]),
+    );
+    const { rows, more } = instanceTypeChoices(many, "", []);
+    expect(rows).toHaveLength(PICKER_ROWS);
+    expect(more).toBe(true);
+    expect(instanceTypeChoices(many, "t100", []).more).toBe(false);
+  });
+
+  it("is empty before the answer arrives", () => {
+    expect(instanceTypeChoices(undefined, "", [])).toEqual({ rows: [], more: false });
   });
 });
 

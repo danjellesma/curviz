@@ -56,6 +56,9 @@ line or the cache format.
   with another service excluded. Saved links and reports that combine both show new totals.
 - When the previous period was negative (more credits than cost), the percent change on the
   Overview total and in the Resources tab had the wrong sign, for example "▲ $150 (−150%)".
+- The Compute tab's instance type picker lists only EC2 instance types, with their cost in the
+  selected range and filters. It also offered types of other services, such as `db.r5.large`,
+  which left the tab empty, and showed costs for the whole export.
 - After "Apply" in the Compute tab's instance type picker, keyboard focus returns to its button
   instead of being lost.
 - The net measure is no longer offered, as $0, for an account without discounts, whose export has

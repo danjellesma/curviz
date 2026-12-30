@@ -133,6 +133,32 @@ describe("buildComputePlan", () => {
     ]);
   });
 
+  it("asks for the picker's types under the tab's scope, without the picker's own filter", () => {
+    const { instanceTypes } = buildComputePlan(
+      view({
+        measure: "unblended",
+        range: { from: "2026-01-01", to: "2026-03-31" },
+        filters: [
+          clause("instance_type", "in", ["m5.large"]),
+          clause("instance_type", "not_in", ["t3.micro"]),
+          clause("region", "in", ["eu-west-1"]),
+        ],
+      }),
+      meta(),
+    );
+    expect(instanceTypes).toEqual({
+      group_by: ["instance_type"],
+      measure: "unblended",
+      start: "2026-01-01",
+      end: "2026-03-31",
+      filters: [
+        clause("instance_type", "not_in", [NO_INSTANCE_TYPE]),
+        clause("region", "in", ["eu-west-1"]),
+        clause("service", "in", [EC2_SERVICE]),
+      ],
+    });
+  });
+
   it("uses the compute group-by key from the view state", () => {
     const plan = buildComputePlan(
       view({

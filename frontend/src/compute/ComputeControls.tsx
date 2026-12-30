@@ -10,7 +10,7 @@
 import { useId, type ReactElement } from "react";
 
 import { SelectControl } from "../components/SelectControl";
-import type { Meta } from "../data/source";
+import type { Meta, QuerySpec } from "../data/source";
 import type { FilterClause, ComputeGroupKey } from "../state/url";
 import { InstanceTypePicker } from "./InstanceTypePicker";
 import {
@@ -23,6 +23,8 @@ import {
 export interface ComputeControlsProps {
   meta: Meta;
   groupBy: ComputeGroupKey;
+  /** What the instance-type picker asks for, `ComputePlan.instanceTypes`. */
+  instanceTypes: QuerySpec;
   /** The global filter clauses, read to reflect the toggles and picker. */
   filters: FilterClause[];
   onGroupChange: (groupBy: ComputeGroupKey) => void;
@@ -33,6 +35,7 @@ export interface ComputeControlsProps {
 export function ComputeControls({
   meta,
   groupBy,
+  instanceTypes,
   filters,
   onGroupChange,
   onTogglePurchaseOption,
@@ -76,6 +79,7 @@ export function ComputeControls({
         <span>Instance types</span>
         <InstanceTypePicker
           selected={selected}
+          spec={instanceTypes}
           currency={meta.currency}
           onApply={onApplyInstanceTypes}
         />

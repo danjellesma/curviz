@@ -90,6 +90,7 @@ export function ComputeTab({ meta }: TabProps): ReactElement {
       <ComputeControls
         meta={meta}
         groupBy={state.compute.groupBy}
+        instanceTypes={plan.instanceTypes}
         filters={state.filters}
         onGroupChange={selectGroup}
         onTogglePurchaseOption={togglePurchase}
