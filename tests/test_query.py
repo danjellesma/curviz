@@ -315,7 +315,8 @@ def test_pure_helpers():
         "daily",
     )
     assert clauses == [
-        "(service in (?, ?) or service not in (?))",
+        "service in (?, ?)",
+        "service not in (?)",
         "account in (?)",
     ]
     assert params == ["a", "b", "c", "x"]
@@ -331,11 +332,32 @@ def test_each_op_or_and_mixing(tiny):
     assert cost(q(tiny, filters=(Filter("service", "in", ("AmazonS3",)),))) == 25.0
     assert cost(q(tiny, filters=(Filter("account", "not_in", ("222222222222",)),))) == 80.0
 
-    # Two filters on one key are OR'd.
+    # Two inclusions on one key add up.
     assert cost(q(tiny, filters=(
         Filter("service", "in", ("AmazonS3",)),
         Filter("service", "in", ("AmazonEC2",)),
     ))) == 145.0
+
+    # Two exclusions on one key both apply.
+    assert cost(q(tiny, filters=(
+        Filter("service", "not_in", ("AmazonS3",)),
+        Filter("service", "not_in", ("AmazonEC2",)),
+    ))) == 0.0
+
+    # An exclusion narrows an inclusion on the same key, whatever their order.
+    include = Filter("service", "in", ("AmazonS3", "AmazonEC2"))
+    exclude = Filter("service", "not_in", ("AmazonEC2",))
+    assert cost(q(tiny, filters=(include, exclude))) == 25.0
+    assert cost(q(tiny, filters=(exclude, include))) == 25.0
+    only_s3 = Filter("service", "in", ("AmazonS3",))
+    assert cost(q(tiny, filters=(only_s3, exclude))) == 25.0
+    assert cost(q(tiny, filters=(only_s3, Filter("service", "not_in", ("AmazonS3",))))) == 0.0
+
+    # The same for a tag key, whose clause carries a parameter of its own.
+    assert cost(q(tiny, filters=(
+        Filter("tag:team", "in", ("core", "web")),
+        Filter("tag:team", "not_in", ("web",)),
+    ))) == 5.0
 
     # Different keys are AND'ed: S3 spend on account 111 alone.
     assert cost(q(tiny, filters=(

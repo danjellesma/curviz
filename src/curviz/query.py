@@ -173,32 +173,25 @@ def date_clauses(
 
 
 def filter_clauses(filters: tuple[Filter, ...], source: str) -> tuple[list[str], list]:
-    """One clause per key; filters on one key combine with OR, keys with AND."""
-    order: list[str] = []
-    grouped: dict[str, list[Filter]] = {}
+    """One clause per key and op, to be joined with AND.
+
+    A row passes when every key it is filtered on has one of the `in` values (if any) and
+    none of the `not_in` values, so an exclusion always narrows an inclusion.
+    """
+    merged: dict[tuple[str, str], list] = {}
     for item in filters:
-        if item.key not in grouped:
-            grouped[item.key] = []
-            order.append(item.key)
-        grouped[item.key].append(item)
+        if item.op not in FILTER_OPS:
+            raise ValueError("filter op must be 'in' or 'not_in'")
+        merged.setdefault((item.key, item.op), []).extend(item.values)
 
     clauses: list[str] = []
     params: list = []
-    for key in order:
-        parts: list[str] = []
-        part_params: list = []
-        for item in grouped[key]:
-            op = FILTER_OPS.get(item.op)
-            if op is None:
-                raise ValueError("filter op must be 'in' or 'not_in'")
-            expression, expression_params = dimension_expression(key, source)
-            values = list(item.values)
-            placeholders = ", ".join("?" for _ in values)
-            parts.append(f"{expression} {op} ({placeholders})")
-            part_params.extend(expression_params)
-            part_params.extend(values)
-        clauses.append("(" + " or ".join(parts) + ")" if len(parts) > 1 else parts[0])
-        params.extend(part_params)
+    for (key, op), values in merged.items():
+        expression, expression_params = dimension_expression(key, source)
+        placeholders = ", ".join("?" for _ in values)
+        clauses.append(f"{expression} {FILTER_OPS[op]} ({placeholders})")
+        params.extend(expression_params)
+        params.extend(values)
     return clauses, params
 
 
