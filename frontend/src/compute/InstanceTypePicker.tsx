@@ -1,26 +1,25 @@
 /**
- * The Compute tab's instance-type picker: a searchable popover over `/api/values`, writing
- * the global `instance_type` filter clause (so it also appears in the FilterBar and URL).
+ * The Compute tab's instance-type picker: a searchable popover that writes the global
+ * `instance_type` filter clause (so it also appears in the FilterBar and URL).
  *
- * The interaction mirrors `filters/AddFilter.tsx`: a debounced search, a ranked checklist
- * that keeps already-ticked values visible (`mergeSelected`), Cancel/Apply, Escape and
- * outside-click closing. "(none)" is left out because the Compute tab's scope excludes it.
+ * It looks and closes like `filters/AddFilter.tsx`, but lists only what the tab can show: the
+ * types and costs come from the tab's own scoped query (`ComputePlan.instanceTypes`), which
+ * is sent when the popover opens and searched in the browser.
  */
 import { useState, type ReactElement } from "react";
 
 import { Chevron } from "../components/Chevron";
 import { usePopover } from "../components/usePopover";
-import { useValues } from "../data/hooks";
-import { mergeSelected } from "../filters/filterLabels";
+import { useSpecQuery } from "../data/hooks";
+import type { QuerySpec } from "../data/source";
 import { ValueChecklist } from "../filters/ValueChecklist";
-import { useDebouncedValue } from "../filters/debounce";
-
-const SEARCH_LIMIT = 100;
-const NONE_VALUE = "(none)";
+import { instanceTypeChoices } from "./model";
 
 export interface InstanceTypePickerProps {
   /** The instance types kept by the current global filter clause. */
   selected: string[];
+  /** `ComputePlan.instanceTypes`. */
+  spec: QuerySpec;
   currency: string;
   onApply: (values: string[]) => void;
 }
@@ -33,12 +32,12 @@ function triggerLabel(selected: readonly string[]): string {
 
 export function InstanceTypePicker({
   selected,
+  spec,
   currency,
   onApply,
 }: InstanceTypePickerProps): ReactElement {
   const [query, setQuery] = useState("");
   const [draft, setDraft] = useState<string[]>([]);
-  const debouncedQuery = useDebouncedValue(query);
 
   const { open, close, rootRef, triggerProps, popoverProps } = usePopover({
     onOpen: () => {
@@ -47,12 +46,8 @@ export function InstanceTypePicker({
     },
   });
 
-  const values = useValues(open ? "instance_type" : "", debouncedQuery, SEARCH_LIMIT);
-  const rows = mergeSelected(values.data?.values ?? [], draft).filter(
-    (row) => row.value !== NONE_VALUE,
-  );
-  const loading =
-    open && rows.length === 0 && (values.isLoading || values.isFetching);
+  const types = useSpecQuery(open ? spec : null);
+  const { rows, more } = instanceTypeChoices(types.data, query, draft);
 
   const toggle = (value: string): void => {
     setDraft((current) =>
@@ -107,10 +102,10 @@ export function InstanceTypePicker({
               selected={draft}
               onToggle={toggle}
               currency={currency}
-              loading={loading}
-              error={values.error}
+              loading={rows.length === 0 && types.isFetching}
+              error={types.error}
               emptyText="No instance types match."
-              more={values.data?.more ?? false}
+              more={more}
             />
 
             <div className="date-range-actions">

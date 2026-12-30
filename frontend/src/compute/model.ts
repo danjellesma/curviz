@@ -5,7 +5,9 @@
  * Nothing here touches React or the DOM, so the Vitest suite covers the decisions the
  * controls and cards make without a browser.
  */
-import type { QueryResult } from "../data/source";
+import { toBreakdown } from "../data/pivot";
+import type { QueryResult, ValueRow } from "../data/source";
+import { mergeSelected } from "../filters/filterLabels";
 import { compareNames, compareText, isPlaceholderName } from "../lib/sort";
 import { setDimensionFilterValues } from "../state/filters";
 import type { FilterClause } from "../state/url";
@@ -90,6 +92,30 @@ export function selectedInstanceTypes(filters: readonly FilterClause[]): string[
     for (const value of clause.values) if (value !== "(none)") values.add(value);
   }
   return [...values].sort(compareText);
+}
+
+/** Rows the instance-type picker lists before it asks for a narrower search. */
+export const PICKER_ROWS = 100;
+
+/**
+ * The picker's rows from the `group_by: ["instance_type"]` query: the types that contain
+ * `search`, the costliest first, and whether more matched than are listed. Ticked values stay
+ * in the list even when the search or the tab's scope leaves them out, so they can be unticked.
+ */
+export function instanceTypeChoices(
+  result: QueryResult | undefined,
+  search: string,
+  ticked: string[],
+): { rows: ValueRow[]; more: boolean } {
+  const text = search.toLowerCase();
+  const matches = toBreakdown(result)
+    .filter((entry) => entry.name.toLowerCase().includes(text))
+    .map((entry) => ({ value: entry.name, cost: entry.cost }))
+    .sort((a, b) => b.cost - a.cost || compareText(a.value, b.value));
+  return {
+    rows: mergeSelected(matches.slice(0, PICKER_ROWS), ticked),
+    more: matches.length > PICKER_ROWS,
+  };
 }
 
 // ---------------------------------------------------------------------------

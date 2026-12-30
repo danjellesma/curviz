@@ -1,6 +1,6 @@
 /**
  * The Compute tab's query plan (pure): the scope filters every request carries and the
- * three partial specs for the KPI strip, time-series card and matrix table.
+ * specs for the KPI strip, time-series card, matrix table and instance-type picker.
  *
  * Every Compute request is scoped to EC2 instance spend: `service in ["AmazonEC2"]` and
  * `instance_type not_in ["(none)"]`. Those fixed clauses are merged with (never replacing)
@@ -18,6 +18,7 @@ import type { Meta, QuerySpec } from "../data/source";
 import { effectiveGranularity, wantsDataZoom } from "../explorer/controls";
 import type { DateRange } from "../lib/dates";
 import type { FilterClause, ViewState } from "../state/url";
+import { buildSpec } from "../state/spec";
 import { resolveRange } from "../state/url";
 
 /** The service the tab is scoped to. */
@@ -41,6 +42,11 @@ export interface ComputePlan {
   series: Partial<QuerySpec>;
   /** Matrix: instance types by purchase option, no period, every pair. */
   matrix: Partial<QuerySpec>;
+  /**
+   * The instance-type picker, complete: every type the tab can show and its cost, under the
+   * same range and filters as the cards except the picker's own.
+   */
+  instanceTypes: QuerySpec;
   /** The resolved group key from the URL state. */
   groupBy: "instance_type" | "purchase_option";
   /** The bucket the chart actually uses (never auto). */
@@ -88,6 +94,14 @@ export function buildComputePlan(state: ViewState, meta: Meta): ComputePlan {
       rank_filters: scopeFilters([]),
     },
     matrix: { group_by: ["instance_type", "purchase_option"] },
+    instanceTypes: buildSpec(
+      scopeState({
+        ...state,
+        filters: state.filters.filter((clause) => clause.key !== "instance_type"),
+      }),
+      meta,
+      { group_by: ["instance_type"] },
+    ),
     groupBy,
     granularity,
     range,
