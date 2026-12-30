@@ -14,6 +14,7 @@ import {
   mergeCardContributions,
   type CardExportContribution,
 } from "./cardMenu";
+import { CheckIcon } from "./Icons";
 import { useMenu } from "./usePopover";
 import "./export.css";
 
@@ -87,7 +88,7 @@ export function CardExportMenu({
                   onClick={() => entry.onChange(!entry.checked)}
                 >
                   <span className="card-export-check" aria-hidden="true">
-                    {entry.checked ? "✓" : ""}
+                    {entry.checked ? <CheckIcon /> : null}
                   </span>
                   {entry.label}
                 </button>

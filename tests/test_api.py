@@ -86,6 +86,39 @@ def test_values_are_ranked_by_cost(client):
     }
 
 
+def test_values_cost_follows_the_date_range(client):
+    # Inclusive on both ends. Values without cost in the range stay listed, at 0, by name.
+    body = client.json(
+        "/api/values", {"key": "service", "start": "2026-07-02", "end": "2026-07-03"}
+    )
+    assert body["values"] == [
+        {"value": "AmazonS3", "cost": 30.0},
+        {"value": "AmazonElastiCache", "cost": 20.0},
+        {"value": "AmazonEC2", "cost": 0.0},
+        {"value": "s3_weird", "cost": 0.0},
+        {"value": INJECTION, "cost": 0.0},
+    ]
+
+    only_start = client.json("/api/values", {"key": "service", "start": "2026-07-05"})
+    assert only_start["values"][0] == {"value": "s3_weird", "cost": 7.0}
+
+
+@pytest.mark.parametrize(
+    "params, message",
+    [
+        ({"start": "July"}, "start must be a date like 2026-07-01"),
+        ({"end": "2026-13-01"}, "end must be a date like 2026-07-01"),
+        ({"start": "2026-07-03", "end": "2026-07-02"}, "start must not be after end"),
+    ],
+)
+def test_a_bad_values_date_is_a_400(client, params, message):
+    status, body = client.get(
+        "/api/values", {"key": "service", **params}, headers=client.auth
+    )
+    assert status == 400
+    assert message in body
+
+
 def test_values_search_is_case_insensitive(client):
     for query in ("ec2", "EC2", "Ec2"):
         body = client.json("/api/values", {"key": "service", "q": query})

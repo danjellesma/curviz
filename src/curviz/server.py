@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import datetime as dt
 import json
 import secrets
 from http import HTTPStatus
@@ -50,6 +51,17 @@ def values_limit(raw: str | None) -> int:
         ) from None
 
 
+def values_date(query: dict[str, str], name: str) -> dt.date | None:
+    """An optional `start` or `end` parameter of `/api/values`."""
+    raw = query.get(name)
+    if not raw:
+        return None
+    try:
+        return dt.date.fromisoformat(raw)
+    except ValueError:
+        raise ValueError(f"{name} must be a date like 2026-07-01") from None
+
+
 def api_body(path: str, query: dict[str, str], dataset: Dataset) -> dict | None:
     """The JSON body for one API path, or None when the path is not an API route.
 
@@ -74,6 +86,8 @@ def api_body(path: str, query: dict[str, str], dataset: Dataset) -> dict | None:
             limit=values_limit(query.get("limit")),
             measure=query.get("measure"),
             source=query.get("source", "daily"),
+            start=values_date(query, "start"),
+            end=values_date(query, "end"),
         )
     return None
 

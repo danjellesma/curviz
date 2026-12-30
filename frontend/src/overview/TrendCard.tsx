@@ -220,6 +220,7 @@ export function TrendCard({
         rows,
         rowId: (row) => row.name,
         initialSort: { id: "total", desc: true },
+        totals: true,
         ariaLabel: `${title} by service`,
       }}
       exportTable={exportTable}

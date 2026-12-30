@@ -1204,7 +1204,8 @@ button:disabled {
 }
 
 /* The caret on menu triggers (Chevron.tsx). */
-.chevron {
+.chevron,
+.icon {
   flex: none;
   display: block;
 }
@@ -1440,8 +1441,16 @@ button:disabled {
   list-style: none;
   margin: 0;
   padding: 0;
-  max-height: 260px;
+  /* As many rows as the window has room for under the pinned bar, between 6 and 14. */
+  max-height: clamp(180px, calc(100vh - 360px), 420px);
   overflow: auto;
+}
+
+.filter-values-note {
+  margin: 0 8px;
+  color: var(--muted);
+  font-size: 0.75rem;
+  text-align: right;
 }
 
 .filter-value {
@@ -1608,8 +1617,11 @@ button:disabled {
   color: var(--text);
 }
 
-/* The "Table" view toggle: a small pill, tinted while the table is showing. */
+/* The "Table" view toggle: a small pill, filled and ticked while the table is showing. */
 .card-actions .card-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
   width: auto;
   height: auto;
   padding: 3px 10px;
@@ -1630,8 +1642,8 @@ button:disabled {
 }
 
 .card-actions .card-toggle[aria-pressed="true"] {
-  border-color: var(--series-1);
-  background: var(--hover);
+  border-color: var(--accent);
+  background: var(--accent-soft);
   color: var(--text);
 }
 
@@ -1791,11 +1803,17 @@ button:disabled {
   color: var(--nav-text);
 }
 
-.card-nav .card-actions :is(.card-toggle, .card-export-trigger):hover,
-.card-nav .card-actions .card-toggle[aria-pressed="true"] {
+.card-nav .card-actions :is(.card-toggle, .card-export-trigger):hover {
   border-color: transparent;
   background: var(--nav-hover);
   color: var(--nav-text);
+}
+
+/* Pressed is the inverse of the header, so it cannot be mistaken for the hover tint. */
+.card-nav .card-actions .card-toggle[aria-pressed="true"] {
+  border-color: transparent;
+  background: var(--nav-text);
+  color: var(--nav);
 }
 
 .card-nav .card-body.has-table {
