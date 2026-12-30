@@ -234,7 +234,7 @@ class Dataset:
         sources, self.warnings = remote.discover() if remote else discover(path)
         self._db = duckdb.connect()
         self._idle: list[duckdb.DuckDBPyConnection] = []  # cursors no request is using
-        self._rankings: dict[tuple, list[str]] = {}
+        self._rankings: dict[tuple, tuple[list[str], int]] = {}
         self.file_count = len(sources)
         self.cached = False
         # Where the summary came from: "hit" (a saved cache), "built" (read the files and
@@ -517,14 +517,22 @@ class Dataset:
             raise ValueError(f"{measure} cost is not available: the files lack the columns it needs")
         raise ValueError(f"unknown measure {measure!r}; use one of {', '.join(self.measures)}")
 
-    def _ranking(self, spec: QuerySpec, column: str) -> list[str]:
-        """Every value of the first group key, costliest first.
+    def _ranking(self, spec: QuerySpec, column: str) -> tuple[list[str], int]:
+        """The values of the first group key, costliest first, and how many there are.
 
         A ranking over the whole dataset ignores dates and the selection's filters, so the monthly rollup
         answers it exactly, and it is kept: the same colors and top N are asked for constantly.
+
+        An export can hold a million resources and nothing is colored by one, so for
+        `resource_id` only the `top_n` values are listed, and none without a `top_n`.
         """
+        limit = None
+        if spec.group_by[0] == "resource_id":
+            if spec.top_n is None:
+                return [], 0
+            limit = spec.top_n
         if spec.rank_over != "dataset":
-            return [row[0] for row in self._rows(*build_ranking_sql(spec, column))]
+            return self._ranked(spec, column, limit)
         if spec.source == "daily":
             spec = replace(spec, source="monthly")
         key = (
@@ -534,12 +542,15 @@ class Dataset:
             spec.include_credits,
             spec.include_marketplace,
             spec.rank_filters,
+            limit,
         )
         if key not in self._rankings:
-            self._rankings[key] = [
-                row[0] for row in self._rows(*build_ranking_sql(spec, column))
-            ]
+            self._rankings[key] = self._ranked(spec, column, limit)
         return self._rankings[key]
+
+    def _ranked(self, spec: QuerySpec, column: str, limit: int | None) -> tuple[list[str], int]:
+        rows = self._rows(*build_ranking_sql(spec, column, limit))
+        return [row[0] for row in rows], rows[0][2] if rows else 0
 
     def query(self, spec: QuerySpec) -> dict:
         """Aggregate `daily` or `resource_monthly` as `spec` describes (plan chunk 1.2)."""
@@ -562,7 +573,7 @@ class Dataset:
 
         if monthly_routable(effective, data_min, data_max):
             effective = replace(effective, source="monthly")
-        ranking = self._ranking(effective, column) if spec.group_by else []
+        ranking, found = self._ranking(effective, column) if spec.group_by else ([], 0)
         rows = self._rows(*build_sql(effective, column, ranking))
         total_cost, total_items = self._rows(*build_total_sql(effective, column))[0]
         start = spec.start or data_min
@@ -592,7 +603,7 @@ class Dataset:
             "rows": result_rows,
             "ranking": ranking,
             "total": {"cost": total_cost, "line_items": int(total_items)},
-            "folded": max(0, len(ranking) - spec.top_n) if spec.top_n else 0,
+            "folded": max(0, found - spec.top_n) if spec.top_n else 0,
         }
 
     def values(

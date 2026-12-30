@@ -566,20 +566,28 @@ def build_sql(
     return "with " + ",\n".join(ctes) + "\n" + final, params
 
 
-def build_ranking_sql(spec: QuerySpec, measure_column: str) -> tuple[str, list]:
-    """The full ordered group ranking used for stable colors."""
+def build_ranking_sql(
+    spec: QuerySpec, measure_column: str, limit: int | None = None
+) -> tuple[str, list]:
+    """The ordered group ranking used for stable colors: each value, its cost and how many
+    values there are. `limit` keeps only the first rows; the count still covers them all.
+    """
     if not spec.group_by:
         raise ValueError("ranking needs a group by")
     expression, expression_params = dimension_expression(spec.group_by[0], spec.source)
     clauses, params = _ranking_clauses(spec)
     where = "" if not clauses else " where " + " and ".join(clauses)
     sql = (
-        f"select {expression} as k0, sum({measure_column}) as cost\n"
+        f"select {expression} as k0, sum({measure_column}) as cost, count(*) over () as found\n"
         f"from {TABLES[spec.source]}{where}\n"
         "group by 1\n"
         "order by cost desc, k0"
     )
-    return sql, expression_params + params
+    params = expression_params + params
+    if limit is not None:
+        sql += "\nlimit ?"
+        params.append(limit)
+    return sql, params
 
 
 def build_total_sql(spec: QuerySpec, measure_column: str) -> tuple[str, list]:

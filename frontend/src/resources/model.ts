@@ -313,6 +313,11 @@ export function resourceIds(current: QueryResult | undefined): string[] {
     .map((row) => row.id);
 }
 
+/** How many resources matched the selection: the listed ones and those folded into "Other". */
+export function matchedResources(current: QueryResult | undefined): number {
+  return current ? resourceIds(current).length + current.folded : 0;
+}
+
 /** The table rows from the answers; the follow-up columns fill in as they arrive. */
 export function buildResourceRows(answers: ResourceAnswers): ResourceRow[] {
   const ids = resourceIds(answers.current);

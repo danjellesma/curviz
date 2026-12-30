@@ -492,6 +492,34 @@ def test_rank_filters_scope_the_dataset_ranking_and_nothing_else(tiny):
     assert q(tiny, group_by=("service",))["ranking"] == ["AmazonEC2", "AmazonS3"]
 
 
+@pytest.mark.parametrize("rank_over", ["dataset", "selection"])
+def test_a_resource_ranking_lists_only_the_top_n(tiny, rank_over):
+    # Costs: r6 50, r4 40, r3 30, r2 20, r1 10, r5 -5.
+    top = q(tiny, source="resources", group_by=("resource_id",), top_n=2, rank_over=rank_over)
+    assert top["ranking"] == ["r6", "r4"]
+    assert top["folded"] == 4
+    assert {row[0]: row[1] for row in top["rows"]} == {"r6": 50.0, "r4": 40.0, "Other": 55.0}
+
+    # Another top N is not answered from the cached ranking of the first.
+    wider = q(tiny, source="resources", group_by=("resource_id",), top_n=3, rank_over=rank_over)
+    assert wider["ranking"] == ["r6", "r4", "r3"]
+    assert wider["folded"] == 3
+
+    everything = q(tiny, source="resources", group_by=("resource_id",), rank_over=rank_over)
+    assert everything["ranking"] == [] and everything["folded"] == 0
+    assert len(everything["rows"]) == 6
+
+    # Other keys of the resource table are colored, so they keep the full ranking.
+    by_service = q(tiny, source="resources", group_by=("service",), top_n=1, rank_over=rank_over)
+    assert by_service["ranking"] == ["AmazonEC2", "AmazonS3"]
+
+
+def test_a_resource_ranking_without_a_match_is_empty(tiny):
+    result = q(tiny, source="resources", group_by=("resource_id",), top_n=2,
+               rank_over="selection", filters=(Filter("service", "in", ("nothing",)),))
+    assert result["ranking"] == [] and result["folded"] == 0 and result["rows"] == []
+
+
 # --- credits, marketplace and dates --------------------------------------
 
 

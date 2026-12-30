@@ -108,7 +108,10 @@ export interface QueryResult {
   /** `["period", ...group_by, "cost", "usage_amount", "line_items"]`, minus the absent ones. */
   columns: string[];
   rows: CellValue[][];
-  /** Every group value of `group_by[0]` in dataset rank order, folded ones included. */
+  /**
+   * Every group value of `group_by[0]` in dataset rank order, folded ones included. For
+   * `resource_id` only the `top_n` named ones, since an export can hold a million resources.
+   */
   ranking: string[];
   total: { cost: number; line_items: number };
   /** Group values folded into "Other". */

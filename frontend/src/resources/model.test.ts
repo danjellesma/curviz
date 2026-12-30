@@ -8,6 +8,7 @@ import {
   changeText,
   costBars,
   detailSpecs,
+  matchedResources,
   monthCount,
   monthlyCosts,
   previousMonths,
@@ -151,6 +152,11 @@ describe("rows", () => {
 
   it("drops the folded row and orders by cost", () => {
     expect(resourceIds(current)).toEqual(["b", "a"]);
+  });
+
+  it("counts the listed and the folded resources", () => {
+    expect(matchedResources(current)).toBe(5);
+    expect(matchedResources(undefined)).toBe(0);
   });
 
   it("joins the follow-up answers by id", () => {
