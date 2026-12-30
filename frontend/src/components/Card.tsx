@@ -11,6 +11,7 @@ import {
 import type { CardExportContribution } from "./cardMenu";
 import { CardExportMenu } from "./CardExportMenu";
 import { EmptyState } from "./EmptyState";
+import { CheckIcon } from "./Icons";
 
 /**
  * Registers a node into the card's action slot; returns the unregister function.
@@ -129,6 +130,7 @@ export function Card({
                   aria-controls={bodyId}
                   onClick={() => setShowTable((shown) => !shown)}
                 >
+                  {showTable ? <CheckIcon /> : null}
                   Table
                 </button>
               ) : null}

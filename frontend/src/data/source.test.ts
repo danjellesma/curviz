@@ -109,6 +109,24 @@ describe("HttpDataSource.values", () => {
     expect(request).toContain("key=tag%3ATeam+%26+Cost");
   });
 
+  it("sends the ends of a date range that are set", async () => {
+    const fetch = vi.fn(
+      async (_url: RequestInfo | URL) => new Response('{"values": []}', { status: 200 }),
+    );
+    vi.stubGlobal("fetch", fetch);
+
+    const source = new HttpDataSource("token");
+    await source.values("service", "", 5, "net", "daily", { from: "2026-09-01", to: "2026-11-30" });
+    await source.values("service", "", 5, "net", "daily", { from: "", to: "" });
+
+    const first = new URL(String(fetch.mock.calls[0]?.[0]), "http://127.0.0.1");
+    const second = new URL(String(fetch.mock.calls[1]?.[0]), "http://127.0.0.1");
+    expect(first.searchParams.get("start")).toBe("2026-09-01");
+    expect(first.searchParams.get("end")).toBe("2026-11-30");
+    expect(second.searchParams.has("start")).toBe(false);
+    expect(second.searchParams.has("end")).toBe(false);
+  });
+
   it("sends the source only when it is not the default", async () => {
     const fetch = vi.fn(
       async (_url: RequestInfo | URL) => new Response('{"values": []}', { status: 200 }),

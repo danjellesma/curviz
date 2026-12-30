@@ -8,6 +8,7 @@ import { useEffect, useRef, useState } from "react";
 import type { JSX } from "react";
 
 import { Chevron } from "../components/Chevron";
+import { CheckIcon } from "../components/Icons";
 import { usePopover } from "../components/usePopover";
 import { nextRovingIndex } from "../lib/roving";
 import { RANGE_PRESETS, resolveRange } from "../state/url";
@@ -91,7 +92,7 @@ export function DateRange({ value, onChange, dateMin, dateMax }: DateRangeProps)
                   onClick={() => selectPreset(option)}
                 >
                   <span className="date-range-check" aria-hidden="true">
-                    {selected ? "✓" : ""}
+                    {selected ? <CheckIcon /> : null}
                   </span>
                   {presetLabel(option)}
                 </button>
@@ -102,7 +103,7 @@ export function DateRange({ value, onChange, dateMin, dateMax }: DateRangeProps)
           <div className="date-range-custom">
             <h3 className="date-range-custom-heading">
               <span className="date-range-check" aria-hidden="true">
-                {isCustom ? "✓" : ""}
+                {isCustom ? <CheckIcon /> : null}
               </span>
               Custom
             </h3>

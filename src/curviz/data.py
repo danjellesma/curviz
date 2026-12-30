@@ -25,6 +25,7 @@ from curviz.query import (
     build_sql,
     build_total_sql,
     check_key,
+    date_clauses,
     dimension_expression,
     literal,
     validate_spec,
@@ -378,8 +379,14 @@ class Dataset:
         limit: int = VALUES_LIMIT_DEFAULT,
         measure: str | None = None,
         source: str = "daily",
+        start: dt.date | None = None,
+        end: dt.date | None = None,
     ) -> dict:
         """Distinct values of one dimension or tag key, ranked by cost (chunk 1.3).
+
+        With `start` or `end`, the cost is the one inside those inclusive dates. Every value
+        of the export is still listed, at 0 when it has no cost there, so a picker can offer
+        it. Without them the cost is over the whole export.
 
         `source="resources"` reads `resource_monthly` instead (chunk 5.6), so the Resources
         tab can search resource ids; only its own columns are valid keys then.
@@ -397,6 +404,16 @@ class Dataset:
         measure = measure or self.default_measure
         column = self._measure_column(measure)
         expression, expression_params = dimension_expression(key, source)
+        if start is not None and end is not None and start > end:
+            raise ValueError("start must not be after end")
+        # The whole export is read from the smaller monthly table. A range needs the days.
+        dated, date_params = date_clauses(source, start, end)
+        if dated:
+            table = TABLES[source]
+            amount = f"case when {' and '.join(dated)} then {column} else 0 end"
+        else:
+            table = TABLES["monthly" if source == "daily" else source]
+            amount = column
 
         # `contains` has no wildcards, so `%` and `_` in `q` match themselves; `lower`
         # on both sides makes the match case-insensitive. The name is selected once,
@@ -404,8 +421,7 @@ class Dataset:
         where = "where contains(lower(name), lower(?))\n" if q else ""
         sql = (
             "with found as (\n"
-            f"    select {expression} as name, {column} as amount "
-            f"from {TABLES['monthly' if source == 'daily' else source]}\n"
+            f"    select {expression} as name, {amount} as amount from {table}\n"
             ")\n"
             "select name as value, sum(amount) as cost from found\n"
             f"{where}"
@@ -413,7 +429,7 @@ class Dataset:
             "order by cost desc, value\n"
             "limit ?"
         )
-        params = expression_params + ([q] if q else []) + [limit + 1]
+        params = expression_params + date_params + ([q] if q else []) + [limit + 1]
         rows = self._rows(sql, params)
         return {
             "key": key,

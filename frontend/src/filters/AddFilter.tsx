@@ -20,7 +20,9 @@ import type { FilterOp, GroupKey, Meta } from "../data/source";
 import { formatCount } from "../lib/format";
 import { nextRovingIndex } from "../lib/roving";
 import { dimensionValueLabel, dimensionValueTitle } from "../overview/labels";
+import { useViewState } from "../state/context";
 import type { FilterClause } from "../state/url";
+import { rangeLabel } from "./dateRange";
 import { useDebouncedValue } from "./debounce";
 import { filterDimensionOptions, mergeSelected } from "./filterLabels";
 import { ValueChecklist } from "./ValueChecklist";
@@ -38,6 +40,7 @@ export function AddFilter({ meta, editRequest, onApply }: AddFilterProps): JSX.E
   const [selected, setSelected] = useState<string[]>([]);
   const [query, setQuery] = useState("");
   const debouncedQuery = useDebouncedValue(query);
+  const { state } = useViewState();
 
   const firstDimensionRef = useRef<HTMLButtonElement>(null);
   const opRefs = useRef<Array<HTMLButtonElement | null>>([null, null]);
@@ -204,6 +207,7 @@ export function AddFilter({ meta, editRequest, onApply }: AddFilterProps): JSX.E
                 loading={loading}
                 error={values.error}
                 emptyText="No values match."
+                note={`Cost in ${rangeLabel(state.range, meta.date_min, meta.date_max)}, before filters`}
                 more={values.data?.more ?? false}
                 labelFor={(value) => dimensionValueLabel(key, value, meta.account_names)}
                 titleFor={(value) => dimensionValueTitle(key, value, meta.account_names)}

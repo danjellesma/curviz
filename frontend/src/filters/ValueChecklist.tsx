@@ -16,6 +16,8 @@ export interface ValueChecklistProps {
   error: Error | null;
   /** The line shown when nothing matches the search. */
   emptyText: string;
+  /** What the costs cover, shown above the rows. */
+  note?: string;
   /** True when the server left out values that match. */
   more: boolean;
   /** How a value reads, when that is not the value itself. */
@@ -32,6 +34,7 @@ export function ValueChecklist({
   loading,
   error,
   emptyText,
+  note,
   more,
   labelFor = (value) => value,
   titleFor,
@@ -42,7 +45,9 @@ export function ValueChecklist({
       {message !== null ? (
         <p className="filter-empty">{message}</p>
       ) : (
-        <ul className="filter-values">
+        <>
+          {note ? <p className="filter-values-note">{note}</p> : null}
+          <ul className="filter-values">
           {rows.map((row) => (
             <li key={row.value}>
               <label className="filter-value">
@@ -58,7 +63,8 @@ export function ValueChecklist({
               </label>
             </li>
           ))}
-        </ul>
+          </ul>
+        </>
       )}
 
       {more ? (
