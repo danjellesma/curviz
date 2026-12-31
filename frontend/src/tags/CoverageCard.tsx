@@ -1,5 +1,5 @@
 /**
- * The tag coverage card (plan chunk 5.5): how much of the selected spend carries the
+ * The tag coverage card: how much of the selected spend carries the
  * selected tag key, as one stacked bar (tagged / untagged), and the same numbers for every
  * tag key behind the Card's "Table" toggle. Clicking a table row selects that key.
  *

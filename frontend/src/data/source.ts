@@ -22,11 +22,11 @@ export interface Meta {
   warnings: string[];
   tag_keys: string[];
   measures: string[];
-  // Plan chunk 1.1 fields. A live `/api/meta` always sends them; they stay optional so
+  // A live `/api/meta` always sends the fields below; they stay optional so
   // fixtures can build a Meta without them.
   cached?: boolean;
   /**
-   * Where the summary came from (plan chunk 3.5): a saved cache (`hit`), the Parquet
+   * Where the summary came from: a saved cache (`hit`), the Parquet
    * files with a cache written for next time (`built`), or the files with no cache
    * (`miss`). Absent from older responses.
    */
@@ -41,7 +41,7 @@ export interface Meta {
   /** Column groups present in the export, e.g. `service`, `tags`, `resources`. */
   has?: string[];
   /**
-   * Commitment kinds with rows in the export (plan chunk 6.1); empty when it has no
+   * Commitment kinds with rows in the export; empty when it has no
    * Savings Plan or reservation columns, in which case `has` lacks `commitments`.
    */
   commitment_kinds?: CommitmentKind[];
@@ -98,7 +98,7 @@ export interface QuerySpec {
  */
 export type CellValue = string | number;
 
-/** The body of `/api/query`, built by `Dataset.query` (plan chunk 1.2). */
+/** The body of `/api/query`, built by `Dataset.query`. */
 export interface QueryResult {
   measure: string;
   currency: string;
@@ -129,7 +129,7 @@ export interface ValuesRange {
   to: string;
 }
 
-/** The body of `/api/values` (plan chunk 1.3). */
+/** The body of `/api/values`. */
 export interface ValuesResult {
   key: GroupKey;
   /** At most `limit` values, ranked by cost. */
@@ -169,7 +169,7 @@ export interface CommitmentCoverage {
   coverage: number | null;
 }
 
-/** The body of `/api/commitments`, built by `Dataset.commitments` (plan chunk 6.1). */
+/** The body of `/api/commitments`, built by `Dataset.commitments`. */
 export interface CommitmentsResult {
   currency: string;
   start: string | null;
@@ -219,7 +219,7 @@ export interface DiscountChargeType {
   net_amortized: number;
 }
 
-/** The body of `/api/discounts`, built by `Dataset.discounts` (plan chunk 6.2). */
+/** The body of `/api/discounts`, built by `Dataset.discounts`. */
 export interface DiscountsResult {
   currency: string;
   start: string | null;
@@ -275,7 +275,7 @@ export class HttpDataSource implements DataSource {
     );
   }
 
-  /** Savings Plan and reservation utilization, coverage and savings (plan chunk 6.1). */
+  /** Savings Plan and reservation utilization, coverage and savings. */
   commitments(spec: QuerySpec): Promise<CommitmentsResult> {
     return this.get<CommitmentsResult>(
       "/api/commitments",
@@ -283,7 +283,7 @@ export class HttpDataSource implements DataSource {
     );
   }
 
-  /** The waterfall from public on-demand cost to net amortized cost (plan chunk 6.2). */
+  /** The waterfall from public on-demand cost to net amortized cost. */
   discounts(spec: QuerySpec): Promise<DiscountsResult> {
     return this.get<DiscountsResult>(
       "/api/discounts",

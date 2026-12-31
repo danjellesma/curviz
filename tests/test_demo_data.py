@@ -1,4 +1,4 @@
-"""The demo export that ``curviz.demo`` writes (plan chunk 0.1)."""
+"""The demo export that ``curviz.demo`` writes."""
 
 import datetime as dt
 import json
@@ -9,7 +9,7 @@ import duckdb
 from curviz.query import Filter, QuerySpec
 from report import report
 
-# The layout the plan asks for: 13 billing periods ending November 2026.
+# 13 billing periods ending November 2026.
 FIRST_DAY = dt.date(2025, 11, 1)
 LAST_DAY = dt.date(2026, 11, 30)
 FIRST_PERIOD = "2025-11"
@@ -30,9 +30,9 @@ LINE_ITEM_TYPES = {
     "SavingsPlanNegation",
 }
 
-# Every column a later chunk reads: the dimensions of 1.1, the resource table
-# and the commitment summary of 6.1.
-LATER_COLUMNS = {
+# Every column curviz reads beyond the basic cost columns: extra dimensions, the resource
+# table and the commitment summary.
+EXTRA_COLUMNS = {
     "line_item_usage_account_name",
     "bill_payer_account_id",
     "line_item_usage_type",
@@ -213,7 +213,7 @@ def test_commitment_rows_carry_the_formula_columns(demo_export):
 # --- dimensions, tags and resources ---------------------------------------
 
 
-def test_dimensions_have_the_shapes_later_chunks_expect(demo_dataset):
+def test_dimensions_have_the_expected_shapes(demo_dataset):
     counts = {d["key"]: d["count"] for d in demo_dataset.meta()["dimensions"]}
     assert counts["service"] == 15
     assert counts["account"] == 6
@@ -305,9 +305,9 @@ def test_resource_ids_are_populated_and_reused(demo_export):
     assert rows > 100_000, "resource lines are the bulk of the export"
 
 
-def test_columns_needed_by_later_chunks_exist(demo_export):
-    missing = LATER_COLUMNS - _columns(demo_export.path)
-    assert not missing, f"missing columns for chunks 1.1 and 6.1: {sorted(missing)}"
+def test_every_column_curviz_reads_exists(demo_export):
+    missing = EXTRA_COLUMNS - _columns(demo_export.path)
+    assert not missing, f"missing columns: {sorted(missing)}"
 
 
 def test_values_span_a_cent_to_a_million(demo_export):

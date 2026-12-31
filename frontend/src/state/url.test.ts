@@ -157,7 +157,7 @@ describe("decodeState defaults", () => {
     }
   });
 
-  it("reads the example URL from the plan", () => {
+  it("reads a URL that sets most of the parameters", () => {
     const state = decodeState(
       "tab=explorer&from=2026-07-01&to=2026-09-30&m=net_amortized" +
         "&f=service~in~AmazonEC2,AmazonS3&f=tag:team~not_in~(untagged)" +

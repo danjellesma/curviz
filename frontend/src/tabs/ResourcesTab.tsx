@@ -1,5 +1,5 @@
 /**
- * The Resources tab (plan chunk 5.6): the costliest individual resources, with a search
+ * The Resources tab: the costliest individual resources, with a search
  * box, the change against the previous months and a sparkline per row.
  *
  * `resources/model.ts` decides every request. `current` is the only one that can be sent at

@@ -43,7 +43,7 @@ VALUES_LIMIT = (1, 200)
 
 
 def monthly_routable(spec: QuerySpec, data_min: dt.date | None, data_max: dt.date | None) -> bool:
-    """Whether the monthly rollup answers `spec` exactly as `daily` would (chunk 8.1).
+    """Whether the monthly rollup answers `spec` exactly as `daily` would.
 
     Only months can be read from the rollup, so the range must start on the first of a month
     (or at the first day of the data) and end on the last of a month (or at the last day of
@@ -319,7 +319,7 @@ class Dataset:
         return [row[0] for row in rows], rows[0][2] if rows else 0
 
     def query(self, spec: QuerySpec) -> dict:
-        """Aggregate `daily` or `resource_monthly` as `spec` describes (plan chunk 1.2)."""
+        """Aggregate `daily` or `resource_monthly` as `spec` describes."""
         validate_spec(spec, self.has, self.measures)
         measure = spec.measure or self.default_measure
         column = self._measure_column(measure)
@@ -382,13 +382,13 @@ class Dataset:
         start: dt.date | None = None,
         end: dt.date | None = None,
     ) -> dict:
-        """Distinct values of one dimension or tag key, ranked by cost (chunk 1.3).
+        """Distinct values of one dimension or tag key, ranked by cost.
 
         With `start` or `end`, the cost is the one inside those inclusive dates. Every value
         of the export is still listed, at 0 when it has no cost there, so a picker can offer
         it. Without them the cost is over the whole export.
 
-        `source="resources"` reads `resource_monthly` instead (chunk 5.6), so the Resources
+        `source="resources"` reads `resource_monthly` instead, so the Resources
         tab can search resource ids; only its own columns are valid keys then.
 
         `q` is matched as a case-insensitive substring; it is a bound parameter, so
@@ -439,7 +439,7 @@ class Dataset:
 
     def discounts(self, spec: QuerySpec) -> dict:
         """The waterfall from public on-demand to net amortized cost, and the per-charge-type
-        figures behind it (chunk 6.2). Uses the full selection of `spec` except its measure:
+        figures behind it. Uses the full selection of `spec` except its measure:
         the waterfall is always on net amortized cost. Formulas: see `curviz.discounts`."""
         validate_spec(spec, self.has, self.measures)
         if "public_on_demand_cost" not in self.has:
@@ -462,7 +462,7 @@ class Dataset:
         }
 
     def commitments(self, spec: QuerySpec) -> dict:
-        """Utilization, coverage and savings of Savings Plans and reservations (chunk 6.1).
+        """Utilization, coverage and savings of Savings Plans and reservations.
 
         Uses the date range and the service, account and region filters of `spec`; any other
         filter key is listed under `filters_ignored`. `granularity` sets the period of

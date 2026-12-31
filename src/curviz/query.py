@@ -54,7 +54,7 @@ RESOURCE_COLUMNS: dict[str, str] = {
 }
 
 # "monthly" is internal (never a request's `source`): `Dataset.query` routes a query there
-# when the monthly rollup of `daily` gives the same answer (chunk 8.1).
+# when the monthly rollup of `daily` gives the same answer.
 TABLES = {"daily": "daily", "monthly": "monthly", "resources": "resource_monthly"}
 TIME_COLUMNS = {"daily": "day", "monthly": "month", "resources": "month"}
 # The sources that have the columns of `daily` (dimensions, tags, usage amount, toggles).

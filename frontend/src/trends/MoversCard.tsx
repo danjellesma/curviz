@@ -1,5 +1,5 @@
 /**
- * The Trends movers card (plan chunk 5.2): the ten biggest absolute changes in one
+ * The Trends movers card: the ten biggest absolute changes in one
  * dimension against the previous period or the same period last year, as a diverging bar
  * (increases `--div-up`, decreases `--div-down`), and every change behind the Card's "Table"
  * toggle with its previous and current cost, change and change %, "New" and "Gone" named in

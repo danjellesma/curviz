@@ -1,5 +1,5 @@
 /**
- * The tag-coverage bar (plan chunk 5.5, §4.3): one horizontal stacked bar split into
+ * The tag-coverage bar (§4.3): one horizontal stacked bar split into
  * tagged and untagged spend, each segment labelled with its compact value and share.
  *
  * Pure like the other builders. Tagged wears series slot 1 and untagged the neutral

@@ -1,5 +1,5 @@
 /**
- * The Commitments tab (plan chunk 6.3): how well Savings Plans and reservations are used
+ * The Commitments tab: how well Savings Plans and reservations are used
  * and how much of the eligible on-demand spend they cover.
  *
  * KPI tiles (utilization, coverage, savings), utilization over time per kind, coverage by

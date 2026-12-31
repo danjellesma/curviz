@@ -1,8 +1,8 @@
 /**
- * Display labels the Overview cards add on top of the raw group values (plan chunk 3.2).
+ * Display labels the Overview cards add on top of the raw group values.
  *
  * Account values are ids in the `daily` table; `Meta.account_names` maps them to the
- * names the export carries, and §3.2's picker convention is "name (id)". An id without a
+ * names the export carries, and both show as "name (id)". An id without a
  * name stays as it is, and a name equal to the id is not repeated.
  *
  * This module is the one central dimension-label hook: every pure layer that renders a

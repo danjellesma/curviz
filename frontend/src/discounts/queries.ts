@@ -1,5 +1,5 @@
 /**
- * React Query access for the Discounts tab (plan chunk 6.2).
+ * React Query access for the Discounts tab.
  *
  * The waterfall is always on net amortized cost, so the measure is left out of the spec: it
  * would only make a measure switch refetch an answer that cannot change. Everything else of

@@ -1,5 +1,5 @@
 /**
- * The calendar heatmap (plan chunk 5.3, §4.3): daily cost as week columns by weekday rows.
+ * The calendar heatmap (§4.3): daily cost as week columns by weekday rows.
  *
  * Pure, like the other option builders. `buildCalendarModel` lays the days of a span out on
  * the grid (Monday first); days outside the data are simply not cells, so they stay empty.

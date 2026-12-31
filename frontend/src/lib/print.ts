@@ -1,5 +1,5 @@
 /**
- * Print / save as PDF (plan chunk 4.3, §4.6).
+ * Print / save as PDF (§4.6).
  *
  * A printed page is light, one column wide and starts from the same view the screen shows.
  * `beginPrint` puts the page into that state (light palette, the `is-printing` layout class,

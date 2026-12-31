@@ -1,5 +1,5 @@
 /**
- * The `/api/query` specs the Tags tab issues (plan chunk 5.5, §4.5).
+ * The `/api/query` specs the Tags tab issues (§4.5).
  *
  * | spec | group by | why |
  * |---|---|---|

@@ -89,7 +89,7 @@ export interface ChartProps {
   /** Receives the series that are switched off after a click in the legend. */
   onLegendChange?: (hidden: string[]) => void;
   height?: ChartHeight;
-  /** Holds the last render at 50% opacity while the next one loads (§3.2). */
+  /** Holds the last render at 50% opacity while the next one loads. */
   dimmed?: boolean;
   tooltip?: ChartTooltipContext;
 }

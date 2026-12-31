@@ -1,5 +1,5 @@
 /**
- * React Query hooks over the data source (plan chunk 2.2, §4.5).
+ * React Query hooks over the data source (§4.5).
  *
  * The cache is the app's only store of server data; components read it through these
  * hooks and never call `fetch` themselves. Two rules shape the keys:
@@ -14,10 +14,9 @@
  *   always a deliberate new query, and an error is local and deterministic.
  *
  * `placeholderData: keepPreviousData` keeps the previous result visible while the next
- * key loads. That is what the header's "Updating…" state and §3.2's "cards keep their
- * previous render at 50% opacity" need: a new filter paints the old cards, not a
- * skeleton. It is set per query here as well as in the client defaults so the behaviour
- * does not depend on the client being configured.
+ * key loads. The header's "Updating…" state and the dimmed cards need that: a new filter
+ * paints the old cards at 50% opacity, not a skeleton. It is set per query here as well as
+ * in the client defaults so the behaviour does not depend on the client being configured.
  *
  * No JSX in this module: it is imported by `ViewStateProvider` (which needs `useMeta`
  * before any of the page renders) and by Node tests.

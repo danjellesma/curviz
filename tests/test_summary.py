@@ -1,4 +1,4 @@
-"""The wider summary table of plan chunk 1.1: extra dimensions, summed columns, resources."""
+"""The summary tables: extra dimensions, summed columns, resources."""
 
 import json
 import os
@@ -15,8 +15,8 @@ from report import report
 
 FIXTURE = Path(__file__).parent / "fixtures" / "solo"
 
-# The dimensions chunk 1.1 adds to `daily`, and the summed columns next to the measures.
-NEW_DIMENSIONS = {
+# Dimensions of `daily` beyond the basic ones, and the summed columns next to the measures.
+EXTRA_DIMENSIONS = {
     "account_name",
     "payer_account",
     "usage_type",
@@ -92,12 +92,12 @@ from resource_monthly group by all order by all
 # --- the columns the demo data must carry --------------------------------
 
 
-def test_demo_data_has_every_new_column(demo_dataset):
-    assert NEW_DIMENSIONS <= demo_dataset.has
+def test_demo_data_has_every_extra_column(demo_dataset):
+    assert EXTRA_DIMENSIONS <= demo_dataset.has
     assert SUMMED | {"resources"} <= demo_dataset.has
 
     daily = {row[0] for row in demo_dataset._rows("describe daily")}
-    assert NEW_DIMENSIONS | SUMMED <= daily
+    assert EXTRA_DIMENSIONS | SUMMED <= daily
 
     monthly = {row[0] for row in demo_dataset._rows("describe resource_monthly")}
     assert {"month", "resource_id", "service", "account", "region", "usage_type", "line_items"} <= monthly

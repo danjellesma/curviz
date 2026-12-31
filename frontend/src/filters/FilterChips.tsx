@@ -1,5 +1,5 @@
 /**
- * One chip per active filter clause (plan chunk 2.5, §3.2).
+ * One chip per active filter clause.
  *
  * Each chip is two sibling buttons — the label opens the clause for editing, the cross
  * removes it — because a button inside a button is invalid. The text and its untruncated

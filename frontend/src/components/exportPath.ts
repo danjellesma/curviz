@@ -1,5 +1,5 @@
 /**
- * The tab and date span an export belongs to (plan chunk 4.1, §4.6).
+ * The tab and date span an export belongs to (§4.6).
  *
  * Every download name starts with the tab and ends with the range the card shows, so two
  * files from the same card never collide. The tab and range come from the view state, so

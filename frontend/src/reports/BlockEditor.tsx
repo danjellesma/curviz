@@ -1,5 +1,5 @@
 /**
- * One block's editor row (plan chunk 7.2): its kind, order, up/down/remove controls, an
+ * One block's editor row: its kind, order, up/down/remove controls, an
  * optional title and the settings the source tab offers. Every settings change runs
  * through `withBlockSettings` (normalised per block kind) and back to `ReportEditor`,
  * which applies it with `touch` + `upsertReport`.

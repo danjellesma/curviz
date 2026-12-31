@@ -1,5 +1,5 @@
 /**
- * The Breakdown tab's decisions (plan chunk 5.1, §3.1, §3.3): which dimensions are the
+ * The Breakdown tab's decisions: which dimensions are the
  * levels, what a drill path means, and the one `/api/query` the tab issues.
  *
  * Pure, so the node Vitest suite covers the rules; the components only render and dispatch.

@@ -1,6 +1,6 @@
 /**
- * The Trends tab (plan chunks 5.2 and 5.3): what changed against an earlier period, and
- * how daily cost lays out over the calendar. The movers card and the daily cost calendar
+ * The Trends tab: what changed against an earlier period, and how daily cost lays out over
+ * the calendar. The movers card and the daily cost calendar
  * are the two cards under the controls.
  *
  * Composition only: `trends/specs.ts` decides the requests, `trends/movers.ts` and

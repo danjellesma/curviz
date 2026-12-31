@@ -1,5 +1,5 @@
 /**
- * The Breakdown tab's controls (plan chunk 5.1): the level selects and the drill breadcrumb.
+ * The Breakdown tab's controls: the level selects and the drill breadcrumb.
  *
  * Level 1 and level 2 are always offered; level 3 appears once a drill has made level 2 the
  * top level. The options are the group-by menu's (`levelOptions`), and picking a key a

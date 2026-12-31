@@ -1,5 +1,5 @@
 /**
- * The Breakdown card (plan chunk 5.1): a treemap of the shown levels, a note for spend a
+ * The Breakdown card: a treemap of the shown levels, a note for spend a
  * tile cannot hold, and the same rows with a share behind the Card's "Table" toggle.
  *
  * Thin by design: `breakdown/plan.ts` shapes the rows, `charts/treemap.ts` builds the tile

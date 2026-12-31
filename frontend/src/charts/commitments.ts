@@ -1,5 +1,5 @@
 /**
- * Option builders for the Commitments tab (plan chunk 6.3, §4.3, §4.4).
+ * Option builders for the Commitments tab (§4.3, §4.4).
  *
  * Pure, like the other builders in this folder: colors, labels and numbers come in through
  * the input. Both charts use a 0-100% value axis (a ratio is not money, so the money axis

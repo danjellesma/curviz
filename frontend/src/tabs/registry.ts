@@ -1,9 +1,8 @@
 /**
- * The tab registry (plan chunk 2.3, §3.1).
+ * The tab registry.
  *
- * One entry per tab the shell can show. Only the tabs that exist are listed: a chunk
- * appends its tab here when it lands, and `availability.ts` decides from `Meta` whether
- * each one can be shown, so a URL never renders a tab the data cannot fill.
+ * One entry per tab the shell can show. `availability.ts` decides from `Meta` whether each
+ * one can be shown, so a URL never renders a tab the data cannot fill.
  *
  * The component receives `TabProps`. A tab that does not need every field declares only
  * what it reads: a component taking fewer props is assignable to `ComponentType<TabProps>`.
@@ -26,7 +25,7 @@ import { TrendsTab } from "./TrendsTab";
 
 /**
  * What a tab needs before it means anything. Everything here is a column group of the
- * export (§3.1: "a tab is hidden when its required columns are missing"):
+ * export, and a tab is hidden when one it requires is missing:
  *
  * - the dimensions, probed through `Meta.has`;
  * - `tags` and `usage_type`, column groups of `daily`;
@@ -50,7 +49,7 @@ export interface TabProps {
 
 export interface TabDefinition {
   id: TabId;
-  /** The tab bar label (§3.1). */
+  /** The tab bar label. */
   label: string;
   requires: TabRequirement[];
   component: ComponentType<TabProps>;
@@ -87,7 +86,7 @@ export function groupStarts(ids: readonly TabId[]): boolean[] {
   return ids.map((id, index) => index > 0 && TAB_GROUPS[id] !== TAB_GROUPS[ids[index - 1]]);
 }
 
-/** In tab-bar order (§3.1). Tabs are appended here as their chunks land. */
+/** In tab-bar order. */
 export const tabs: TabDefinition[] = [
   {
     id: "overview",
@@ -97,7 +96,7 @@ export const tabs: TabDefinition[] = [
   },
   {
     // Group by "None (total)" is always offered, so nothing about the export is required
-    // beyond what every tab needs (§3.1, chunk 3.3).
+    // beyond what every tab needs.
     id: "explorer",
     label: "Explorer",
     requires: [],
@@ -105,14 +104,14 @@ export const tabs: TabDefinition[] = [
   },
   {
     // The defaults (service, then usage type) fall back to the first available dimensions,
-    // so nothing beyond the always-present dimensions is required (chunk 5.1).
+    // so nothing beyond the always-present dimensions is required.
     id: "breakdown",
     label: "Breakdown",
     requires: [],
     component: BreakdownTab,
   },
   {
-    // Movers and the calendar need nothing beyond the daily table every tab has (§3.1).
+    // Movers and the calendar need nothing beyond the daily table every tab has.
     id: "trends",
     label: "Trends",
     requires: [],
@@ -138,22 +137,21 @@ export const tabs: TabDefinition[] = [
     component: ComputeTab,
   },
   {
-    // The waterfall starts at public on-demand cost and splits by charge type (§6.2).
+    // The waterfall starts at public on-demand cost and splits by charge type.
     id: "discounts",
     label: "Discounts",
     requires: ["public_on_demand_cost", "charge_type"],
     component: DiscountsTab,
   },
   {
-    // After Tags: the plan's bar puts Commitments before Reports and Data (§3.1). The tab is
-    // hidden unless the export has Savings Plan or reservation columns and rows (chunk 6.1).
+    // Hidden unless the export has Savings Plan or reservation columns and rows.
     id: "commitments",
     label: "Commitments",
     requires: ["commitments"],
     component: CommitmentsTab,
   },
   {
-    // Saved report definitions (plan chunk 7.2): needs nothing beyond the daily table, and
+    // Saved report definitions: needs nothing beyond the daily table, and
     // blocks whose source tab is hidden for this export show their own empty states.
     id: "reports",
     label: "Reports",

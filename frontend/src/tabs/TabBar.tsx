@@ -1,5 +1,5 @@
 /**
- * The tab bar (plan chunk 2.3, WAI-ARIA tabs pattern).
+ * The tab bar (WAI-ARIA tabs pattern).
  *
  * A pure roster: it renders the tabs it is given and reports the one the user picked.
  * The same mechanism drives the keyboard — `nextRovingIndex` decides where a key goes, and
@@ -17,7 +17,7 @@ import { groupStarts } from "./registry";
 import type { TabDefinition } from "./registry";
 
 export interface TabBarProps {
-  /** The tabs to show, in order (§3.1). */
+  /** The tabs to show, in order. */
   tabs: readonly TabDefinition[];
   active: TabId;
   onSelect: (id: TabId) => void;

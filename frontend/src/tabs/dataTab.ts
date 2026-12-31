@@ -1,5 +1,5 @@
 /**
- * Pure helpers behind the Data tab (plan chunk 3.5, §4.1).
+ * Pure helpers behind the Data tab (§4.1).
  *
  * Everything the tab shows that is more than markup lives here, so the component stays
  * thin: the export facts (files, date span, currency, cache), the measure list with the

@@ -1,5 +1,5 @@
 /**
- * The commitment table (plan chunk 6.3): one row per Savings Plan or reservation ARN,
+ * The commitment table: one row per Savings Plan or reservation ARN,
  * largest commitment first. ARNs are middle-truncated with the full text in the title.
  */
 import { useMemo, type ReactElement } from "react";

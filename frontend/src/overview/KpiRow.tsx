@@ -1,6 +1,7 @@
 /**
- * The KPI row of a report (plan chunk 3.2; `OverviewLead` shows the same numbers on the Overview tab): total for the range with its delta, average per
- * day, the conditional run-rate forecast and the count of services with spend.
+ * The KPI row of a report: total for the range with its delta, average per day, the
+ * conditional run-rate forecast and the count of services with spend. `OverviewLead` shows
+ * the same numbers on the Overview tab.
  *
  * The numbers are computed by `overview/kpi.ts`; this component only formats them. The
  * count is a plain tile rather than a `StatTile` because `StatTile` formats its value as

@@ -1,4 +1,4 @@
-"""The cost waterfall from public on-demand cost to net amortized cost (chunk 6.2).
+"""The cost waterfall from public on-demand cost to net amortized cost.
 
 Everything is read from `daily`, per charge type, so the Discounts tab needs no table of
 its own. The steps are defined on the net amortized measure, the one the waterfall ends

@@ -1,5 +1,5 @@
 /**
- * The top movers card (plan chunk 3.2, §4.3, §4.2): the five biggest increases and the
+ * The top movers card (§4.3, §4.2): the five biggest increases and the
  * five biggest decreases by service against the previous equal-length period, as one
  * diverging horizontal bar — increases in `--div-up`, decreases in `--div-down`.
  *
@@ -25,7 +25,7 @@ import type { Mover } from "./rankings";
 import { clickedValue, isFilterableValue, orderedMovers, selectMovers } from "./rankings";
 import { buildOverviewQueries } from "./specs";
 
-/** Increases and decreases shown, each (§3.2: five of each). */
+/** Increases and decreases shown, each. */
 const MOVERS_EACH = 5;
 
 export interface MoversCardProps {
@@ -69,7 +69,7 @@ export function MoversCard({ meta, interactive = false }: MoversCardProps): Reac
   }, [moves, currency, theme]);
 
   // The card is one grid column wide, so the table carries exactly what the chart shows:
-  // the change per service. The Trends tab (chunk 5.2) has the previous/current table.
+  // the change per service. The Trends tab has the previous/current table.
   const columns = useMemo<DataTableColumn<Mover>[]>(
     () => [
       {

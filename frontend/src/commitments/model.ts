@@ -1,8 +1,8 @@
 /**
- * Pure helpers behind the Commitments tab (plan chunk 6.3, §4.5): the request, and the
+ * Pure helpers behind the Commitments tab (§4.5): the request, and the
  * `/api/commitments` result reshaped for the charts and the table.
  *
- * The endpoint (chunk 6.1) honours the date range, the granularity and the service,
+ * The endpoint honours the date range, the granularity and the service,
  * account and region filters, and names every other filter it left out in `filters_ignored`.
  * The spec built here drops the measure and the credit and marketplace toggles for the same
  * reason: they change nothing the endpoint computes, so they must not change the cache key.

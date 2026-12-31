@@ -1,5 +1,5 @@
 /**
- * Chart PNG export (plan chunk 4.2, §4.6).
+ * Chart PNG export (§4.6).
  *
  * The chart's own canvas has no title, so the export is composited onto a taller canvas with a
  * 56 px header band: the card title, then one subtitle line (measure, range, filters). The

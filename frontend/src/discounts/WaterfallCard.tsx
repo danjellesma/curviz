@@ -1,5 +1,5 @@
 /**
- * The waterfall card (plan chunk 6.2): public on-demand cost down to net amortized cost, with
+ * The waterfall card: public on-demand cost down to net amortized cost, with
  * a table of every step behind the "Table" toggle. `discounts/waterfall.ts` walks the steps,
  * `charts/waterfall.ts` draws them.
  */

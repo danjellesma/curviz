@@ -1,5 +1,5 @@
 /**
- * File downloads without a server (plan chunk 4.1, §4.6).
+ * File downloads without a server (§4.6).
  *
  * `URL.createObjectURL` plus a temporary `<a download>` click is allowed by the CSP
  * (`default-src 'self'`) where a `data:` URL would not be. The object URL is revoked once

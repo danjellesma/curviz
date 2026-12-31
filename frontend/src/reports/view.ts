@@ -1,5 +1,5 @@
 /**
- * Pure helpers for the Reports tab (plan chunk 7.2): how a report block maps onto the
+ * Pure helpers for the Reports tab: how a report block maps onto the
  * ordinary tab `ViewState`, how titles and notes are rendered, how the scope line reads,
  * and the small immutable edits the editor makes.
  *

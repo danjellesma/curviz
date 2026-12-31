@@ -1,5 +1,5 @@
 /**
- * The "+ Filter" button and its two-step popover (plan chunk 2.5, §3.2).
+ * The "+ Filter" button and its two-step popover.
  *
  * Step one picks a dimension (or tag key) from `filterDimensionOptions`; step two is the
  * searchable value list from `/api/values`, ranked by cost, with an Include/Exclude

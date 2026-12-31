@@ -1,5 +1,5 @@
 /**
- * The view-state reducer: pure transitions over `ViewState` (plan chunk 2.2).
+ * The view-state reducer: pure transitions over `ViewState`.
  *
  * It lives apart from `ViewStateProvider` so every transition is testable without React:
  * actions go in, a state comes out, and nothing here reads `location`, writes history or

@@ -1,5 +1,5 @@
 /**
- * The header's "Export" menu (plan chunk 4.3, §3.2): print the tab, or download every table
+ * The header's "Export" menu: print the tab, or download every table
  * on screen as CSV. `useMenu` makes it a WAI-ARIA menu button.
  */
 import { useState, type ReactElement } from "react";

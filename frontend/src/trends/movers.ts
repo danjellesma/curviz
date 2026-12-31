@@ -1,5 +1,5 @@
 /**
- * The Trends tab's movers maths (plan chunk 5.2): which period a range is compared with,
+ * The Trends tab's movers maths: which period a range is compared with,
  * whether the export covers it, and the biggest absolute changes with their "New" and
  * "Gone" status.
  *

@@ -1,9 +1,9 @@
 /**
- * The Explorer's controls row (plan chunk 3.3): Group by, Granularity and Chart.
+ * The Explorer's controls row: Group by, Granularity and Chart.
  *
- * One row of three labelled selects per §3.2 ("per-tab controls sit at the top of that
- * tab's content"). Every choice and label comes from `explorer/controls.ts`; this file
- * only renders the dropdowns and reports the picked value.
+ * One row of three labelled selects at the top of the tab's content. Every choice and label
+ * comes from `explorer/controls.ts`; this file only renders the dropdowns and reports the
+ * picked value.
  *
  * Granularity shows the *effective* bucket (the tab passes the resolved day/week/month),
  * so a range that computed "month" from `auto` reads Month. Every pick is an explicit

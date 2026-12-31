@@ -1,11 +1,11 @@
 /**
- * The one `/api/query` the Explorer tab issues (plan chunk 3.3, §4.5).
+ * The one `/api/query` the Explorer tab issues (§4.5).
  *
  * Pure: the view state and `Meta` go in, the plan the tab renders from comes out. The
  * tab then hands `partial` to `useCostQuery`, which merges the global range, measure,
  * filters and toggles, so this module never repeats the header's decisions.
  *
- * Two shapes:
+ * Two shapes for the chart:
  *
  * - grouped: `group_by: [key]`, `top_n: 8`, `rank_over: "dataset"`. The server folds the
  *   rest of the group's values into "Other" and ranks over the whole export, so colors
@@ -18,7 +18,7 @@
  * the range is the resolved calendar span: the plan is also what the subtitle and the
  * dataZoom rule read, so they cannot disagree with the request.
  *
- * A third shape feeds the pivot table below the chart (chunk 3.4): the same bucket and
+ * A third shape feeds the pivot table below the chart: the same bucket and
  * group key as the chart, but **without** `top_n`/`rank_over`, so the server returns every
  * group value instead of folding the tail into "Other". An ungrouped view has no second
  * request to make — `pivot` is then the chart's own spec, and React Query serves both
@@ -37,7 +37,7 @@ export interface ExplorerPlan {
   /** Per-tab fields `useCostQuery` merges into the global spec. */
   partial: QuerySpec;
   /**
-   * The pivot table's spec (chunk 3.4): the same bucket and group key, every value, no
+   * The pivot table's spec: the same bucket and group key, every value, no
    * `top_n`/`rank_over`. Equal to `partial` when nothing is grouped.
    */
   pivot: QuerySpec;

@@ -1,5 +1,5 @@
 /**
- * Pure helpers that turn a `QueryResult` into what charts and tables need (plan chunk 1.5).
+ * Pure helpers that turn a `QueryResult` into what charts and tables need.
  *
  * The server answers in a column-oriented "long" shape: one row per period and group, with
  * every value zero-filled. Charts want one array of values per series, tables want one row
@@ -280,7 +280,7 @@ function uniqueHeaders(names: readonly string[]): string[] {
 }
 
 /**
- * The chart data behind a time series as a CSV table (plan chunk 4.1, §4.6): one row per
+ * The chart data behind a time series as a CSV table (§4.6): one row per
  * period, one money column per series, raw values. This is the shape a spreadsheet wants
  * for a quick pivot, while the on-screen table keeps its series-as-rows orientation.
  *

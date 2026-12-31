@@ -1,6 +1,5 @@
 /**
- * "Download PNG", "Copy image" and the "Light background" option for one chart (plan chunk
- * 4.2, §4.6).
+ * "Download PNG", "Copy image" and the "Light background" option for one chart (§4.6).
  *
  * Rendered next to the `<Chart>` in a card's body, it contributes its items to the card's
  * single "⋯" menu while it is mounted: showing the "Table" view unmounts the chart and this

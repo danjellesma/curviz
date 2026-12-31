@@ -1,5 +1,5 @@
 /**
- * Small helpers over the view state's filter clauses (plan chunk 2.2).
+ * Small helpers over the view state's filter clauses.
  */
 import { cleanFilter } from "../data/filters";
 import type { GroupKey } from "../data/source";

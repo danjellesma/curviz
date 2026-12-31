@@ -1,5 +1,5 @@
 /**
- * The calendar heatmap card (plan chunk 5.3): daily cost as week columns by weekday rows.
+ * The calendar heatmap card: daily cost as week columns by weekday rows.
  *
  * `charts/calendar.ts` lays the days out and builds the option; this file wires it to
  * `<Chart>`. The same days sit behind the Card's "Table" toggle (date, cost), which is also

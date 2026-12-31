@@ -1,8 +1,8 @@
 /**
- * The cost waterfall (plan chunk 6.2): horizontal bars from public on-demand cost to net
+ * The cost waterfall: horizontal bars from public on-demand cost to net
  * amortized cost, one row per step. Pure like the other builders.
  *
- * A stacked bar with a transparent base series (the plan's design). Rows read top to bottom,
+ * A stacked bar with a transparent base series. Rows read top to bottom,
  * so long step names sit on the axis instead of under it. Colors carry meaning, not rank
  * (§4.2): levels are the neutral gray, a step that adds cost wears `up` and a step that
  * removes cost wears `down`, the same pair the Overview's movers use.

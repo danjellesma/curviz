@@ -1,5 +1,5 @@
 /**
- * Report block renderers (plan chunk 7.2): each block is the card (or tab) its source tab
+ * Report block renderers: each block is the card (or tab) its source tab
  * shows, inside a nested `ViewStateContext` scoped to the report's saved view and the block's
  * settings. The cards read everything from that context, so a block can never disagree with
  * the tab it came from; leaving out their click handlers is all that makes them printable.

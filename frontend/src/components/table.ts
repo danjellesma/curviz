@@ -233,7 +233,7 @@ export function nextSort(
 }
 
 /**
- * The table as raw cells for CSV/TSV (plan chunk 4.1, §4.6): the column kinds decide the
+ * The table as raw cells for CSV/TSV (§4.6): the column kinds decide the
  * cells and the header names, so money is a number with a currency-suffixed header
  * (`cost_usd`), percent stays a fraction, and a missing value is an empty cell. Nothing is
  * formatted: no rounding, no grouping, no symbol.

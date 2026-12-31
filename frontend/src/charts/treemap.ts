@@ -1,5 +1,5 @@
 /**
- * The Breakdown tab's treemap (plan chunk 5.1, §4.2, §4.3, §4.4).
+ * The Breakdown tab's treemap (§4.2, §4.3, §4.4).
  *
  * Pure, like `charts/overview.ts`: the flat query rows, the dataset ranking, the palette and
  * the label function come in, a tile tree and an ECharts option go out, so the node Vitest

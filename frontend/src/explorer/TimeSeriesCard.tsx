@@ -1,5 +1,5 @@
 /**
- * The Explorer's chart card (plan chunk 3.3, §4.3, §4.4): one time series of the current
+ * The Explorer's chart card (§4.3, §4.4): one time series of the current
  * selection, with the same numbers behind the Card's "Table" toggle.
  *
  * The card is thin: `data/pivot.ts` reshapes the result, `charts/timeSeries.ts` builds the

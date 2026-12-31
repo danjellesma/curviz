@@ -1,5 +1,5 @@
 /**
- * Clipboard text (plan chunk 4.1, §4.6: "Copy table" pastes into spreadsheets).
+ * Clipboard text (§4.6: "Copy as table" pastes into spreadsheets).
  *
  * One wrapper so components never touch `navigator.clipboard` directly: it can be absent
  * (an insecure context) and `writeText` can reject (the user denied permission). Both

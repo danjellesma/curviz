@@ -1,5 +1,5 @@
 /**
- * The report viewer (plan chunk 7.2): a single-column printable page with the report
+ * The report viewer: a single-column printable page with the report
  * title, scope, UTC generation time, plain-text notes and each block rendered by the
  * same component its tab uses. Screen-only actions sit above it (print, download CSVs,
  * export the JSON definition, edit); the browser's own print stylesheet hides them.

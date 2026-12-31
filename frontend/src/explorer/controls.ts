@@ -1,11 +1,11 @@
 /**
- * The Explorer tab's control vocabulary (plan chunk 3.3): group-by choices, granularity
+ * The Explorer tab's control vocabulary: group-by choices, granularity
  * and chart options, and the range rules that turn "auto" into day or month.
  *
  * Pure, so the Vitest suite (node, no DOM) covers every decision the controls row and the
  * card subtitle make. The controls themselves only render these lists and dispatch.
  *
- * Two rules from §4.3 and the chunk decide the maths:
+ * Two rules decide the maths:
  *
  * - the granularity default is *computed*: month when the resolved range spans more than
  *   62 days, else day. Only an explicit choice is stored in the URL (`state/url.ts`), so
@@ -27,7 +27,7 @@ export const NO_GROUP = "";
 /** Days in a month used by the computed granularity: 62 is "more than two months". */
 export const GRANULARITY_MONTH_DAYS = 62;
 
-/** Daily ranges longer than this get inside `dataZoom` (§chunk 3.3). */
+/** Daily ranges longer than this get inside `dataZoom`. */
 export const DATA_ZOOM_DAYS = 120;
 
 /**
@@ -73,7 +73,7 @@ export const CHART_OPTIONS: readonly { key: ChartKind; label: string }[] = [
   { key: "area", label: "Stacked area" },
 ];
 
-/** Day for ranges up to 62 days, month beyond that (the chunk's computed default). */
+/** Day for ranges up to 62 days, month beyond that (the computed default). */
 export function defaultGranularity(from: string, to: string): "day" | "month" {
   return inclusiveDays(from, to) > GRANULARITY_MONTH_DAYS ? "month" : "day";
 }

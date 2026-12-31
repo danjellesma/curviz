@@ -1,12 +1,11 @@
 /**
- * The page shell (plan chunk 2.3, §3.2): one header row (brand, tabs,
- * actions), the global filter row, then the
+ * The page shell: one header row (brand, tabs, actions), the global filter row, then the
  * active tab's content. Only the active tab is rendered.
  *
  * The shell owns what several tabs share — the export's metadata and its loading/error
  * states, and the filter row — and nothing else. Which tab to show is
- * `availability.ts`'s decision: a tab the export cannot fill, or one that is not in the
- * registry yet, falls back to Overview instead of blanking the page.
+ * `availability.ts`'s decision: a tab the export cannot fill falls back to Overview instead
+ * of blanking the page.
  */
 import { useIsFetching } from "@tanstack/react-query";
 import { useEffect, useMemo } from "react";

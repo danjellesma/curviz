@@ -1,5 +1,5 @@
 /**
- * Debounced value delivery for the filter picker's search (plan chunk 2.5).
+ * Debounced value delivery for the filter picker's search.
  *
  * Typing in the picker's search box fires `/api/values` per keystroke; waiting a short
  * quiet period instead means one request for the word the person meant, not one per

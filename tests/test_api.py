@@ -1,4 +1,4 @@
-"""The HTTP endpoints of plan chunk 1.3: /api/query, /api/values and the host/token checks."""
+"""The HTTP endpoints: /api/query, /api/values and the host/token checks."""
 
 import datetime as dt
 import json
@@ -287,7 +287,7 @@ def test_an_unexpected_error_is_a_bare_500(client, dataset, monkeypatch):
     assert "RuntimeError" not in body and "Traceback" not in body
 
 
-# --- the old report endpoint is gone (chunk 3.6) --------------------------
+# --- the old report endpoint is gone --------------------------
 
 
 def test_the_old_report_endpoint_is_gone(client):

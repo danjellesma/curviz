@@ -1,5 +1,5 @@
 /**
- * The view-state context and its hook (plan chunk 2.2).
+ * The view-state context and its hook.
  *
  * The context lives in its own module without JSX so the hook can be imported anywhere
  * (including from modules that a Node test loads) and the provider stays free to change.

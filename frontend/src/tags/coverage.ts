@@ -1,5 +1,5 @@
 /**
- * Tag coverage maths for the Tags tab (plan chunk 5.5). Pure: query numbers in, rows out.
+ * Tag coverage maths for the Tags tab. Pure: query numbers in, rows out.
  *
  * "Tagged" is everything that is not the backend's "(untagged)" bucket (`query.UNTAGGED`,
  * what a missing tag value reads as in a `tag:<key>` group), so

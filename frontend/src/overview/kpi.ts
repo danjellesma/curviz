@@ -1,5 +1,5 @@
 /**
- * The Overview KPIs (plan chunk 3.2, §4.1).
+ * The Overview KPIs (§4.1).
  *
  * Everything the header tiles show is computed here from plain numbers, so the tile row
  * needs no arithmetic of its own:
