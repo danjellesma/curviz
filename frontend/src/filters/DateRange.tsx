@@ -1,5 +1,5 @@
 /**
- * The date range button and its popover (plan chunk 2.4, §4.1).
+ * The date range button and its popover (§4.1).
  *
  * A thin controlled component: `dateRange.ts` owns every label and the validation, and
  * the popover (`usePopover`) only holds a draft of the custom span.

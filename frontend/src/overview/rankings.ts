@@ -1,5 +1,5 @@
 /**
- * Ranking and movers for the Overview cards (plan chunk 3.2).
+ * Ranking and movers for the Overview cards.
  *
  * `data/pivot.ts` returns breakdown entries in the *dataset* ranking, which is what
  * colors follow (§4.2). The cards instead show "the top 10 by cost in this view", so

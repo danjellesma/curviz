@@ -1,5 +1,5 @@
 /**
- * The utilization card (plan chunk 6.3): one line per commitment kind over time on a 0-100%
+ * The utilization card: one line per commitment kind over time on a 0-100%
  * axis, and the same numbers as a table behind the Card's "Table" toggle.
  */
 import { useMemo, type ReactElement } from "react";

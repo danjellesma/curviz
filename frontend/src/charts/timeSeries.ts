@@ -1,9 +1,9 @@
 /**
- * The Explorer's time-series option builder (plan chunk 3.3, §4.3, §4.4).
+ * The Explorer's time-series option builder (§4.3, §4.4).
  *
  * Pure, mirrors `charts/overview.ts`: every color, label and number comes in through the
  * input, so the node Vitest suite can assert the shape without ECharts. One builder covers
- * the chunk's three forms, and it encodes the same rules as the Overview trend plus the
+ * all three chart forms, and it encodes the same rules as the Overview trend plus the
  * Explorer's own:
  *
  * - stacked bar (default), line and stacked area; "Other" is always the last series;

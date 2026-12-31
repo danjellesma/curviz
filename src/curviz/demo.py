@@ -1,4 +1,4 @@
-"""Write a deterministic CUR 2.0 demo export (plan chunk 0.1).
+"""Write a deterministic CUR 2.0 demo export.
 
 Usage::
 
@@ -10,8 +10,8 @@ The layout is the one a real Cost and Usage Report 2.0 export uses::
     data/BILLING_PERIOD=YYYY-MM/curviz-demo-NNNNN.parquet
     metadata/BILLING_PERIOD=YYYY-MM/curviz-demo-Manifest.json
 
-Thirteen billing periods ending with November 2026 (the last full month of the
-fixed date the plan names), six accounts, four regions, fifteen services and
+Thirteen billing periods ending with November 2026 (a fixed month, so the demo
+never changes), six accounts, four regions, fifteen services and
 every line item type the amortized cost formulas read. Nothing here is random:
 DuckDB's ``hash()`` of the row's keys drives every choice, so two runs write
 byte-identical files. A line item is one (day x service/usage type x account x
@@ -1217,7 +1217,7 @@ def main(argv: list[str] | None = None) -> int:
         "--scale",
         type=int,
         default=1,
-        help="multiply the replicas of every service (10 gives about 20M line items)",
+        help="multiply the replicas of every service (10 gives about 3.1M line items)",
     )
     args = parser.parse_args(argv)
     started = time.perf_counter()

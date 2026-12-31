@@ -1,5 +1,5 @@
 /**
- * Option builders for the Overview tab's charts (plan chunk 3.2, §4.3).
+ * Option builders for the Overview tab's charts (§4.3).
  *
  * Pure: every color, label and number comes in through the input, so the Vitest suite
  * (node, no DOM) can assert the shape without ECharts. The rules they encode:

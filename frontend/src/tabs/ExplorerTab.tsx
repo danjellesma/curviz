@@ -1,5 +1,5 @@
 /**
- * The Explorer tab (plan chunks 3.3 and 3.4): AWS Cost Explorer's core view — one time
+ * The Explorer tab: AWS Cost Explorer's core view — one time
  * series of the current selection, grouped by any dimension or tag key, at day/week/month
  * granularity, as a stacked bar, line or stacked area, and below it a pivot table of every
  * value against the periods.
@@ -12,12 +12,11 @@
  * bucket, because a table that hides rows cannot show a share of the whole. Ungrouped, both
  * specs are the same view and React Query answers the two cards from one cache entry.
  *
- * **Default view.** Group by opens on "None (total)". The URL codec's `g` parameter has
- * no default group key (`state/url.ts`), so the Explorer shows the selection's total
- * rather than inventing a dimension the user did not ask for; picking one from the
- * controls writes `g=<key>` and the chart splits into the top 8 values plus Other.
+ * **Default view.** Group by opens on Service, or on "None (total)" when the export has no
+ * service column (`defaultGroupBy` in `state/url.ts`). The URL leaves `g` out for Service
+ * and holds `g=none` for the total.
  *
- * Clicking a series or a table row adds an include filter for that value (§chunk 3.3);
+ * Clicking a series or a table row adds an include filter for that value;
  * the card ignores the ungrouped total and the folded "Other".
  */
 import { useCallback, useMemo, type ReactElement } from "react";

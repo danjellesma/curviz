@@ -1,5 +1,5 @@
 /**
- * Owns the view state and keeps the query string in step (plan chunk 2.2, §3.3).
+ * Owns the view state and keeps the query string in step.
  *
  * The provider is deliberately thin: `url.ts` decides what a query string means,
  * `reducer.ts` what an action changes and `history.ts` whether Back should undo it. Here are only the three impure edges a

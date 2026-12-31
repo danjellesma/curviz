@@ -274,7 +274,7 @@ async function checkPngExport(page, panel, tab, theme, viewport) {
   }
 }
 
-/** The header's Export menu opens with its two items and Escape closes it again (chunk 4.3). */
+/** The header's Export menu opens with its two items and Escape closes it again. */
 async function checkExportMenu(page) {
   const trigger = page.getByRole("button", { name: "Export", exact: true });
   await trigger.click();

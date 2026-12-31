@@ -1,5 +1,5 @@
 /**
- * The waterfall's rows (plan chunk 6.2). Pure: the server's steps in, drawable and tabulated
+ * The waterfall's rows. Pure: the server's steps in, drawable and tabulated
  * rows out. The steps themselves are computed server-side (`curviz.discounts.waterfall`),
  * where they are made to add up to net amortized cost; this module only walks them.
  *

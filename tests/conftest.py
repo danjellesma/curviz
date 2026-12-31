@@ -1,4 +1,4 @@
-"""Shared fixtures: a redirected summary cache and the chunk 0.1 demo export."""
+"""Shared fixtures: a redirected summary cache and the demo export."""
 
 import time
 import types

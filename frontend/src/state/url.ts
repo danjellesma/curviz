@@ -1,5 +1,5 @@
 /**
- * The view-state codec: `ViewState` <-> query string (plan chunk 2.1, §3.3).
+ * The view-state codec: `ViewState` <-> query string.
  *
  * All view state lives in the query string so a view can be reloaded and bookmarked
  * within a run, and restored again by a saved report. Everything here is pure: a
@@ -7,9 +7,7 @@
  * or `history`, and the access token never passes through this module: it stays in
  * `location.hash`, where the codec does not look.
  *
- * Parameter names. §3.3 fixes `tab`, `from`, `to`, `m`, `f`, `g`, `gran`, `chart`,
- * `cr` and `mp`, and chunk 2.1 names `p` for the breakdown drill path. The rest are
- * short names chosen here:
+ * Parameter names. Saved links hold them, so they must not change:
  *
  * | name  | value |
  * |-------|-------|
@@ -22,10 +20,10 @@
  * | `cr`   | `0` = credits excluded; omitted (`1`) when included |
  * | `mp`   | `0` = marketplace spend excluded; omitted (`1`) when included |
  * | `g`    | one explorer group key; repeatable, at most two, order kept; omitted for `service`, written as `none` for the ungrouped total |
- * | `gran` | explorer granularity, `day`, `week` or `month`; omitted for `auto` (chunk 3.3 computes day or month from the range) |
+ * | `gran` | explorer granularity, `day`, `week` or `month`; omitted for `auto` (day or month, computed from the range) |
  * | `chart`| explorer chart, `bar`, `line` or `area`; omitted for `bar` |
  * | `cg`   | Compute tab group by, `instance_type` or `purchase_option`; omitted for `instance_type` |
- * | `bl`   | one breakdown level dimension; repeatable, at most three, order kept; omitted for the defaults (chunk 5.1) |
+ * | `bl`   | one breakdown level dimension; repeatable, at most three, order kept; omitted for the defaults |
  * | `p`    | one breakdown drill level; repeatable, order kept |
  *
  * Encoding is canonical, so equal views give equal strings:
@@ -42,7 +40,7 @@
  *   explorer group key: `service` when the export has that dimension, else none).
  *
  * Decoding never throws. Unknown or malformed parameters fall back to their defaults
- * silently, as §3.3 asks: a hand-edited or stale URL still opens a usable view.
+ * silently: a hand-edited or stale URL still opens a usable view.
  */
 import { cleanFilter, compareFilters } from "../data/filters";
 import type { GroupKey, Meta, QueryFilter } from "../data/source";
@@ -58,8 +56,8 @@ import {
 } from "../lib/dates";
 
 /**
- * Every tab the plan defines (§3.1), not only the ones built so far, so a URL never
- * loses its tab while the shell is being filled in. An unknown id reads as `overview`.
+ * Every tab, also the ones an export cannot fill (`tabs/availability.ts` decides that).
+ * An unknown id reads as `overview`.
  */
 export type TabId =
   | "overview"
@@ -74,7 +72,7 @@ export type TabId =
   | "reports"
   | "data";
 
-/** The tab ids in tab-bar order (§3.1). */
+/** The tab ids in tab-bar order. */
 export const TAB_IDS: readonly TabId[] = [
   "overview",
   "explorer",
@@ -98,7 +96,7 @@ export type RangePreset =
   | "ytd"
   | "all";
 
-/** The presets in menu order (§chunk 2.4). */
+/** The presets in menu order. */
 export const RANGE_PRESETS: readonly RangePreset[] = [
   "mtd",
   "last_month",
@@ -119,8 +117,8 @@ export const CHART_KINDS: readonly ChartKind[] = ["bar", "line", "area"];
 
 /**
  * The explorer's granularity as the URL stores it. `auto` means "computed from the
- * resolved range by chunk 3.3" (month when the range spans more than 62 days, else
- * day), so the URL only carries a granularity the user actually chose.
+ * resolved range" (month when the range spans more than 62 days, else day,
+ * `explorer/controls.ts`), so the URL only carries a granularity the user actually chose.
  */
 export type GranularityChoice = "auto" | "day" | "week" | "month";
 
@@ -182,7 +180,7 @@ export const DEFAULT_PRESET: RangePreset = "last_3m";
 export const DEFAULT_MEASURE = "net_amortized";
 
 /**
- * `encodeState`'s default granularity. Chunk 3.3 computes day (short ranges) or month
+ * `encodeState`'s default granularity. The Explorer computes day (short ranges) or month
  * (over 62 days) from the resolved range, so "no explicit choice" is the resting state
  * and only a user-chosen day/week/month is written to the URL.
  */
@@ -514,11 +512,11 @@ function readChart(raw: string | undefined): ChartKind {
 /**
  * The inclusive day span a range stands for, as `{ from, to }` in `YYYY-MM-DD`.
  *
- * Presets are relative to the data, never to today (§2.1): an export is historical,
+ * Presets are relative to the data, never to today: an export is historical,
  * so "last 3 months" means the three calendar months ending with `dateMax`'s month,
  * and "year to date" ends on `dateMax`. A range can therefore reach past `dateMax`
- * into the trailing month or beyond `dateMin`; the server clamps it to the data
- * (chunk 1.3), and charts want the calendar boundary for their labels.
+ * into the trailing month or beyond `dateMin`; the server clamps it to the data,
+ * and charts want the calendar boundary for their labels.
  *
  * An export with no parseable date has no range: both ends come back `""`.
  */

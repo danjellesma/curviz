@@ -1,5 +1,5 @@
 /**
- * The report model (plan chunk 7.1): what a saved report is, how it is stored in
+ * The report model: what a saved report is, how it is stored in
  * `localStorage`, how a definition is imported and exported as JSON, and the built-in
  * templates. Pure: nothing here touches React, `window` or the network. Storage helpers
  * take a `StorageLike`, so Vitest (node, no DOM) covers them with a `Map`.

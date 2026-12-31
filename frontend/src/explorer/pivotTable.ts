@@ -1,10 +1,10 @@
 /**
- * The Explorer's pivot table model (plan chunk 3.4): the second Explorer query's
+ * The Explorer's pivot table model: the second Explorer query's
  * `QueryResult` reshaped into the rows, period columns, totals and shares the card
  * renders.
  *
  * Pure, no React and no `fetch`, so the Vitest suite (node, no DOM) covers every decision
- * the card makes. Three rules from the chunk shape it:
+ * the card makes. Three rules shape it:
  *
  * - **Every group value, not the top 8.** The card's query keeps the chart's bucket but
  *   drops `top_n`/`rank_over`, so this module receives all values and only reshapes them.
@@ -184,7 +184,7 @@ export function buildPivotTable(result: QueryResult, options: PivotTableOptions)
 }
 
 /**
- * The pivot table as CSV cells (chunk 4.1, §4.6): the rows the card shows (the search
+ * The pivot table as CSV cells (§4.6): the rows the card shows (the search
  * applies), every period of the range rather than the latest 24, then Total and Share.
  * Raw numbers; money headers carry the currency, share stays a fraction.
  */

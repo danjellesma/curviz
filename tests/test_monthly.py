@@ -1,4 +1,4 @@
-"""The monthly rollup and the queries routed to it (plan chunk 8.1)."""
+"""The monthly rollup and the queries routed to it."""
 
 import datetime as dt
 from dataclasses import replace

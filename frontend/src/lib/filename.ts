@@ -1,5 +1,5 @@
 /**
- * Download file names (plan chunk 4.1, §4.6): `curviz-<tab>-<card>-<from>_<to>.<ext>`.
+ * Download file names (§4.6): `curviz-<tab>-<card>-<from>_<to>.<ext>`.
  *
  * Every part is slugged (lower case, ASCII letters and digits, `-` between words), so a
  * card title with a space or a slash still yields a name every filesystem accepts. The

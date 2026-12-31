@@ -1,5 +1,5 @@
 /**
- * The report editor (plan chunk 7.2): name and plain-text notes, "Use current filters"
+ * The report editor: name and plain-text notes, "Use current filters"
  * for the saved scope, and the ordered block list with per-block settings matching the
  * source tabs' controls. Every change is applied by `ReportsTab` with `touch` +
  * `upsertReport` and persisted to `localStorage`.

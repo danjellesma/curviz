@@ -1,5 +1,5 @@
 /**
- * Pure CSV and TSV writers (plan chunk 4.1, §4.6).
+ * Pure CSV and TSV writers (§4.6).
  *
  * A table is header names plus rows of raw cells. A number cell is written exactly as it
  * is — no rounding, no grouping, `.` as the decimal separator — and a string cell is text:

@@ -1,5 +1,5 @@
 /**
- * The monthly trend card (plan chunk 3.2, §4.3): stacked bars by service over the last 12
+ * The monthly trend card (§4.3): stacked bars by service over the last 12
  * months of the export, with the months of the selected range shaded.
  *
  * On the Overview tab (`hero`) it sits on the navy header as one bar per month with the
@@ -37,9 +37,9 @@ import { serviceLabel, serviceTitle } from "./labels";
 import { buildOverviewQueries, TREND_SERIES } from "./specs";
 
 /**
- * One table row per series, one column per month: the same pivot the Explorer's table
- * (chunk 3.4) uses. Months as numeric columns keep sorting honest, where a formatted
- * "Sep 2026" label sorts alphabetically.
+ * One table row per series, one column per month: the same pivot the Explorer's table uses.
+ * Months as numeric columns keep sorting honest, where a formatted "Sep 2026" label sorts
+ * alphabetically.
  */
 interface TrendRow {
   name: string;

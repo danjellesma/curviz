@@ -1,5 +1,5 @@
 /**
- * The per-charge-type table behind the waterfall (plan chunk 6.2). Pure: server rows in,
+ * The per-charge-type table behind the waterfall. Pure: server rows in,
  * table rows out, so the sort and the discount column are testable without the DOM.
  */
 import type { DiscountChargeType } from "../data/source";

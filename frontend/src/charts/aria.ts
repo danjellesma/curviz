@@ -1,4 +1,4 @@
-/** Accessible description for a chart card (chunk 8.2). */
+/** Accessible description for a chart card. */
 export interface ChartAriaInput {
   kind: string;
   subject: string;

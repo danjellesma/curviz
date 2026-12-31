@@ -1,5 +1,5 @@
 /**
- * The Resources table card (plan chunk 5.6): the costliest resources of the selected months
+ * The Resources table card: the costliest resources of the selected months
  * with their service, account and region, the change against the previous months and a
  * 12-month sparkline for each row.
  *

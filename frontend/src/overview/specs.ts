@@ -1,5 +1,5 @@
 /**
- * The `/api/query` specs the Overview tab issues (plan chunk 3.2, §4.5).
+ * The `/api/query` specs the Overview tab issues (§4.5).
  *
  * One pure function decides every request, so the tab itself only wires hooks to cards:
  *

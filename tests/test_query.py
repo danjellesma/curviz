@@ -1,4 +1,4 @@
-"""The query builder of plan chunk 1.2: parsing, validation, SQL and Dataset.query."""
+"""The query builder: parsing, validation, SQL and Dataset.query."""
 
 import datetime as dt
 import json
@@ -13,7 +13,7 @@ from curviz.query import Filter, QuerySpec
 from report import report
 from helpers import write_export
 
-# The tiny export is one Parquet file with exactly the columns the chunk names.
+# The tiny export is one Parquet file with exactly the columns these tests need.
 TYPES = {
     "line_item_usage_start_date": "timestamp with time zone",
     "line_item_unblended_cost": "double",
@@ -594,7 +594,7 @@ def test_a_partly_covered_range_is_clamped_at_the_edge(tiny):
     assert cost(result) == pytest.approx(30.0)  # S3 on 1 July (10) and 2 July (20)
 
 
-# --- Dataset.values (chunk 1.3) -------------------------------------------
+# --- Dataset.values -------------------------------------------
 
 
 def test_values_reads_a_dimension_or_a_tag_key(tiny):

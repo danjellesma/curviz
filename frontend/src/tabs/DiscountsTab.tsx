@@ -1,5 +1,5 @@
 /**
- * The Discounts tab (plan chunk 6.2): the waterfall from public on-demand cost to net
+ * The Discounts tab: the waterfall from public on-demand cost to net
  * amortized cost, and the charge types behind it. One request (`/api/discounts`); the steps
  * are computed server-side so they add up to net amortized cost, and the card shows its own
  * note when a figure leaves the waterfall unexplained.

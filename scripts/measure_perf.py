@@ -1,4 +1,4 @@
-"""Measure load time and query latency on a large export (plan chunk 8.1).
+"""Measure load time and query latency on a large export.
 
 Usage::
 

@@ -1,5 +1,5 @@
 /**
- * The `/api/query` specs the Trends tab issues (plan chunks 5.2, 5.3, §4.5).
+ * The `/api/query` specs the Trends tab issues (§4.5).
  *
  * | spec | range | group by | why |
  * |---|---|---|---|
@@ -22,7 +22,7 @@ import { comparisonRange, effectiveComparison, shiftIso, type ComparisonKind } f
 /** What the movers card compares by until something else is picked. */
 export const DEFAULT_DIMENSION = "service";
 
-/** The longest span the calendar draws (§chunk 5.3): a year of weeks. */
+/** The longest span the calendar draws: a year of weeks. */
 export const CALENDAR_MAX_DAYS = 365;
 
 export interface TrendsQueries {

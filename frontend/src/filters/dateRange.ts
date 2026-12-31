@@ -1,5 +1,5 @@
 /**
- * Labels and validation for the date range control (plan chunk 2.4).
+ * Labels and validation for the date range control.
  *
  * Dates here are strict `YYYY-MM-DD` calendar days, worked on as text: no `Date`, no
  * timezone and no locale-dependent parsing. Comparison is plain string comparison,

@@ -1,5 +1,5 @@
 /**
- * "Download all tables as CSV" (plan chunk 4.3): which files the header menu writes.
+ * "Download all tables as CSV": which files the header menu writes.
  *
  * The cards on screen register the table behind their CSV button; this turns that list into
  * one file each. Two registrations with the same name (a card's own export and its table

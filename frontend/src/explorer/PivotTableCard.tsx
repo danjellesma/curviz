@@ -1,5 +1,5 @@
 /**
- * The Explorer's pivot table card (plan chunk 3.4): below the chart, every value of the
+ * The Explorer's pivot table card: below the chart, every value of the
  * current grouping against the periods, with Total, Share and a totals row.
  *
  * The card is thin. `explorer/pivotTable.ts` decides the caps, the sort, the shares, the
@@ -7,7 +7,7 @@
  * search text, settled through `useDebouncedValue`, and whether every row is shown) and words
  * the notes that explain a capped column set or a filtered body.
  *
- * Two details carry over from the chunk:
+ * Two rules to keep:
  *
  * - the totals row is summed over **every** value, so a search that hides rows cannot
  *   make the totals disagree with the chart above; the note says so when it happens;

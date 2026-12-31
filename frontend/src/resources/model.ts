@@ -1,5 +1,5 @@
 /**
- * The Resources tab's requests and rows (plan chunk 5.6), as pure functions.
+ * The Resources tab's requests and rows, as pure functions.
  *
  * `resource_monthly` is monthly, so the selected range snaps outward to whole months
  * (`snapToMonths`) and every request uses the snapped dates. The table needs six answers:

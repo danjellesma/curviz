@@ -1,5 +1,5 @@
 /**
- * The Overview tab (plan chunk 3.2): headline numbers for the selected range, the monthly
+ * The Overview tab: headline numbers for the selected range, the monthly
  * trend, top services and accounts, and the biggest movers.
  *
  * The tab only lays the cards out. Each card asks for its own numbers with the specs of

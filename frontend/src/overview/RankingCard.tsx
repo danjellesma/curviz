@@ -1,5 +1,5 @@
 /**
- * A ranked horizontal-bar card (plan chunk 3.2, §4.3): Top services and Top accounts.
+ * A ranked horizontal-bar card (§4.3): Top services and Top accounts.
  *
  * The card shows the `limit` costliest entries of the current view as a list of bars with the
  * value (and, given `previous`, the change) in a column beside them, and a table with the same numbers behind the Card's "Table" toggle.

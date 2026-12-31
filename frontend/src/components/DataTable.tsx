@@ -56,7 +56,7 @@ function numericClass(kind: ColumnKind): string | undefined {
 }
 
 /**
- * The generic §3.1 table. Every value, sort comparison, total and row limit comes from the
+ * The shared table. Every value, sort comparison, total and row limit comes from the
  * pure `table.ts` helpers; a header click changes the sort and never removes it.
  */
 export function DataTable<T,>({

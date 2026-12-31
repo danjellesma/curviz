@@ -1,5 +1,5 @@
 /**
- * React Query access for the Commitments tab (plan chunk 6.3, §4.5).
+ * React Query access for the Commitments tab (§4.5).
  *
  * One request feeds the whole tab. The key carries the normalized spec from
  * `buildCommitmentsSpec`, so a change of measure or of a toggle, which the endpoint does not

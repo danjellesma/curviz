@@ -1,4 +1,4 @@
-"""The cost waterfall of plan chunk 6.2, checked against a hand-computed table."""
+"""The cost waterfall, checked against a hand-computed table."""
 
 import datetime as dt
 import json

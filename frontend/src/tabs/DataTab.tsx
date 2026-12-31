@@ -1,13 +1,11 @@
 /**
- * The Data tab (plan chunk 3.5): what went into this run and what the export can answer.
+ * The Data tab: what went into this run and what the export can answer.
  *
  * Files read, the summary cache, the measures with the current one marked, the export's
  * date span and currency, the warnings load raised, the dimensions with their distinct
  * value counts, and the tabs this export cannot fill with what each one is missing.
  *
- * Everything that is more than markup is in `dataTab.ts`; the tab only renders it. The
- * stylesheet is per-chunk (`dataTab.css`) rather than a section of `theme.css`, so the
- * chunk stays inside its own files.
+ * Everything that is more than markup is in `dataTab.ts`; the tab only renders it.
  */
 import type { ReactElement } from "react";
 

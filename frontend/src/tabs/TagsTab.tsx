@@ -1,5 +1,5 @@
 /**
- * The Tags tab (plan chunk 5.5): how well spend is tagged and where the untagged part sits.
+ * The Tags tab: how well spend is tagged and where the untagged part sits.
  *
  * Four cards for one selected tag key: coverage (a tagged/untagged bar plus every key in a
  * table), cost by tag value, and untagged spend by service. `tags/specs.ts` decides every

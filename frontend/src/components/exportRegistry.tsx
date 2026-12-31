@@ -1,5 +1,5 @@
 /**
- * Which tables the page currently offers for CSV (plan chunk 4.3).
+ * Which tables the page currently offers for CSV.
  *
  * A `TableActions` registers its table while it is mounted, so "Download all tables as CSV"
  * in the header menu covers exactly the cards on screen, and a card whose table is hidden or

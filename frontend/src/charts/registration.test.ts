@@ -16,7 +16,7 @@ import { ECHARTS_INSTALLERS } from "./Chart";
  * component the bundle never registered is dropped in silence: no console warning, no error,
  * just a chart missing a layer. That is exactly how the Overview trend's selected-range shade
  * disappeared, because `markArea` is a component of its own and `MarkLineComponent` does not
- * pull it in (chunk 3.2). This asserts what `Chart` registers, so the next option builder that
+ * pull it in. This asserts what `Chart` registers, so the next option builder that
  * reaches for a marker cannot ship a chart with the layer missing.
  */
 describe("chart registration", () => {
@@ -35,13 +35,13 @@ describe("chart registration", () => {
   });
 
   it("registers inside dataZoom for the Explorer's long daily ranges", () => {
-    // A daily range over 120 days turns inside zoom on (chunk 3.3). ECharts drops an
+    // A daily range over 120 days turns inside zoom on. ECharts drops an
     // option whose component was never registered, so this keeps the zoom from vanishing.
     expect(ECHARTS_INSTALLERS).toContain(DataZoomInsideComponent);
   });
 
   it("registers the treemap the Breakdown tab draws", () => {
-    // Chunk 5.1: without TreemapChart ECharts drops the series and the card stays blank.
+    // Without TreemapChart ECharts drops the series and the card stays blank.
     expect(ECHARTS_INSTALLERS).toContain(TreemapChart);
   });
 });

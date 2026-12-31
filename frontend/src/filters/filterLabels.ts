@@ -1,5 +1,5 @@
 /**
- * Labels for the multi-select filter control (plan chunk 2.5).
+ * Labels for the multi-select filter control.
  *
  * The picker and the chips both describe the same clauses, so the text lives here as
  * pure functions instead of inside either component: the dimension list the "+ Filter"

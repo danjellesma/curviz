@@ -17,7 +17,7 @@ import { CheckIcon } from "./Icons";
  * Registers a node into the card's action slot; returns the unregister function.
  *
  * A DataTable inside a card mounts its TableActions in the card header this way, so the
- * `.card-actions` row is the one place for card-level actions (§3.2) whether they belong to
+ * `.card-actions` row is the one place for card-level actions whether they belong to
  * the chart or to the table behind the "Table" toggle.
  */
 export type CardActionsRegister = (id: string, actions: ReactNode) => () => void;

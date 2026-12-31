@@ -1,5 +1,5 @@
 /**
- * The global filter row (plan chunk 2.5, §3.2).
+ * The global filter row.
  *
  * Left to right: the date range, the cost measure, "+ Filter", a chip per active clause,
  * "Clear all" and the credits/marketplace toggles. The row reads the provider itself; the

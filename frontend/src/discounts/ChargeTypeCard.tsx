@@ -1,5 +1,5 @@
 /**
- * Charge types behind the waterfall (plan chunk 6.2): public on-demand, amortized and net
+ * Charge types behind the waterfall: public on-demand, amortized and net
  * amortized cost per charge type, so each waterfall step can be traced to its lines.
  */
 import { useMemo, type ReactElement } from "react";

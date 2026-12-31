@@ -1,4 +1,4 @@
-"""The commitment summary of plan chunk 6.1, checked against hand-computed tables."""
+"""The commitment summary, checked against hand-computed tables."""
 
 import datetime as dt
 import json

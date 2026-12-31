@@ -1,5 +1,5 @@
 /**
- * The global view state merged into a `QuerySpec` (plan chunk 2.2, §4.5).
+ * The global view state merged into a `QuerySpec` (§4.5).
  *
  * Every tab shares the same range, measure, filters and toggles; only the per-tab
  * `partial` differs. `buildSpec` is the single place that combines them, so the merge
@@ -25,7 +25,7 @@ function orNull(value: string): string | null {
  * The state owns `measure`, the resolved `start`/`end`, `filters` and both toggles, so a
  * caller cannot scope a query away from the header; `partial` supplies the per-tab
  * fields (`group_by`, `granularity`, `top_n`, `rank_over`, `source`) and anything else
- * this chunk does not name. An export with no dates resolves to an empty span, which is
+ * the state does not own. An export with no dates resolves to an empty span, which is
  * left out so the server does not see `start=""`.
  */
 export function buildSpec(

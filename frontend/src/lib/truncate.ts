@@ -1,5 +1,5 @@
 /**
- * Middle truncation for identifiers (plan chunk 6.3, §3.1).
+ * Middle truncation for identifiers.
  *
  * An ARN or resource id is told apart by its two ends (the partition and account at the
  * front, the unique suffix at the back), so a long one keeps both and drops the middle. The

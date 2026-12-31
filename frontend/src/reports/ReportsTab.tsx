@@ -1,5 +1,5 @@
 /**
- * The Reports tab (plan chunk 7.2): saved report definitions in `localStorage`, a
+ * The Reports tab: saved report definitions in `localStorage`, a
  * view/edit toggle, template creation, JSON import/export, and the printable single-column
  * viewer whose blocks are the same components the source tabs use.
  *

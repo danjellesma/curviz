@@ -1,4 +1,4 @@
-"""Savings Plan and reservation summary: the `commitment_daily` table and its queries (chunk 6.1).
+"""Savings Plan and reservation summary: the `commitment_daily` table and its queries.
 
 Sources (read on 2026-12; re-check them before changing a formula):
 

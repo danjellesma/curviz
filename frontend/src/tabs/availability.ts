@@ -1,5 +1,5 @@
 /**
- * Which tabs the export can fill, and why the others cannot (plan chunk 2.3, §3.1).
+ * Which tabs the export can fill, and why the others cannot.
  *
  * Pure: `Meta` (or null, before it loads) in, tab lists out. The registry's own
  * `requires` stay declarative; this module is the only place that knows how a
@@ -8,7 +8,7 @@
  * `Meta.has` names the column groups present (`tags`, `usage_type`, `resources`, the
  * dimensions themselves), so a requirement is usually a membership test. `commitments`
  * is listed in `has` only when the export carries the Savings Plan or reservation
- * columns of chunk 6.1 and the commitment table has rows.
+ * columns and the commitment table has rows.
  */
 import type { Meta } from "../data/source";
 import { DEFAULT_TAB } from "../state/url";
@@ -49,7 +49,7 @@ export function partitionTabs(
 
 /**
  * The tab to render for a requested id. A tab that is not registered or whose
- * requirements the export fails falls back to Overview (§3.1), so a stale link still
+ * requirements the export fails falls back to Overview, so a stale link still
  * opens a usable view instead of a blank page.
  */
 export function activeTabId(requested: TabId, available: readonly TabId[]): TabId {

@@ -45,7 +45,7 @@ function systemPrefersDark(): boolean {
 
 /**
  * A temporary theme that wins over the saved setting without touching it. Printing uses it
- * to force the light palette (plan chunk 4.3); `null` ends it.
+ * to force the light palette; `null` ends it.
  */
 let themeOverride: ResolvedTheme | null = null;
 

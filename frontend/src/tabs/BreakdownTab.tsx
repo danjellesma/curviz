@@ -1,5 +1,5 @@
 /**
- * The Breakdown tab (plan chunk 5.1): composition as a treemap of two dimensions, with
+ * The Breakdown tab: composition as a treemap of up to three dimensions, two at a time, with
  * drill-down through a breadcrumb.
  *
  * Composition only. `breakdown/plan.ts` resolves the level dimensions and the drill path from

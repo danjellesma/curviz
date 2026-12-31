@@ -1,5 +1,5 @@
 /**
- * "Download CSV" and "Copy as table" for one table (plan chunk 4.1, §4.6).
+ * "Download CSV" and "Copy as table" for one table (§4.6).
  *
  * The table arrives as a function that flattens it to raw cells, called only when the user
  * exports, so drawing a card never pays for a CSV nobody asked for. This component does the

@@ -1,5 +1,5 @@
 /**
- * The coverage card (plan chunk 6.3): covered on-demand cost over covered plus coverable
+ * The coverage card: covered on-demand cost over covered plus coverable
  * on-demand cost, per service, as horizontal bars on a 0-100% axis. Every service is in
  * the table behind the Card's "Table" toggle.
  */

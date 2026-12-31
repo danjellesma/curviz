@@ -1,6 +1,6 @@
 ## What and why
 
-<!-- What this changes and why. Link the issue or plan chunk if there is one. -->
+<!-- What this changes and why. Link the issue if there is one. -->
 
 ## Checks
 
