@@ -5,7 +5,7 @@
  *
  * Thin on purpose. `resources/model.ts` decides the requests and the rows; this file lays
  * them out. The sparkline is an inline SVG polyline (no chart instance per row, 50 at most),
- * coloured by a class in theme.css, so the page needs no inline style.
+ * coloured by a class in styles/tabs.css, so the page needs no inline style.
  */
 import { useCallback, useMemo, useState, type ReactElement } from "react";
 

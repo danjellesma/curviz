@@ -21,7 +21,7 @@ import {
 } from "./options";
 import { makeAxisMoneyFormatter } from "../lib/format";
 
-const themeCss = readFileSync(new URL("../theme.css", import.meta.url), "utf8");
+const chartsCss = readFileSync(new URL("../styles/charts.css", import.meta.url), "utf8");
 
 describe("axisInterval", () => {
   it("picks a 1-2-2.5-5 step close to five ticks", () => {
@@ -127,21 +127,21 @@ describe("axisMax", () => {
 
 describe("chart height classes (§4.3)", () => {
   it("defines the time-series, treemap and dimmed classes", () => {
-    expect(themeCss).toContain(".chart-h-series {");
-    expect(themeCss).toContain(".chart-h-tree {");
-    expect(themeCss).toContain(".chart-h-heatmap {\n  height: 190px;");
-    expect(themeCss).toContain(".chart-dimmed {");
+    expect(chartsCss).toContain(".chart-h-series {");
+    expect(chartsCss).toContain(".chart-h-tree {");
+    expect(chartsCss).toContain(".chart-h-heatmap {\n  height: 190px;");
+    expect(chartsCss).toContain(".chart-dimmed {");
   });
 
   it("defines a row class for each of the twelve possible row counts", () => {
     for (let rows = 1; rows <= 12; rows += 1) {
-      expect(themeCss, `chart-rows-${rows}`).toContain(`.chart-rows-${rows} {`);
+      expect(chartsCss, `chart-rows-${rows}`).toContain(`.chart-rows-${rows} {`);
     }
   });
 
   it("sizes a row at 28 px plus 48 px of padding", () => {
-    expect(themeCss).toContain(".chart-rows-1 {\n  height: 76px;");
-    expect(themeCss).toContain(".chart-rows-12 {\n  height: 384px;");
+    expect(chartsCss).toContain(".chart-rows-1 {\n  height: 76px;");
+    expect(chartsCss).toContain(".chart-rows-12 {\n  height: 384px;");
   });
 });
 

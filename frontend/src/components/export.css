@@ -1,8 +1,4 @@
-/*
- * Export actions for a table or chart card (plan chunk 4.1). A stylesheet of its own, so
- * theme.css stays out of this chunk; every colour is a theme variable, so light and dark
- * both work.
- */
+/* Export actions for a table or chart card, and the header's Export menu. */
 
 /* Standalone table actions (outside a card): the menu sits above the table, right-aligned. */
 .table-actions {
@@ -143,7 +139,7 @@
   border-color: var(--focus);
 }
 
-/* The header's Export menu (chunk 4.3): a popover under the button, like the date range's. */
+/* The header's Export menu: a popover under the button, like the date range's. */
 .export-menu {
   position: relative;
   display: flex;

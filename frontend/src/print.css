@@ -1,5 +1,5 @@
 /*
- * Print and PDF (plan chunk 4.3, §4.6). Loaded after theme.css.
+ * Print and PDF (§4.6). Loaded after every other stylesheet.
  *
  * The page prints light whatever the screen theme is: `lib/print.ts`'s `beginPrint` switches
  * the theme (so the canvas charts repaint), and the palette below forces the same on the CSS

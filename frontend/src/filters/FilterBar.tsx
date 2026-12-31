@@ -31,7 +31,7 @@ export function FilterBar({ meta }: { meta: Meta }): JSX.Element {
   const seq = useRef(0);
   const dockRef = useRef<HTMLDivElement>(null);
 
-  // The bar is pinned while the page scrolls (theme.css) and grows with its chips, so its
+  // The bar is pinned while the page scrolls (filterBar.css) and grows with its chips, so its
   // height is published for the scroll offset that keeps focused elements out from under it.
   useEffect(() => {
     const dock = dockRef.current;

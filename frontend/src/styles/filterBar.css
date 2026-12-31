@@ -1,0 +1,230 @@
+/* The filter row under the header and its chips. */
+
+/* The filter row stays reachable while the page scrolls. The dock is the pinned
+   navy strip; the controls sit straight on it. Layers: charts (isolated, see `.chart`) and
+   sticky table headers (1) pass below the dock (20); popovers (30) and dialogs go above. */
+.filter-dock {
+  padding: 12px 0;
+}
+
+@media screen and (min-width: 601px) and (min-height: 481px) {
+  .filter-dock {
+    position: sticky;
+    z-index: 20;
+    top: 0;
+  }
+
+  /* Many filters scroll inside the bar instead of covering the page. */
+  .filter-bar > .filter-chips {
+    max-height: 72px;
+    overflow-y: auto;
+  }
+
+  /* A pinned popover does not scroll with the page, so it has to fit the window. */
+  .filter-bar .date-range-popover {
+    max-height: calc(100vh - 150px);
+    overflow-y: auto;
+  }
+
+  /* Keeps focused content out from under the dock. Not `scroll-padding-top` on the page: that
+     also counts for the pinned controls themselves, so focusing one jumped to the top. */
+  .tab-panel :is(a, button, input, select, textarea, summary, [tabindex]) {
+    scroll-margin-top: calc(var(--filter-dock-height, 64px) + 8px);
+  }
+}
+
+.filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  margin-top: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+
+/* Controls on the navy strip. Their popovers keep the page's own surface colors. */
+.filter-measure > select,
+.filter-bar .date-range > .date-range-button,
+.filter-bar .add-filter > .button,
+.filter-bar > .filter-clear {
+  border-color: transparent;
+  border-radius: 999px;
+  background-color: var(--nav-control);
+  color: var(--nav-text);
+  box-shadow: none;
+}
+
+.filter-measure > select:hover,
+.filter-bar .date-range > .date-range-button:hover,
+.filter-bar .add-filter > .button:hover,
+.filter-bar > .filter-clear:hover {
+  border-color: transparent;
+  background-color: var(--nav-hover);
+}
+
+.filter-measure option {
+  background: var(--surface);
+  color: var(--text);
+}
+
+.date-range-button > .date-range-caret {
+  color: var(--nav-muted);
+}
+
+.filter-bar > .filter-chips .chip {
+  border-color: transparent;
+  background: var(--nav-control);
+}
+
+.filter-bar > .filter-chips :is(.chip-label, .chip-remove) {
+  color: var(--nav-text);
+}
+
+.filter-bar > .filter-chips :is(.chip-label, .chip-remove):hover {
+  background: var(--nav-hover);
+}
+
+/* A label beside its control, or visually hidden where the value says what it is. */
+.filter {
+  display: flex;
+  flex: 0 0 auto;
+  min-width: 0;
+  align-items: center;
+  gap: 10px;
+}
+
+/* "Net amortized cost" is the longest measure label; keep the select wide enough to show it. */
+.filter-measure {
+  width: 205px;
+}
+
+.filter-date .date-range,
+.filter-add .add-filter {
+  display: block;
+}
+
+.filter-bar select,
+.filter-bar .button {
+  box-sizing: border-box;
+  height: 34px;
+  padding-top: 4px;
+  padding-bottom: 4px;
+  font-size: 0.92rem;
+}
+
+.filter-checkboxes {
+  margin-left: auto;
+}
+
+.filter-checkbox-row {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 14px;
+  white-space: nowrap;
+}
+
+/* Chips fill the space between "+ Filter" and Include and wrap inside it, so adding a
+   filter never moves the controls beside them. */
+.filter-bar > .filter-chips {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+/* Too little space between the controls: the chips get a row of their own. */
+@media (max-width: 1200px) {
+  .filter-bar > .filter-chips {
+    order: 1;
+    flex-basis: 60%;
+  }
+
+  .filter-bar > .filter-chips:empty {
+    display: none;
+  }
+
+  .filter-clear {
+    order: 1;
+  }
+}
+
+.filter > span {
+  color: var(--nav-muted);
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.filter-chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: stretch;
+  max-width: 320px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+}
+
+.chip-label {
+  min-width: 0;
+  padding: 5px 4px 5px 11px;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: 0.84rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+
+.chip-label:hover {
+  background: var(--hover);
+}
+
+.chip-remove {
+  padding: 4px 9px 4px 6px;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font-size: 0.78rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.chip-remove:hover {
+  background: var(--hover);
+  color: var(--text);
+}
+
+.chip-label:focus-visible,
+.chip-remove:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: -2px;
+}
+
+.filter-clear {
+  cursor: pointer;
+  font-weight: 600;
+}
+
+@media (max-width: 600px) {
+  .filter-checkboxes {
+    margin-left: 0;
+  }
+
+  .filter-checkbox-row {
+    flex-wrap: wrap;
+  }
+}

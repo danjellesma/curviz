@@ -1,0 +1,206 @@
+/* The Overview tab: the hero on the navy header, KPI tiles and the card grid. */
+
+/* Time series span the whole grid; every other card takes one of at most two columns of at
+   least 420 px (§4.3). Tiles sit on the page rather than in a card, so each one gets the card
+   surface itself. */
+.hero {
+  padding: 22px 0 88px;
+}
+
+.hero :is(.loading, .empty-state-message, .empty-state-hint) {
+  color: var(--nav-muted);
+}
+
+.lead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20px 48px;
+  transition: opacity 120ms ease;
+}
+
+.lead.is-dimmed {
+  opacity: 0.55;
+}
+
+.lead-label {
+  color: var(--nav-muted);
+  font-size: 1rem;
+  font-weight: 500;
+}
+
+.lead-total {
+  margin-left: -0.03em;
+  font-size: clamp(3rem, 5.4vw, 4.75rem);
+  font-weight: 650;
+  line-height: 1.08;
+  letter-spacing: -0.03em;
+}
+
+.lead-note {
+  margin-top: 6px;
+  color: var(--nav-muted);
+}
+
+.lead-note .stat-delta {
+  font-size: inherit;
+  font-weight: 600;
+}
+
+.lead-note .stat-delta-up {
+  color: var(--nav-up);
+}
+
+.lead-note .stat-delta-down {
+  color: var(--nav-down);
+}
+
+.lead-note .stat-delta-flat {
+  color: var(--nav-text);
+}
+
+.lead-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px 44px;
+  margin: 0;
+}
+
+.lead-stats dt {
+  color: var(--nav-muted);
+  font-size: 0.9rem;
+}
+
+.lead-stats dd {
+  margin: 2px 0 0;
+  font-size: 1.5rem;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.025em;
+}
+
+.lead-stats .lead-stat-note {
+  color: var(--nav-muted);
+  font-size: 0.8rem;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+
+/* A card drawn straight on the navy header. Its menu keeps the page's surface colors, and its
+   table view gets a surface to sit on. */
+.card.card-nav {
+  margin-top: 26px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+
+.card-nav .card-head h2 {
+  font-size: 1rem;
+}
+
+.card-nav :is(.card-subtitle, .hint, .card-export-status) {
+  color: var(--nav-muted);
+}
+
+.card-nav .card-actions :is(.card-toggle, .card-export-trigger) {
+  border-color: transparent;
+  background: var(--nav-control);
+  color: var(--nav-text);
+}
+
+.card-nav .card-actions :is(.card-toggle, .card-export-trigger):hover {
+  border-color: transparent;
+  background: var(--nav-hover);
+  color: var(--nav-text);
+}
+
+/* Pressed is the inverse of the header, so it cannot be mistaken for the hover tint. */
+.card-nav .card-actions .card-toggle[aria-pressed="true"] {
+  border-color: transparent;
+  background: var(--nav-text);
+  color: var(--nav);
+}
+
+.card-nav .card-body.has-table {
+  padding: 12px;
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--text);
+}
+
+.overview-kpis {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 16px;
+  margin-top: 16px;
+}
+
+.overview-kpis .stat-tile {
+  min-width: 0;
+  padding: 16px 18px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+}
+
+/* A label that wraps must not push its number out of line with the other tiles. */
+.overview-kpis .stat-tile {
+  display: flex;
+  flex-direction: column;
+}
+
+.overview-kpis .stat-label {
+  margin-bottom: auto;
+}
+
+.overview-kpis .stat-value {
+  margin-top: 6px;
+  font-size: 1.75rem;
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.025em;
+  font-variant-numeric: tabular-nums;
+}
+
+.overview-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(max(420px, calc(50% - 8px)), 1fr));
+  gap: 16px;
+  align-items: stretch;
+  margin-top: 16px;
+}
+
+/* The first cards overlap the hero's lower edge. */
+.hero-cards {
+  margin-top: -64px;
+}
+
+/* The grid's gap spaces the cards, so the card's own top margin would double it. */
+.overview-grid > .card,
+.overview-grid > .overview-wide > .card {
+  margin-top: 0;
+}
+
+.overview-wide {
+  grid-column: 1 / -1;
+  min-width: 0;
+}
+
+/* A last card that would sit alone in its row spans both columns instead of leaving an
+   empty half. A full-width sibling changes the parity of the child position, hence the
+   second rule for grids that contain one (Overview has a wide trend card first). */
+.overview-grid > :last-child:not(.overview-wide):nth-child(odd),
+.overview-grid:has(> .overview-wide) > :last-child:not(.overview-wide):nth-child(even) {
+  grid-column: 1 / -1;
+}
+
+@media (max-width: 600px) {
+  .overview-grid {
+    grid-template-columns: 1fr;
+  }
+}

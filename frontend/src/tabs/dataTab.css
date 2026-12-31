@@ -1,10 +1,4 @@
-/*
- * The Data tab (plan chunk 3.5).
- *
- * Per-chunk rather than a section of theme.css, so this chunk owns its own file. Every
- * rule uses the theme variables, so the light and dark palettes both work without a
- * second block; nothing here overrides a shared class.
- */
+/* The Data tab. Nothing here overrides a shared class. */
 
 /* "Export" facts: label above value, wrapping into as many columns as fit. */
 .data-facts {
