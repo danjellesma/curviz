@@ -123,6 +123,12 @@ export interface ValueRow {
   cost: number;
 }
 
+/** Inclusive ISO dates the costs of `/api/values` cover; an empty end is left open. */
+export interface ValuesRange {
+  from: string;
+  to: string;
+}
+
 /** The body of `/api/values` (plan chunk 1.3). */
 export interface ValuesResult {
   key: GroupKey;
@@ -231,13 +237,17 @@ export interface DataSource {
   commitments(spec: QuerySpec): Promise<CommitmentsResult>;
   /** The date range, filters and toggles of `spec` apply; its measure does not. */
   discounts(spec: QuerySpec): Promise<DiscountsResult>;
-  /** `source: "resources"` searches resource ids and the other columns of `resource_monthly`. */
+  /**
+   * `source: "resources"` searches resource ids and the other columns of `resource_monthly`.
+   * With `range`, each cost is the one inside those dates; every value is still listed.
+   */
   values(
     key: GroupKey,
     q?: string,
     limit?: number,
     measure?: string,
     source?: QuerySource,
+    range?: ValuesRange,
   ): Promise<ValuesResult>;
 }
 
@@ -288,12 +298,15 @@ export class HttpDataSource implements DataSource {
     limit?: number,
     measure?: string,
     source?: QuerySource,
+    range?: ValuesRange,
   ): Promise<ValuesResult> {
     const params = new URLSearchParams({ key });
     if (source && source !== "daily") params.set("source", source);
     if (q) params.set("q", q);
     if (limit !== undefined) params.set("limit", String(limit));
     if (measure) params.set("measure", measure);
+    if (range?.from) params.set("start", range.from);
+    if (range?.to) params.set("end", range.to);
     return this.get<ValuesResult>("/api/values", params);
   }
 

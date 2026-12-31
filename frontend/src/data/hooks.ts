@@ -27,6 +27,7 @@ import type { UseQueryResult } from "@tanstack/react-query";
 
 import { useViewState } from "../state/context";
 import { buildSpec } from "../state/spec";
+import { resolveRange } from "../state/url";
 import type { ViewState } from "../state/url";
 import { useDataSource } from "./context";
 import type {
@@ -105,7 +106,11 @@ export function cardState(
   };
 }
 
-/** Distinct values of one dimension or tag key, ranked by cost, for a picker. */
+/**
+ * Distinct values of one dimension or tag key for a picker, ranked by their cost in the
+ * selected date range. Filters and the credit and marketplace toggles do not apply: the
+ * picker is where the filters are chosen.
+ */
 export function useValues(
   key: GroupKey,
   q?: string,
@@ -113,10 +118,12 @@ export function useValues(
 ): UseQueryResult<ValuesResult> {
   const source = useDataSource();
   const { state } = useViewState();
+  const meta = useMeta().data;
+  const { from, to } = resolveRange(state.range, meta?.date_max, meta?.date_min);
 
   return useQuery({
-    queryKey: ["values", key, q, limit, state.measure],
-    queryFn: () => source.values(key, q || undefined, limit, state.measure),
+    queryKey: ["values", key, q, limit, state.measure, from, to],
+    queryFn: () => source.values(key, q || undefined, limit, state.measure, undefined, { from, to }),
     enabled: key !== "",
     placeholderData: keepPreviousData,
   });

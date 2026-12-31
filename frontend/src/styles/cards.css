@@ -89,8 +89,11 @@
   color: var(--text);
 }
 
-/* The "Table" view toggle: a small pill, tinted while the table is showing. */
+/* The "Table" view toggle: a small pill, filled and ticked while the table is showing. */
 .card-actions .card-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
   width: auto;
   height: auto;
   padding: 3px 10px;
@@ -111,8 +114,8 @@
 }
 
 .card-actions .card-toggle[aria-pressed="true"] {
-  border-color: var(--series-1);
-  background: var(--hover);
+  border-color: var(--accent);
+  background: var(--accent-soft);
   color: var(--text);
 }
 

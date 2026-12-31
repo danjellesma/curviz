@@ -64,6 +64,7 @@
   --shade: rgba(37, 125, 224, 0.1);
   /* Look and feel: the brand accent (the logo's blue) for selection marks and the active tab, and two elevation steps. Never used for data. */
   --accent: #257de0;
+  --accent-soft: rgba(37, 125, 224, 0.1);
   /* The empty part of a list bar. */
   --track: #edf1f7;
   /* The navy header (from the logo): the bar itself, where its gradient ends, and what sits on
@@ -141,6 +142,7 @@
     --hover: rgba(150, 170, 190, 0.16);
     --shade: rgba(51, 140, 237, 0.18);
     --accent: #338ced;
+    --accent-soft: rgba(51, 140, 237, 0.16);
     --track: #212b3c;
     --nav: #1f3155;
     --nav-deep: #0f1829;
@@ -194,6 +196,7 @@
   --hover: rgba(150, 170, 190, 0.16);
   --shade: rgba(51, 140, 237, 0.18);
   --accent: #338ced;
+  --accent-soft: rgba(51, 140, 237, 0.16);
   --track: #212b3c;
   --nav: #1f3155;
   --nav-deep: #0f1829;

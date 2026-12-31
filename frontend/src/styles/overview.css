@@ -112,11 +112,17 @@
   color: var(--nav-text);
 }
 
-.card-nav .card-actions :is(.card-toggle, .card-export-trigger):hover,
-.card-nav .card-actions .card-toggle[aria-pressed="true"] {
+.card-nav .card-actions :is(.card-toggle, .card-export-trigger):hover {
   border-color: transparent;
   background: var(--nav-hover);
   color: var(--nav-text);
+}
+
+/* Pressed is the inverse of the header, so it cannot be mistaken for the hover tint. */
+.card-nav .card-actions .card-toggle[aria-pressed="true"] {
+  border-color: transparent;
+  background: var(--nav-text);
+  color: var(--nav);
 }
 
 .card-nav .card-body.has-table {

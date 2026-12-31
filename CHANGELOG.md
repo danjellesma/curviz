@@ -48,9 +48,15 @@ line or the cache format.
   pages, reports saved as PDF and CSV files still hold every row.
 - The Resources tab no longer downloads the id of every resource with each request, so it stays
   fast on an export with many resources.
+- The "Table" button of a card is filled and ticked while the table is showing, the Overview
+  trend table has a total row, and the "+ Filter" value list uses the height of the window.
 
 ### Fixed
 
+- The tick in the date range and card menus and the cross on a filter chip are drawn by curviz.
+  They showed as an empty box on a computer without a symbol font.
+- The costs beside the values in "+ Filter" are for the selected date range. They were for the
+  whole export, so they did not match the page.
 - Excluding a value now narrows an include filter on the same dimension. Together they showed
   everything except the excluded value, for example after drilling into a service in Breakdown
   with another service excluded. Saved links and reports that combine both show new totals.

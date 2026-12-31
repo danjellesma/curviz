@@ -70,7 +70,8 @@ button:disabled {
 }
 
 /* The caret on menu triggers (Chevron.tsx). */
-.chevron {
+.chevron,
+.icon {
   flex: none;
   display: block;
 }

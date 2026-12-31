@@ -1,7 +1,7 @@
 /**
  * One chip per active filter clause (plan chunk 2.5, §3.2).
  *
- * Each chip is two sibling buttons — the label opens the clause for editing, the ✕
+ * Each chip is two sibling buttons — the label opens the clause for editing, the cross
  * removes it — because a button inside a button is invalid. The text and its untruncated
  * `title` twin come from `filterLabels.ts`; the row holds no state and only reports the
  * clause that was clicked. The container stays in the layout even when empty (the CSS
@@ -9,6 +9,7 @@
  */
 import type { JSX } from "react";
 
+import { CloseIcon } from "../components/Icons";
 import type { FilterClause } from "../state/url";
 import { filterChipHoverTitle, filterChipLabel } from "./filterLabels";
 
@@ -45,7 +46,7 @@ export function FilterChips({
               aria-label={`Remove filter ${title}`}
               onClick={() => onRemove(clause)}
             >
-              ✕
+              <CloseIcon />
             </button>
           </span>
         );
