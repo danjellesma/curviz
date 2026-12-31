@@ -175,8 +175,10 @@
   margin-top: 16px;
 }
 
-/* The first cards overlap the hero's lower edge. */
+/* The first cards overlap the hero's lower edge. The hero is positioned, so without a position
+   of their own they would lie under its padding, which would take their clicks. */
 .hero-cards {
+  position: relative;
   margin-top: -64px;
 }
 

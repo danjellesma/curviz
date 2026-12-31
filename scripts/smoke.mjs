@@ -19,8 +19,8 @@
  *    instead of importing the TS registry means the script needs no TypeScript loader and
  *    still covers exactly the tabs the page offers;
  * 4. fails on a console error, a page error, a `securitypolicyviolation` event, a click
- *    that does not select its tab, a missing panel or chart, a missing tooltip, or an `/api`
- *    response with a status of 400 or more.
+ *    that does not select its tab, a missing panel or chart, a missing tooltip, a card button
+ *    that something covers, or an `/api` response with a status of 400 or more.
  *
  * Playwright is installed for this machine, not for this repo: do not add it to package.json.
  *
@@ -52,6 +52,7 @@ const SERVER_TIMEOUT_MS = 300_000;
 const LOAD_TIMEOUT_MS = 180_000;
 const CHART_TIMEOUT_MS = 60_000;
 const TOOLTIP_TIMEOUT_MS = 5_000;
+const BUTTON_TIMEOUT_MS = 5_000;
 const TAB_TIMEOUT_MS = 30_000;
 
 function loadPlaywright() {
@@ -363,6 +364,23 @@ async function drillBreakdown(page, panel, tab, theme, viewport) {
   );
 }
 
+/** Every "⋯" and "Table" button of the tab's cards can be reached with the mouse. */
+async function checkCardButtons(page, panel) {
+  const buttons = await panel.locator(".card-actions button:enabled").all();
+  for (const button of buttons) {
+    try {
+      // A trial click does every check of a real one, also that nothing covers the button.
+      await button.click({ trial: true, timeout: BUTTON_TIMEOUT_MS });
+    } catch (error) {
+      const title = await button.evaluate(
+        (node) => node.closest(".card")?.querySelector("h2")?.textContent,
+      );
+      const label = (await button.getAttribute("aria-label")) ?? (await button.textContent());
+      throw new Error(`"${label}" of the card "${title}" cannot be clicked: ${error.message}`);
+    }
+  }
+}
+
 /** Click one tab, wait for its panel, hover the first chart if it has one, screenshot it. */
 async function shootTab(page, tab, theme, viewport) {
   const active = page.locator('[role="tab"][aria-selected="true"]');
@@ -425,6 +443,7 @@ async function shootTab(page, tab, theme, viewport) {
       .catch(() => false);
     if (back) await page.screenshot({ path: file, fullPage: true });
   }
+  await checkCardButtons(page, panel);
   await checkPngExport(page, panel, tab, theme, viewport);
   if (tab.id === "breakdown") await drillBreakdown(page, panel, tab, theme, viewport);
   return file;
