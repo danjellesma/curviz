@@ -12,6 +12,7 @@ from urllib.parse import parse_qs, unquote, urlsplit
 from xml.sax.saxutils import escape
 
 import pytest
+from botocore.exceptions import EndpointConnectionError, MissingDependencyException
 
 from curviz import cli, s3
 from curviz.data import Dataset
@@ -245,6 +246,15 @@ def test_missing_credentials_and_profile(bucket, export, monkeypatch):
         Dataset(S3Export(export))
 
 
+def test_boto3_without_crt_says_what_to_install(bucket, export, monkeypatch):
+    def connect(self):
+        raise MissingDependencyException(msg="you need crt")
+
+    monkeypatch.setattr(S3Export, "_connect", connect)
+    with pytest.raises(LoadError, match=r"curviz\[s3\]"):
+        Dataset(S3Export(export))
+
+
 def test_a_full_disk_is_reported_before_downloading(bucket, export, monkeypatch):
     usage = type("usage", (), {"free": 10})
     monkeypatch.setattr(s3.shutil, "disk_usage", lambda path: usage)
@@ -284,6 +294,37 @@ def test_split_url():
     assert split_url("S3://b") == ("b", "")
     with pytest.raises(LoadError, match="names no bucket"):
         split_url("s3:///x")
+
+
+@pytest.mark.parametrize("name", ["accesspoint/billing", "accesspoint:billing"])
+def test_split_url_with_an_access_point(name):
+    arn = f"arn:aws:s3:us-east-2:123456789012:{name}"
+    assert split_url(f"s3://{arn}/cur/export/") == (arn, "cur/export")
+    assert split_url(f"s3://{arn}") == (arn, "")
+
+
+def test_an_access_point_is_what_boto3_is_asked_for(bucket, monkeypatch):
+    """boto3 resolves the ARN to a host of its own, so stop at the request."""
+    monkeypatch.delenv("AWS_ENDPOINT_URL_S3")
+    seen = []
+
+    def refuse(request, **_):
+        seen.append(request.url)
+        raise EndpointConnectionError(endpoint_url=request.url)
+
+    connect = S3Export._connect
+
+    def connected(self):
+        client = connect(self)
+        client.meta.events.register("before-send.s3", refuse)
+        return client
+
+    monkeypatch.setattr(S3Export, "_connect", connected)
+    arn = "arn:aws:s3:us-east-2:123456789012:accesspoint/billing"
+    with pytest.raises(LoadError, match="could not read s3://arn:aws"):
+        Dataset(S3Export(f"s3://{arn}/cur/export", region="us-east-2"))
+    host = "https://billing-123456789012.s3-accesspoint.us-east-2.amazonaws.com/"
+    assert seen and all(url.startswith(host) and "cur%2Fexport%2F" in url for url in seen)
 
 
 def test_only_old_leftovers_are_removed(bucket, export, cache_dir):

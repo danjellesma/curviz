@@ -186,13 +186,14 @@ curviz s3://my-bucket/cur/my-export --profile prod --region eu-west-1
 ```
 
 The URL can name anything `<path>` can: an export folder (the one that holds `data/` and
-`metadata/`), a folder of Parquet files, or a single Parquet file. The layouts and rules above
-apply unchanged, including the one that picks the newest manifest of each billing period.
+`metadata/`), a folder of Parquet files, or a single Parquet file. An access point alias or ARN
+can take the place of the bucket name. The layouts and rules above apply unchanged, including the
+one that picks the newest manifest of each billing period.
 
 **Credentials.** boto3 looks for them where the AWS CLI does: environment variables, the shared
-config and credentials files, SSO, and container or instance roles. `--profile` and `--region`
-override the defaults. Run `aws sso login` first if your profile uses SSO. curviz stores no
-credentials. They need two permissions, plus `kms:Decrypt` on the key if the bucket uses SSE-KMS
+config and credentials files, `aws login`, SSO, and container or instance roles. `--profile` and
+`--region` override the defaults. Run `aws sso login` first if your profile uses SSO. curviz stores
+no credentials. They need two permissions, plus `kms:Decrypt` on the key if the bucket uses SSE-KMS
 with your own key:
 
 ```json
