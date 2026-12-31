@@ -53,6 +53,8 @@ line or the cache format.
 
 ### Fixed
 
+- The "Table" button of the Top services and Top accounts cards on the Overview can be clicked
+  with the mouse.
 - The tick in the date range and card menus and the cross on a filter chip are drawn by curviz.
   They showed as an empty box on a computer without a symbol font.
 - The costs beside the values in "+ Filter" are for the selected date range. They were for the
