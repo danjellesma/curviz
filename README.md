@@ -32,6 +32,10 @@ A familiar interface for exploring costs opens in your browser. curviz is free, 
 completely local: nothing is uploaded. It can also read an export
 [straight from S3](#open-an-export-in-s3).
 
+<p align="center">
+  <img src="https://raw.githubusercontent.com/danjellesma/curviz/main/assets/how-it-works.svg" alt="How curviz works: a folder of raw Parquet files, one command, curviz ./cur-export, and a dashboard in the browser with the total cost, a monthly trend, the top services and daily cost. It runs locally and nothing is uploaded. Shown with the generated demo data.">
+</p>
+
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/danjellesma/curviz/main/assets/screenshots/overview-dark.png">
   <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/danjellesma/curviz/main/assets/screenshots/overview-light.png">
