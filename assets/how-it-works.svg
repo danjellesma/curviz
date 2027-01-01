@@ -1,0 +1,245 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720" role="img" aria-labelledby="title desc" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Noto Sans', 'Helvetica Neue', Arial, 'Liberation Sans', sans-serif">
+<title id="title">curviz opens an AWS Cost and Usage Report and turns it into charts</title>
+<desc id="desc">Three steps. 1: a folder of raw Parquet files with thousands of line items. 2: one command, curviz ./cur-export. 3: a dashboard in the browser with the total cost, a monthly trend, the top services and a daily cost calendar. Everything runs locally. The figures are from the generated demo data.</desc>
+<defs>
+<linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#15223a"/><stop offset="1" stop-color="#0a101b"/></linearGradient>
+<radialGradient id="glow" cx="0.66" cy="0.5" r="0.55"><stop offset="0" stop-color="#338ced" stop-opacity="0.26"/><stop offset="1" stop-color="#338ced" stop-opacity="0"/></radialGradient>
+<linearGradient id="tile" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1d2d4a"/><stop offset="1" stop-color="#0c1422"/></linearGradient>
+<linearGradient id="nav" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1f3155"/><stop offset="1" stop-color="#0f1829"/></linearGradient>
+<linearGradient id="fade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#101827" stop-opacity="0"/><stop offset="1" stop-color="#101827"/></linearGradient>
+<linearGradient id="ramp"><stop offset="0" stop-color="#0e3d7e"/><stop offset="0.5" stop-color="#338ced"/><stop offset="1" stop-color="#cce3fd"/></linearGradient>
+</defs>
+<rect x="0" y="0" width="1280" height="720" fill="url(#bg)"/>
+<rect x="0" y="0" width="1280" height="720" fill="url(#glow)"/>
+<g transform="translate(48 34) scale(1.125)"><rect width="64" height="64" rx="14" fill="url(#tile)"/><rect x="0.5" y="0.5" width="63" height="63" rx="13.5" fill="none" stroke="#fff" stroke-opacity="0.14"/>
+<g fill="none" stroke-width="7.5"><path d="M46.55 44.21A19 19 0 0 1 13.19 29.36" stroke="#338ced"/><path d="M13.65 27.08A19 19 0 0 1 28.70 13.29" stroke="#00b894"/><path d="M31.01 13.03A19 19 0 0 1 46.55 19.79" stroke="#f47230"/></g>
+<g fill="#fff"><rect x="22.5" y="32" width="5" height="8.5" rx="1.25"/><rect x="29.5" y="28" width="5" height="12.5" rx="1.25"/><rect x="36.5" y="24" width="5" height="16.5" rx="1.25"/></g></g>
+<text x="140" y="68" font-size="34" fill="#ffffff" font-weight="700" letter-spacing="-0.5">See inside your AWS Cost and Usage Report</text>
+<text x="140" y="98" font-size="18" fill="#a9b7cf">curviz opens the raw export on your own machine and turns it into charts you can explore.</text>
+<circle cx="61" cy="146" r="13" fill="#338ced"/>
+<text x="61" y="151" font-size="15" fill="#ffffff" font-weight="700" text-anchor="middle">1</text>
+<text x="84" y="152" font-size="18" fill="#ffffff" font-weight="600">Your raw CUR export</text>
+<rect x="68" y="172" width="304" height="60" rx="12" fill="#1a2538" stroke="#2b3850"/>
+<rect x="58" y="180" width="324" height="60" rx="12" fill="#162032" stroke="#2b3850"/>
+<rect x="48" y="190" width="344" height="222" rx="12" fill="#101827" stroke="#33425e"/>
+<path d="M64 206h8l3 3h11v13h-22z" fill="#d28e05"/>
+<g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace">
+<text x="94" y="219" font-size="15" fill="#e6ecf2" font-weight="600">cur-export/</text>
+<path d="M48.5 234H391.5" stroke="#263146"/>
+<text x="64" y="256" font-size="13" fill="#7f8da3">usage_type</text>
+<text x="376" y="256" font-size="13" fill="#7f8da3" text-anchor="end">unblended_cost</text>
+<text x="64" y="280" font-size="14" fill="#93a1b7">BoxUsage:m6i.xlarge</text>
+<text x="376" y="280" font-size="14" fill="#93a1b7" text-anchor="end">743.7564</text>
+<text x="64" y="302" font-size="14" fill="#93a1b7">BoxUsage:c6g.large</text>
+<text x="376" y="302" font-size="14" fill="#93a1b7" text-anchor="end">131.2389</text>
+<text x="64" y="324" font-size="14" fill="#93a1b7">TimedStorage-ByteHrs</text>
+<text x="376" y="324" font-size="14" fill="#93a1b7" text-anchor="end">81.4752</text>
+<text x="64" y="346" font-size="14" fill="#93a1b7">GB-Hours</text>
+<text x="376" y="346" font-size="14" fill="#93a1b7" text-anchor="end">19.7347</text>
+<text x="64" y="368" font-size="14" fill="#93a1b7">Requests-Tier1</text>
+<text x="376" y="368" font-size="14" fill="#93a1b7" text-anchor="end">7.9134</text>
+</g>
+<rect x="49" y="318" width="342" height="62" fill="url(#fade)"/>
+<text x="220" y="397" font-size="15" fill="#a9b7cf" text-anchor="middle">370,000 line items in compressed Parquet</text>
+<circle cx="61" cy="490" r="13" fill="#338ced"/>
+<text x="61" y="495" font-size="15" fill="#ffffff" font-weight="700" text-anchor="middle">2</text>
+<text x="84" y="496" font-size="18" fill="#ffffff" font-weight="600">One command</text>
+<rect x="48" y="514" width="344" height="84" rx="12" fill="#070b13" stroke="#33425e"/>
+<g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace">
+<text x="66" y="548" font-size="18" fill="#ffffff" font-weight="600"><tspan fill="#00b894">$</tspan> curviz ./cur-export</text>
+<text x="66" y="577" font-size="14" fill="#93a1b7">Opens in your browser</text>
+</g>
+<g transform="translate(48 626)"><rect width="344" height="60" rx="12" fill="#00b894" fill-opacity="0.1" stroke="#00b894" stroke-opacity="0.45"/><g fill="none" stroke="#00b894" stroke-width="2.5"><path d="M24 27v-5a7 7 0 0 1 14 0v5"/><rect x="20" y="27" width="22" height="16" rx="3.5" fill="#00b894"/></g></g>
+<text x="106" y="651" font-size="16" fill="#ffffff" font-weight="600">Runs locally. Nothing is uploaded.</text>
+<text x="106" y="673" font-size="14" fill="#a9b7cf">No sign-up, no telemetry</text>
+<circle cx="453" cy="146" r="13" fill="#338ced"/>
+<text x="453" y="151" font-size="15" fill="#ffffff" font-weight="700" text-anchor="middle">3</text>
+<text x="476" y="152" font-size="18" fill="#ffffff" font-weight="600">Explore your costs in the browser</text>
+<text x="1232" y="152" font-size="14" fill="#a9b7cf" text-anchor="end">Shown with demo data</text>
+<rect x="440" y="172" width="792" height="514" rx="14" fill="#0a0e16" stroke="#3a4c6e"/>
+<path d="M440.5 200H1231.5V480H440.5Z" fill="url(#nav)"/>
+<path d="M440.5 206V186a13.5 13.5 0 0 1 13.5-13.5H1218a13.5 13.5 0 0 1 13.5 13.5V206Z" fill="#111a2b"/>
+<circle cx="460" cy="189" r="5" fill="#44546f"/>
+<circle cx="478" cy="189" r="5" fill="#44546f"/>
+<circle cx="496" cy="189" r="5" fill="#44546f"/>
+<rect x="526" y="179" width="250" height="20" rx="10" fill="#1d2940"/>
+<text x="651" y="194" font-size="13" fill="#a9b7cf" text-anchor="middle">127.0.0.1</text>
+<text x="464" y="232" font-size="14" fill="#ffffff" font-weight="600">Overview</text>
+<rect x="460" y="241" width="71" height="3" rx="1.5" fill="#5aa7f7"/>
+<text x="550" y="232" font-size="14" fill="#a9b7cf">Explorer</text>
+<text x="626" y="232" font-size="14" fill="#a9b7cf">Breakdown</text>
+<text x="719" y="232" font-size="14" fill="#a9b7cf">Trends</text>
+<text x="786" y="232" font-size="14" fill="#a9b7cf">Tags</text>
+<text x="839" y="232" font-size="14" fill="#a9b7cf">Resources</text>
+<text x="930" y="232" font-size="14" fill="#a9b7cf">Compute</text>
+<text x="1011" y="232" font-size="14" fill="#a9b7cf">Discounts</text>
+<text x="1097" y="232" font-size="14" fill="#a9b7cf">Commitments</text>
+<path d="M440.5 244.5H1231.5" stroke="#fff" stroke-opacity="0.12"/>
+<text x="464" y="288" font-size="15" fill="#a9b7cf">Net amortized cost</text>
+<text x="462" y="342" font-size="54" fill="#ffffff" font-weight="700" letter-spacing="-1.5">$13.2M</text>
+<text x="464" y="370" font-size="15" fill="#a9b7cf">Sep 1 – Nov 30, 2026</text>
+<text x="464" y="418" font-size="24" fill="#ffffff" font-weight="700">$145K</text>
+<text x="464" y="438" font-size="14" fill="#a9b7cf">average per day</text>
+<text x="696" y="270" font-size="15" fill="#ffffff" font-weight="600">Monthly trend</text>
+<path d="M696 409.5H1208" stroke="#fff" stroke-opacity="0.09"/>
+<path d="M696 379.5H1208" stroke="#fff" stroke-opacity="0.09"/>
+<path d="M696 349.5H1208" stroke="#fff" stroke-opacity="0.09"/>
+<path d="M696 319.5H1208" stroke="#fff" stroke-opacity="0.09"/>
+<text x="688" y="445" font-size="13" fill="#a9b7cf" text-anchor="end">$0</text>
+<text x="688" y="385" font-size="13" fill="#a9b7cf" text-anchor="end">$2M</text>
+<text x="688" y="325" font-size="13" fill="#a9b7cf" text-anchor="end">$4M</text>
+<path d="M703.0 440V346.4q0-4 4-4h20.7q4 0 4 4V440Z" fill="#5a76a6"/>
+<text x="717.333" y="459" font-size="13" fill="#a9b7cf" text-anchor="middle">Dec</text>
+<path d="M745.7 440V344.4q0-4 4-4h20.7q4 0 4 4V440Z" fill="#5a76a6"/>
+<text x="760" y="459" font-size="13" fill="#a9b7cf" text-anchor="middle">Jan</text>
+<path d="M788.3 440V351.0q0-4 4-4h20.7q4 0 4 4V440Z" fill="#5a76a6"/>
+<text x="802.667" y="459" font-size="13" fill="#a9b7cf" text-anchor="middle">Feb</text>
+<path d="M831.0 440V334.0q0-4 4-4h20.7q4 0 4 4V440Z" fill="#5a76a6"/>
+<text x="845.333" y="459" font-size="13" fill="#a9b7cf" text-anchor="middle">Mar</text>
+<path d="M873.7 440V333.5q0-4 4-4h20.7q4 0 4 4V440Z" fill="#5a76a6"/>
+<text x="888" y="459" font-size="13" fill="#a9b7cf" text-anchor="middle">Apr</text>
+<path d="M916.3 440V328.6q0-4 4-4h20.7q4 0 4 4V440Z" fill="#5a76a6"/>
+<text x="930.667" y="459" font-size="13" fill="#a9b7cf" text-anchor="middle">May</text>
+<path d="M959.0 440V324.3q0-4 4-4h20.7q4 0 4 4V440Z" fill="#5a76a6"/>
+<text x="973.333" y="459" font-size="13" fill="#a9b7cf" text-anchor="middle">Jun</text>
+<path d="M1001.7 440V316.8q0-4 4-4h20.7q4 0 4 4V440Z" fill="#5a76a6"/>
+<text x="1016" y="459" font-size="13" fill="#a9b7cf" text-anchor="middle">Jul</text>
+<path d="M1044.3 440V316.6q0-4 4-4h20.7q4 0 4 4V440Z" fill="#5a76a6"/>
+<text x="1058.67" y="459" font-size="13" fill="#a9b7cf" text-anchor="middle">Aug</text>
+<path d="M1087.0 440V316.1q0-4 4-4h20.7q4 0 4 4V440Z" fill="#5aa7f7"/>
+<text x="1101.33" y="459" font-size="13" fill="#ffffff" font-weight="600" text-anchor="middle">Sep</text>
+<text x="1101.33" y="306.067" font-size="13" fill="#ffffff" font-weight="600" text-anchor="middle">$4.3M</text>
+<path d="M1129.7 440V309.7q0-4 4-4h20.7q4 0 4 4V440Z" fill="#5aa7f7"/>
+<text x="1144" y="459" font-size="13" fill="#ffffff" font-weight="600" text-anchor="middle">Oct</text>
+<text x="1144" y="299.656" font-size="13" fill="#ffffff" font-weight="600" text-anchor="middle">$4.5M</text>
+<path d="M1172.3 440V311.4q0-4 4-4h20.7q4 0 4 4V440Z" fill="#5aa7f7"/>
+<text x="1186.67" y="459" font-size="13" fill="#ffffff" font-weight="600" text-anchor="middle">Nov</text>
+<text x="1186.67" y="301.442" font-size="13" fill="#ffffff" font-weight="600" text-anchor="middle">$4.4M</text>
+<path d="M696 440.5H1208" stroke="#fff" stroke-opacity="0.25"/>
+<rect x="454" y="476" width="376" height="196" rx="12" fill="#141b28" stroke="#2b3850"/>
+<text x="472" y="503" font-size="16" fill="#e6ecf2" font-weight="600">Top services</text>
+<text x="550" y="537" font-size="14" fill="#e6ecf2" text-anchor="end">EC2</text>
+<rect x="562" y="527" width="190" height="10" rx="5" fill="#212b3c"/>
+<rect x="562" y="527" width="190" height="10" rx="5" fill="#338ced"/>
+<text x="816" y="537" font-size="14" fill="#e6ecf2" text-anchor="end">$7.12M</text>
+<text x="550" y="566" font-size="14" fill="#e6ecf2" text-anchor="end">RDS</text>
+<rect x="562" y="556" width="190" height="10" rx="5" fill="#212b3c"/>
+<rect x="562" y="556" width="37.3308" height="10" rx="5" fill="#e76624"/>
+<text x="816" y="566" font-size="14" fill="#e6ecf2" text-anchor="end">$1.40M</text>
+<text x="550" y="595" font-size="14" fill="#e6ecf2" text-anchor="end">CloudFront</text>
+<rect x="562" y="585" width="190" height="10" rx="5" fill="#212b3c"/>
+<rect x="562" y="585" width="37.0149" height="10" rx="5" fill="#00a888"/>
+<text x="816" y="595" font-size="14" fill="#e6ecf2" text-anchor="end">$1.39M</text>
+<text x="550" y="624" font-size="14" fill="#e6ecf2" text-anchor="end">VPC</text>
+<rect x="562" y="614" width="190" height="10" rx="5" fill="#212b3c"/>
+<rect x="562" y="614" width="29.4095" height="10" rx="5" fill="#d28e05"/>
+<text x="816" y="624" font-size="14" fill="#e6ecf2" text-anchor="end">$1.10M</text>
+<text x="550" y="653" font-size="14" fill="#e6ecf2" text-anchor="end">S3</text>
+<rect x="562" y="643" width="190" height="10" rx="5" fill="#212b3c"/>
+<rect x="562" y="643" width="26.6273" height="10" rx="5" fill="#e24d8b"/>
+<text x="816" y="653" font-size="14" fill="#e6ecf2" text-anchor="end">$998K</text>
+<rect x="842" y="476" width="376" height="196" rx="12" fill="#141b28" stroke="#2b3850"/>
+<text x="860" y="503" font-size="16" fill="#e6ecf2" font-weight="600">Daily cost</text>
+<text x="886" y="554" font-size="13" fill="#a9b7cf" text-anchor="end">Mon</text>
+<text x="886" y="602" font-size="13" fill="#a9b7cf" text-anchor="end">Thu</text>
+<text x="886" y="650" font-size="13" fill="#a9b7cf" text-anchor="end">Sun</text>
+<rect x="894" y="559" width="19.9" height="14" rx="2" fill="#9fc9f7"/>
+<text x="894" y="535" font-size="13" fill="#a9b7cf">Sep</text>
+<rect x="894" y="575" width="19.9" height="14" rx="2" fill="#86bbf4"/>
+<rect x="894" y="591" width="19.9" height="14" rx="2" fill="#92c2f6"/>
+<rect x="894" y="607" width="19.9" height="14" rx="2" fill="#98c5f6"/>
+<rect x="894" y="623" width="19.9" height="14" rx="2" fill="#104287"/>
+<rect x="894" y="639" width="19.9" height="14" rx="2" fill="#104286"/>
+<rect x="915.9" y="543" width="19.9" height="14" rx="2" fill="#9cc7f7"/>
+<rect x="915.9" y="559" width="19.9" height="14" rx="2" fill="#8fc0f5"/>
+<rect x="915.9" y="575" width="19.9" height="14" rx="2" fill="#70aff2"/>
+<rect x="915.9" y="591" width="19.9" height="14" rx="2" fill="#9bc7f7"/>
+<rect x="915.9" y="607" width="19.9" height="14" rx="2" fill="#81b8f4"/>
+<rect x="915.9" y="623" width="19.9" height="14" rx="2" fill="#0f4084"/>
+<rect x="915.9" y="639" width="19.9" height="14" rx="2" fill="#0f3f82"/>
+<rect x="937.7" y="543" width="19.9" height="14" rx="2" fill="#9ec9f7"/>
+<rect x="937.7" y="559" width="19.9" height="14" rx="2" fill="#87bbf4"/>
+<rect x="937.7" y="575" width="19.9" height="14" rx="2" fill="#9bc7f7"/>
+<rect x="937.7" y="591" width="19.9" height="14" rx="2" fill="#8abdf5"/>
+<rect x="937.7" y="607" width="19.9" height="14" rx="2" fill="#90c0f5"/>
+<rect x="937.7" y="623" width="19.9" height="14" rx="2" fill="#144d9b"/>
+<rect x="937.7" y="639" width="19.9" height="14" rx="2" fill="#0f3f82"/>
+<rect x="959.6" y="543" width="19.9" height="14" rx="2" fill="#89bdf5"/>
+<rect x="959.6" y="559" width="19.9" height="14" rx="2" fill="#9ec8f7"/>
+<rect x="959.6" y="575" width="19.9" height="14" rx="2" fill="#add1f9"/>
+<rect x="959.6" y="591" width="19.9" height="14" rx="2" fill="#9dc8f7"/>
+<rect x="959.6" y="607" width="19.9" height="14" rx="2" fill="#83b9f4"/>
+<rect x="959.6" y="623" width="19.9" height="14" rx="2" fill="#0e3e80"/>
+<rect x="959.6" y="639" width="19.9" height="14" rx="2" fill="#0f4185"/>
+<rect x="981.4" y="543" width="19.9" height="14" rx="2" fill="#92c2f6"/>
+<rect x="981.4" y="559" width="19.9" height="14" rx="2" fill="#82b8f4"/>
+<rect x="981.4" y="575" width="19.9" height="14" rx="2" fill="#88bcf5"/>
+<rect x="981.4" y="591" width="19.9" height="14" rx="2" fill="#9ec8f7"/>
+<text x="981.429" y="535" font-size="13" fill="#a9b7cf">Oct</text>
+<rect x="981.4" y="607" width="19.9" height="14" rx="2" fill="#acd1f9"/>
+<rect x="981.4" y="623" width="19.9" height="14" rx="2" fill="#134b96"/>
+<rect x="981.4" y="639" width="19.9" height="14" rx="2" fill="#11468e"/>
+<rect x="1003.3" y="543" width="19.9" height="14" rx="2" fill="#a2cbf8"/>
+<rect x="1003.3" y="559" width="19.9" height="14" rx="2" fill="#9ec9f7"/>
+<rect x="1003.3" y="575" width="19.9" height="14" rx="2" fill="#bedbfb"/>
+<rect x="1003.3" y="591" width="19.9" height="14" rx="2" fill="#a4ccf8"/>
+<rect x="1003.3" y="607" width="19.9" height="14" rx="2" fill="#9bc7f7"/>
+<rect x="1003.3" y="623" width="19.9" height="14" rx="2" fill="#124790"/>
+<rect x="1003.3" y="639" width="19.9" height="14" rx="2" fill="#144f9f"/>
+<rect x="1025.1" y="543" width="19.9" height="14" rx="2" fill="#8cbef5"/>
+<rect x="1025.1" y="559" width="19.9" height="14" rx="2" fill="#b8d7fa"/>
+<rect x="1025.1" y="575" width="19.9" height="14" rx="2" fill="#91c1f6"/>
+<rect x="1025.1" y="591" width="19.9" height="14" rx="2" fill="#a0caf7"/>
+<rect x="1025.1" y="607" width="19.9" height="14" rx="2" fill="#acd1f9"/>
+<rect x="1025.1" y="623" width="19.9" height="14" rx="2" fill="#15509f"/>
+<rect x="1025.1" y="639" width="19.9" height="14" rx="2" fill="#144e9d"/>
+<rect x="1047" y="543" width="19.9" height="14" rx="2" fill="#b4d5fa"/>
+<rect x="1047" y="559" width="19.9" height="14" rx="2" fill="#a9cff9"/>
+<rect x="1047" y="575" width="19.9" height="14" rx="2" fill="#b4d5fa"/>
+<rect x="1047" y="591" width="19.9" height="14" rx="2" fill="#99c6f7"/>
+<rect x="1047" y="607" width="19.9" height="14" rx="2" fill="#aacff9"/>
+<rect x="1047" y="623" width="19.9" height="14" rx="2" fill="#134b97"/>
+<rect x="1047" y="639" width="19.9" height="14" rx="2" fill="#124791"/>
+<rect x="1068.9" y="543" width="19.9" height="14" rx="2" fill="#a6cdf8"/>
+<rect x="1068.9" y="559" width="19.9" height="14" rx="2" fill="#abd0f9"/>
+<rect x="1068.9" y="575" width="19.9" height="14" rx="2" fill="#9dc8f7"/>
+<rect x="1068.9" y="591" width="19.9" height="14" rx="2" fill="#8bbef5"/>
+<rect x="1068.9" y="607" width="19.9" height="14" rx="2" fill="#a4ccf8"/>
+<rect x="1068.9" y="623" width="19.9" height="14" rx="2" fill="#0e3d7e"/>
+<rect x="1068.9" y="639" width="19.9" height="14" rx="2" fill="#1653a5"/>
+<text x="1068.86" y="535" font-size="13" fill="#a9b7cf">Nov</text>
+<rect x="1090.7" y="543" width="19.9" height="14" rx="2" fill="#add1f9"/>
+<rect x="1090.7" y="559" width="19.9" height="14" rx="2" fill="#b3d5fa"/>
+<rect x="1090.7" y="575" width="19.9" height="14" rx="2" fill="#b2d4fa"/>
+<rect x="1090.7" y="591" width="19.9" height="14" rx="2" fill="#c5dffc"/>
+<rect x="1090.7" y="607" width="19.9" height="14" rx="2" fill="#cce3fd"/>
+<rect x="1090.7" y="623" width="19.9" height="14" rx="2" fill="#0f3f82"/>
+<rect x="1090.7" y="639" width="19.9" height="14" rx="2" fill="#114790"/>
+<rect x="1112.6" y="543" width="19.9" height="14" rx="2" fill="#b8d8fa"/>
+<rect x="1112.6" y="559" width="19.9" height="14" rx="2" fill="#c6dffc"/>
+<rect x="1112.6" y="575" width="19.9" height="14" rx="2" fill="#c6dffc"/>
+<rect x="1112.6" y="591" width="19.9" height="14" rx="2" fill="#bfdbfb"/>
+<rect x="1112.6" y="607" width="19.9" height="14" rx="2" fill="#bedbfb"/>
+<rect x="1112.6" y="623" width="19.9" height="14" rx="2" fill="#1552a4"/>
+<rect x="1112.6" y="639" width="19.9" height="14" rx="2" fill="#1654a6"/>
+<rect x="1134.4" y="543" width="19.9" height="14" rx="2" fill="#c9e1fd"/>
+<rect x="1134.4" y="559" width="19.9" height="14" rx="2" fill="#c3defc"/>
+<rect x="1134.4" y="575" width="19.9" height="14" rx="2" fill="#b9d8fb"/>
+<rect x="1134.4" y="591" width="19.9" height="14" rx="2" fill="#bddafb"/>
+<rect x="1134.4" y="607" width="19.9" height="14" rx="2" fill="#aacff9"/>
+<rect x="1134.4" y="623" width="19.9" height="14" rx="2" fill="#14509f"/>
+<rect x="1134.4" y="639" width="19.9" height="14" rx="2" fill="#134b96"/>
+<rect x="1156.3" y="543" width="19.9" height="14" rx="2" fill="#bbd9fb"/>
+<rect x="1156.3" y="559" width="19.9" height="14" rx="2" fill="#bcdafb"/>
+<rect x="1156.3" y="575" width="19.9" height="14" rx="2" fill="#b1d4fa"/>
+<rect x="1156.3" y="591" width="19.9" height="14" rx="2" fill="#afd2f9"/>
+<rect x="1156.3" y="607" width="19.9" height="14" rx="2" fill="#bfdcfb"/>
+<rect x="1156.3" y="623" width="19.9" height="14" rx="2" fill="#11458c"/>
+<rect x="1156.3" y="639" width="19.9" height="14" rx="2" fill="#134d9a"/>
+<rect x="1178.1" y="543" width="19.9" height="14" rx="2" fill="#a4ccf8"/>
+<rect x="1088" y="492" width="68" height="9" rx="4.5" fill="url(#ramp)"/>
+<text x="1080" y="501" font-size="13" fill="#a9b7cf" text-anchor="end">$110K</text>
+<text x="1200" y="501" font-size="13" fill="#a9b7cf" text-anchor="end">$164K</text>
+<g transform="translate(220 444) rotate(90)"><circle r="29" fill="#f47230" fill-opacity="0.22"/><circle r="23" fill="#f47230"/><path d="M-11 0H10M2-9l9 9-9 9" fill="none" stroke="#fff" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></g>
+<g transform="translate(416 556)"><circle r="29" fill="#f47230" fill-opacity="0.22"/><circle r="23" fill="#f47230"/><path d="M-11 0H10M2-9l9 9-9 9" fill="none" stroke="#fff" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></g>
+</svg>
